@@ -1,0 +1,304 @@
+{
+  "site": "techie-journey.atlassian.net",
+  "project-prefix": "DP",
+  "exportedAt": "2026-10-04",
+  "epics": {
+    "EP-1": "DP-3",
+    "EP-2": "DP-4",
+    "EP-3": "DP-5",
+    "EP-4": "DP-6",
+    "EP-5": "DP-7",
+    "EP-6": "DP-8"
+  },
+  "stories": {
+    "S1/US-30": "DP-9",
+    "S1/US-23+US-26": "DP-10",
+    "S1/US-25": "DP-11",
+    "S1/US-24+US-29": "DP-12",
+    "S2/US-1": "DP-13",
+    "S2/US-2": "DP-14",
+    "S2/US-3": "DP-15",
+    "S2/US-4": "DP-16",
+    "S2/US-5": "DP-17",
+    "S3/US-8": "DP-18",
+    "S3/US-9": "DP-19",
+    "S3/US-10": "DP-20",
+    "S3/US-11": "DP-21",
+    "S3/US-12": "DP-22",
+    "S4/US-7": "DP-23",
+    "S4/US-5": "DP-24",
+    "S4/US-3": "DP-25",
+    "S5/US-13+US-18": "DP-26",
+    "S5/US-14": "DP-27",
+    "S5/US-15+US-16": "DP-28",
+    "S5/US-17": "DP-29",
+    "S6/US-13+US-18+US-27": "DP-30",
+    "S6/US-14+US-15": "DP-31",
+    "S6/US-16+US-17": "DP-32",
+    "S7/US-19": "DP-33",
+    "S7/US-20": "DP-34",
+    "S7/US-21": "DP-35",
+    "S7/US-22": "DP-36",
+    "S8/US-6": "DP-37",
+    "S8/US-28": "DP-38",
+    "S8/US-31": "DP-39",
+    "S8/US-32": "DP-40"
+  },
+  "sprints": {
+    "1": 35,
+    "2": 36,
+    "3": 37,
+    "4": 38,
+    "5": 39,
+    "6": 40,
+    "7": 41,
+    "8": 42
+  },
+  "subtasks": {},
+  "comments": {
+    "EP-3-1": "10000",
+    "EP-3-2": "10001",
+    "EP-3-3": "10002",
+    "EP-3-4": "10003",
+    "EP-1-1": "10004",
+    "EP-5-1": "10005",
+    "EP-5-2": "10006",
+    "EP-3-5": "10007",
+    "EP-3-6": "10008",
+    "EP-3-7": "10009",
+    "EP-3-8": "10010",
+    "EP-1-2": "10011",
+    "EP-5-3": "10012",
+    "EP-5-4": "10013",
+    "EP-3-9": "10014",
+    "S1-US23-1": "10015",
+    "S1-US30-1": "10016",
+    "S1-US25-1": "10017",
+    "S1-US25-2": "10018",
+    "S2-US1-1": "10019",
+    "S2-US3-1": "10020",
+    "S2-US5-1": "10021",
+    "S2-US2-1": "10022",
+    "S2-US2-2": "10023",
+    "S3-US8-1": "10024",
+    "S3-US8-2": "10025",
+    "S3-US8-3": "10026",
+    "S3-US10-1": "10027",
+    "S3-US11-1": "10028",
+    "S4-US5-1": "10029",
+    "S4-US5-2": "10030",
+    "S4-US3-1": "10031",
+    "S4-US7-1": "10032",
+    "S5-US13-1": "10033",
+    "S5-US14-1": "10034",
+    "S5-US17-1": "10035",
+    "S6-US14-1": "10036",
+    "S6-US13-1": "10037",
+    "S6-US27-1": "10038",
+    "S6-US15-1": "10039",
+    "S6-US16-1": "10040",
+    "S7-US21-1": "10041",
+    "S7-US19-1": "10042",
+    "S7-US22-1": "10043",
+    "S8-US31-1": "10044",
+    "S8-US6-1": "10045",
+    "S8-US28-1": "10046",
+    "S1-US23-2": "10047",
+    "S1-US25-3": "10048",
+    "S2-US4-1": "10049",
+    "S2-US4-2": "10050",
+    "S2-US5-2": "10051",
+    "S3-US8-4": "10052",
+    "S3-US10-2": "10053",
+    "S3-US9-2": "10054",
+    "S5-US13-2": "10055",
+    "S5-US17-2": "10056",
+    "S5-US14-2": "10057",
+    "S6-US14-2": "10058",
+    "S6-US14-3": "10059",
+    "S6-US16-2": "10060",
+    "S7-US19-2": "10061",
+    "S7-US20-2": "10062",
+    "S7-US22-2": "10063",
+    "S8-US28-2": "10064",
+    "S8-US32-2": "10065",
+    "SPEC-S1-ENV": "10066",
+    "SPEC-S1-AVGCOST": "10067",
+    "SPEC-S1-APPCONTRACT": "10068",
+    "SPEC-S2-SILENCE": "10069",
+    "SPEC-S2-STREAMPROVIDER": "10070",
+    "SPEC-S2-TRACKED": "10071",
+    "SPEC-S3-LIVEPRICE": "10072",
+    "SPEC-S3-ZEROAMOUNT": "10073",
+    "SPEC-S3-INCOMPLETE": "10074",
+    "SPEC-S3-BUTTONS": "10075"
+  },
+  "links": [
+    "DP-9>DP-13",
+    "DP-13>DP-18",
+    "DP-18>DP-23",
+    "DP-18>DP-26",
+    "DP-26>DP-30",
+    "DP-26>DP-33",
+    "DP-23>DP-37",
+    "DP-30>DP-37",
+    "DP-33>DP-37"
+  ],
+  "speclinks": {
+    "DP-9": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-1.md",
+      "linkId": 10000
+    },
+    "DP-10": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-1.md",
+      "linkId": 10001
+    },
+    "DP-11": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-1.md",
+      "linkId": 10002
+    },
+    "DP-12": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-1.md",
+      "linkId": 10003
+    },
+    "DP-13": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-2.md",
+      "linkId": 10004
+    },
+    "DP-14": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-2.md",
+      "linkId": 10005
+    },
+    "DP-15": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-2.md",
+      "linkId": 10006
+    },
+    "DP-16": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-2.md",
+      "linkId": 10007
+    },
+    "DP-17": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-2.md",
+      "linkId": 10008
+    },
+    "DP-18": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-3.md",
+      "linkId": 10009
+    },
+    "DP-19": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-3.md",
+      "linkId": 10010
+    },
+    "DP-20": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-3.md",
+      "linkId": 10011
+    },
+    "DP-21": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-3.md",
+      "linkId": 10012
+    },
+    "DP-22": {
+      "url": "https://gitlab.com/dev-ops-hub/trade-digital-assistant/-/blob/ddc29252b5940a50b264236dde555c6d50219d23/planning/specs/sprint-3.md",
+      "linkId": 10013
+    }
+  },
+  "confluence": {
+    "parent": {
+      "pageId": "131302",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131302/Trade+Digital+Assistant"
+    },
+    "sprint-graph": {
+      "pageId": "98468",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/98468/Sprint+graph",
+      "sourceHash": "e60c800cfd35"
+    },
+    "constitution": {
+      "pageId": "65877",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65877/Trade+Digital+Assistant+Constitution",
+      "sourceHash": "831cc484f102"
+    },
+    "prd": {
+      "pageId": "131318",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131318/Trade+Digital+Assistant+Product+Requirements+Document",
+      "sourceHash": "9394a78b0beb"
+    },
+    "sprint-plan": {
+      "pageId": "98486",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/98486/Trade+Digital+Assistant+Sprint+Plan",
+      "sourceHash": "8554f38a3396"
+    },
+    "specs/sprint-1": {
+      "pageId": "65904",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65904/Spec+Sprint+1+Skeleton+persistence+and+packaging",
+      "sourceHash": "1d751c6bc04e"
+    },
+    "specs/sprint-2": {
+      "pageId": "131347",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "sourceHash": "729b5761fcc9"
+    },
+    "specs/sprint-3": {
+      "pageId": "65921",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "sourceHash": "fc176352167b"
+    }
+  },
+  "speclinks_confluence": {
+    "DP-9": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65904/Spec+Sprint+1+Skeleton+persistence+and+packaging",
+      "linkId": 10014
+    },
+    "DP-10": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65904/Spec+Sprint+1+Skeleton+persistence+and+packaging",
+      "linkId": 10015
+    },
+    "DP-11": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65904/Spec+Sprint+1+Skeleton+persistence+and+packaging",
+      "linkId": 10016
+    },
+    "DP-12": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65904/Spec+Sprint+1+Skeleton+persistence+and+packaging",
+      "linkId": 10017
+    },
+    "DP-13": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "linkId": 10018
+    },
+    "DP-14": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "linkId": 10019
+    },
+    "DP-15": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "linkId": 10020
+    },
+    "DP-16": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "linkId": 10021
+    },
+    "DP-17": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/131347/Spec+Sprint+2+Simulated+prices+price+stream+and+watchlist",
+      "linkId": 10022
+    },
+    "DP-18": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "linkId": 10023
+    },
+    "DP-19": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "linkId": 10024
+    },
+    "DP-20": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "linkId": 10025
+    },
+    "DP-21": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "linkId": 10026
+    },
+    "DP-22": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/DP/pages/65921/Spec+Sprint+3+Simulated+trading+and+portfolio",
+      "linkId": 10027
+    }
+  }
+}
