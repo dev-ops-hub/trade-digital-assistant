@@ -1,9 +1,9 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-06 00:13 +08  **By:** alex  **Branch:** feat/sprinkit-design
-**Active skill:** none (planning complete through Sprint 3 specs; nothing mid-step)  **Step:** awaiting the user's answer on whether to create a design stage (see In progress)
-**Resume with:** answer the pending question below, then `/sprintkit-plan track:default specs:next` (spec Sprints 4-8 one at a time) or `/sprintkit-loop track:default sprint:1` (start building)
+**Updated:** 2026-10-06 00:22 +08  **By:** alex  **Branch:** feat/sprinkit-design
+**Active skill:** superpowers:writing-skills (creating `sprintkit-design`)  **Step:** RED phase — two baseline agents running, no skill written yet
+**Resume with:** read the two baseline results, then write `.claude/skills/sprintkit-design/SKILL.md` against the failures they show; afterwards `/sprintkit-plan track:default specs:next` or `/sprintkit-loop track:default sprint:1`
 
 ## Where things stand
 
@@ -17,7 +17,10 @@ Nothing is mid-step. Three things need a decision or are worth knowing before th
 - **Consequence for Jira:** the 14 spec web links on DP-9..DP-22 are GitLab permalinks at `ddc2925`, which this remote cannot resolve. The Confluence links (added alongside) still work. Decide whether to re-point the git links at GitHub permalinks or rely on Confluence. Jira/Confluence state itself is unchanged and still described by `planning/scratchpad/jira-mapping.json`.
 - **Uncommitted work on this branch:** daisyUI wired into the `ux-designer` agent — `.claude/agents/ux-designer.md` (new "Component library: daisyUI" section, four-scope resolution, generic fallback plus a `[USER]` Gap), `SOURCE.md` note, `designing-user-interfaces/SKILL.md` step 2, `references/TEMPLATE-tokens.md`. Untracked: `.claude/skills/daisyui/` (daisyUI 5.7.x) and `skills-lock.json`. Not committed; no UX design has been run with it yet.
 - **There is no `sprintkit-design` skill**, and the pipeline has no design stage. Verified 2026-10-06 across all scopes: `.claude/skills/` holds the 11 `sprintkit-*` skills plus `daisyui`; `~/.claude/skills/` is empty; nothing by that name in the plugin cache. The branch name `feat/sprinkit-design` (itself misspelled) refers to the daisyUI wiring above, not to a skill. Design work is reached only through the `ux-designer` agent and its ten vendored reference skills. `sprintkit-pipeline` chains start > plan > graph > autopilot > retro; neither `sprintkit-plan` nor `sprintkit-implement` dispatches `ux-designer` or reads `planning/ux/`, and `planning/ux/` does not exist. The UI design work is therefore orphaned from the build flow and would have to be dispatched by hand.
-- Waiting on (verbatim): "Did you want a `sprintkit-design` skill created to close that gap — a stage that dispatches `ux-designer` between plan and build, and makes the specs cite `planning/ux/`?" No answer yet; nothing created.
+- **Answered 2026-10-06: create the skill.** The user chose `superpowers:writing-skills` as the method, and settled scope: (1) **position** — a stage between plan and build (`start > plan > DESIGN > graph > autopilot`), so the design can cite sprint and story IDs and slice by `Touches:`; (2) **binding** — **advisory**, so `planning/ux/` is written and `sprintkit-implement` is pointed at it, but divergence fails nothing and `sprintkit-plan`/`sprintkit-review` are left alone; (3) **scope per run** — **per-sprint slices** via a `screens:` selector mirroring `specs:`, designing the system (tokens, IA, component set) once on the first run and only the named sprints' screens after.
+- Noted while scoping: `agent-config/jira_confluence.json` already lists `"ux"` in `confluence.documents`, and `sprintkit-jira` step 5a already publishes `planning/ux/**` with `ux-designer` as the default creator. The plumbing for a design stage exists; only the stage was missing.
+- **RED phase in progress (writing-skills Iron Law: no skill without a failing baseline first).** Two fresh-context `general-purpose` agents were dispatched on "design the UI for Sprint 2" with no skill present, to record what they do naturally. Nothing has been written to `.claude/skills/sprintkit-design/` yet. If this session is lost, re-run the baselines rather than writing the skill from assumption.
+- Waiting on: the two baseline agents.
 
 ## Decisions made (not obvious from the files)
 
@@ -49,4 +52,5 @@ Nothing is mid-step. Three things need a decision or are worth knowing before th
 - 2026-10-04: Confluence publish — 8 pages in space DP under "Trade Digital Assistant"; 14 Confluence spec links added to DP-9..DP-22 beside the GitLab ones.
 - 2026-10-05: `sprintkit-session.sh` narrowed — the active flag is cleared each turn and also set when a session file is `active` and tracked planning files are dirty.
 - 2026-10-06: confirmed no `sprintkit-design` skill exists at any scope, and that the pipeline has no design stage wired to `ux-designer`; asked the user whether to create one. Nothing changed.
+- 2026-10-06: user chose to create `sprintkit-design` via `superpowers:writing-skills`; scope settled (plan-to-build stage, advisory binding, per-sprint `screens:` slices). RED phase started: two baseline agents dispatched, no skill written.
 - 2026-10-06: **session file reconciled against the files on disk** (SESSION.md step 1.3: the files win). The recorded branch, commits and GitLab MR do not exist in this repo — `origin` is GitHub and the history is two commits, with all of `planning/` imported in `46ab9dd`. Earlier History lines are kept as the record of the work, not as git references. In progress rewritten; the 223-line file compressed toward the ~80-line guidance.
