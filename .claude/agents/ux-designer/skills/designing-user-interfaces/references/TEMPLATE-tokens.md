@@ -4,6 +4,8 @@
 
 Tiers: primitive (raw values) -> semantic (meaning) -> component (use). Screens and components refer to semantic and component tokens only.
 
+Under a component library (for example daisyUI), the semantic tier uses the library's own token names and theme variables rather than invented ones, and "Mapping to the stack" below is its theme block.
+
 ## Colour
 
 | Tier | Token | Value | Role | Basis |

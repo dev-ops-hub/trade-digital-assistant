@@ -14,7 +14,7 @@ Core principle: **a reader can trace each layout, component and word to a user n
 ## Workflow
 
 1. Read the constraints first: constitution, PRD, `agent-docs/`, and whatever `planning/ux/` already holds. Note which constitution MUST rules touch the UI (price labelling, confirmation steps, disabled states, what may be shown). Each becomes an acceptance point on the screens it touches.
-2. Read `design-doctrine`, then the skill for the work in hand (`data-dashboard` for number-heavy screens, `design-component`, `design-tokens`, `ux-writing`). Use the path map in the agent definition for `rules/` and `reference/`.
+2. Read `design-doctrine`, then the skill for the work in hand (`data-dashboard` for number-heavy screens, `design-component`, `design-tokens`, `ux-writing`). Use the path map in the agent definition for `rules/` and `reference/`. Then resolve whether a component library skill is installed (project or global) per the "Component library" section of the agent definition: if it is, read it and specify in its vocabulary before naming any component or colour; if it is not, design generically and raise the `[USER]` Gap that section describes.
 3. Work top-down: users and constraints, information architecture, flows, screen inventory, then each screen, then tokens. Decide the system (tokens, layout grid, component set) once; screens use it.
 4. Write each file from its template in `references/`. Create `planning/ux/` files in this order: `decisions.md`, `design-tokens.md`, `screens/`, `ux-design.md`, `README.md`.
 5. Reconcile before returning: every screen cites decisions that exist; every decision is cited by a screen or the system; every FR in scope appears in at least one screen's trace; every `[PM]`/`[USER]` question is in `README.md`.

@@ -1,2 +1,5 @@
 # macOS Finder metadata
 .DS_Store
+
+# Claude Code agent worktrees (harness-managed isolated checkouts)
+.claude/worktrees/
