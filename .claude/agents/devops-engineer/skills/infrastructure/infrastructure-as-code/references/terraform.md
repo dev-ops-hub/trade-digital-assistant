@@ -25,6 +25,47 @@ terraform apply tfplan
 
 Always review the destroy/replace set in `plan` before approving apply.
 
+## Project Structure
+
+### Basic Project
+
+```text
+my-infrastructure/
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── terraform.tfvars
+├── versions.tf
+└── README.md
+```
+
+### Module-Based Project
+
+```text
+terraform-infrastructure/
+├── environments/
+│   ├── dev/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── terraform.tfvars
+│   │   └── backend.tf
+│   ├── staging/
+│   │   └── ...
+│   └── production/
+│       └── ...
+├── modules/
+│   ├── vpc/
+│   ├── compute/
+│   ├── database/
+│   └── networking/
+├── global/
+│   ├── iam/
+│   └── route53/
+└── README.md
+```
+
+Prefer module-based layout for multi-team and multi-environment infrastructure.
+
 ## Provider and Backend Configuration
 
 ```hcl

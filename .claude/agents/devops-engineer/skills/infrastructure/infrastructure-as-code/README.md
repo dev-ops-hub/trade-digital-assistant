@@ -23,34 +23,55 @@ This README mirrors the same high-level shape used by `terraform-infrastructure`
 5. Apply reviewed plan (`terraform apply tfplan`).
 6. Verify outputs, drift posture, and policy checks.
 
-## Project Structure Patterns
+## Project Structure
 
-### Basic root
+### Basic Project
 
 ```text
-infra/
-  main.tf
-  variables.tf
-  outputs.tf
-  versions.tf
-  backend.tf
+my-infrastructure/
+├── main.tf             # Primary resources
+├── variables.tf        # Input variables
+├── outputs.tf          # Output values
+├── terraform.tfvars    # Variable values (gitignore when sensitive)
+├── versions.tf         # Provider/version constraints
+└── README.md           # Documentation
 ```
 
-### Module + environment split
+### Module-Based Project
 
 ```text
 terraform-infrastructure/
-  modules/
-    vpc/
-    compute/
-    data/
-  environments/
-    dev/
-    staging/
-    prod/
+├── environments/
+│   ├── dev/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── terraform.tfvars
+│   │   └── backend.tf
+│   ├── staging/
+│   │   └── ...
+│   └── production/
+│       └── ...
+├── modules/
+│   ├── vpc/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   ├── outputs.tf
+│   │   └── README.md
+│   ├── compute/
+│   │   └── ...
+│   ├── database/
+│   │   └── ...
+│   └── networking/
+│       └── ...
+├── global/
+│   ├── iam/
+│   │   └── main.tf
+│   └── route53/
+│       └── main.tf
+└── README.md
 ```
 
-Use one state per environment and keep module source shared and versioned.
+Use one state per environment and keep module sources shared and versioned.
 
 ## Essential Commands
 
