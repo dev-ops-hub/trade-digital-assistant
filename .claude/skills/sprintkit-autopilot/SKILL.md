@@ -15,6 +15,23 @@ You are a **lightweight scheduler**. The sprint plan is a dependency graph, not 
 - **IMPLEMENT, fanning out → `Agent` subagents with `isolation: "worktree"`.** Parallel sprints need isolated checkouts, and only a subagent can have one.
 - **IMPLEMENT, exactly one sprint ready and nothing else running → `Skill`.** This preserves `sprintkit-loop`'s direct line to the user (the cycle 8-of-8 warning, NEEDS_CONTEXT questions). That line is genuinely valuable and is lost inside a subagent, so the serial case keeps it. See "Serial fast-path" under DISPATCH.
 
+## Team-aware runner policy
+
+Every runner executes implementation via `sprintkit-loop` and therefore inherits the `sprintkit-implement` team model:
+
+- Primary implementers: `software-engineer`, `frontend-developer`, `devops-engineer`
+- Consulting specialists: `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer`
+
+Autopilot stays a scheduler (it does not write code), but it must ensure runner execution includes:
+
+1. Story-point estimation before coding
+2. Design-source alignment (Confluence when configured; otherwise `agent-docs/` and `planning/ux/`)
+3. Story status tracking (`todo` -> `in-progress` -> `in-review` -> `done`)
+4. Author-attributed issue/decision/test logs in `planning/scratchpad/jira-comments.md`
+5. Internal peer-review gate before final review handoff
+
+If Jira is configured and approved, comment publication flows through `sprintkit-jira` with `scope:comments`.
+
 ## Track Resolution
 
 Before starting, determine which PRD/sprint track to work on.
@@ -325,12 +342,24 @@ prompt: |
     rather than editing it.
   - **Do not modify the Sprint file.** The controller and sprintkit-sync
     own it.
+  - **Follow sprintkit-implement's team model.** Delivery coding/testing belongs
+    to software-engineer, frontend-developer, and devops-engineer; consult
+    solution-architect, technical-product-manager, product-manager, and
+    ux-designer when relevant.
+  - **Log with author attribution.** Record implementation issues, decisions,
+    story-point estimates, test evidence, and status transitions in
+    `planning/scratchpad/jira-comments.md`; publish via sprintkit-jira only
+    when Jira is configured and approved.
 
   ## Report Back (your only user-facing output)
   Return ONLY this structured summary so the controller can parse it:
 
   - **Sprint:** Sprint <N> — <name>
   - **PR number:** #<pr> | none
+  - **Story points estimated:** yes | no
+  - **Design alignment source:** confluence | local-docs | mixed
+  - **Peer-review gate:** passed | blocked
+  - **Jira comments log:** updated | not-updated
   - **Cycles used:** <n> of 8
   - **Cycle-limit warning reached:** yes | no
   - **Unresolved issues:** <short list> | none
