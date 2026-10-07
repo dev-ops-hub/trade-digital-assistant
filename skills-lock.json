@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "aws-cloud-architecture": {
+      "source": "manutej/luxor-claude-marketplace",
+      "sourceType": "github",
+      "skillPath": "plugins/luxor-devops-suite/skills/aws-cloud-architecture/SKILL.md",
+      "computedHash": "edcc4750729caa3b48151434ecc1b6ddc952c4d0d5f998bde1753f8fbac1c366"
+    },
     "daisyui": {
       "source": "saadeghi/daisyui",
       "sourceType": "github",

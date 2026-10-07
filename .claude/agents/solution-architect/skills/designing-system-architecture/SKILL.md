@@ -22,16 +22,16 @@ Not for: a single technology question (answer it directly with one comparison ta
 ## Workflow
 
 1. Read the governing constraints first: `planning/constitution.md` and the PRD when they exist. If the request conflicts with a MUST rule, return the conflict (rule, conflicting request, options for the user) instead of a design.
-2. Read the cloud skill for the target platform (table below) and the `develop-adr` template.
+2. Read `multi-cloud-architect` for the target platform (its provider-detection step picks the right reference) and the `develop-adr` template.
 3. Fill in TEMPLATE.md top to bottom.
 4. Check the result against the Quick Reference before returning. Reconcile the diagram (2.3), the resource inventory (3.1) and the traffic matrix (4.2) so each lists the same resources and flows.
 
 | Target | Read |
 |---|---|
-| Any cloud, styles, patterns, WAF review | `cloud-solution-architect` (Azure Architecture Center; patterns apply to every cloud) |
-| GCP | `gcp-cloud-architect` |
-| AWS serverless / event-driven | `aws-serverless-eda` |
-| AWS cost and operations | `aws-cost-operations` |
+| Any cloud: styles, 44 design patterns, decision frameworks, security model | `multi-cloud-architect/SKILL.md`, `references/architecture-principles.md`, `references/design-patterns.md` |
+| Azure specifics (services, identity, networking, WAF) | `multi-cloud-architect/references/azure.md` |
+| AWS specifics (services, identity, networking, Well-Architected) | `multi-cloud-architect/references/aws.md` |
+| GCP specifics (services, identity, networking, Architecture Framework) | `multi-cloud-architect/references/gcp.md` |
 | Every decision record | `develop-adr` |
 
 ## Quick Reference: slots reviewers check
