@@ -29,6 +29,8 @@ Reference these guidelines when:
 - Reviewing component architecture
 - Working with compound components or context providers
 
+Do not use this skill as the primary path for generic performance audits. For bundle/render/fetch performance first-pass work, route to `vercel-react-best-practices`.
+
 ## Rule Categories by Priority
 
 | Priority | Category                | Impact | Prefix          |

@@ -13,6 +13,8 @@ Animate between UI states using the browser's native `document.startViewTransiti
 
 ## When to Animate
 
+Use this skill for transition semantics and motion architecture, not for generic React performance remediation. If the request is primarily about slow renders, bundle size, or data waterfalls, route first to `vercel-react-best-practices`.
+
 Every `<ViewTransition>` should communicate a spatial relationship or continuity. If you can't articulate what it communicates, don't add it.
 
 Implement **all** applicable patterns from this list, in this order:

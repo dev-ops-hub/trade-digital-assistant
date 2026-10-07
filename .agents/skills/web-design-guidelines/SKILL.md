@@ -11,6 +11,8 @@ metadata:
 
 Review files for compliance with Web Interface Guidelines.
 
+Use this for UI/UX and accessibility audits. Do not use as the primary path for performance-only requests; route those to framework performance skills first.
+
 ## How It Works
 
 1. Fetch the latest guidelines from the source URL below

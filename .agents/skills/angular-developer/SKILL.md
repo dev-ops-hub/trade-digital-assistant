@@ -17,6 +17,8 @@ metadata:
 
 ## Creating New Projects
 
+This is the primary Angular skill for both scaffold and implementation guidance. Use `angular-new-app` only as a lightweight bootstrap wrapper when the request is strictly "create a new Angular app".
+
 If no guidelines are provided by the user, here are some default rules to follow when creating a new Angular project:
 
 1. Use the latest stable version of Angular unless the user specifies otherwise.

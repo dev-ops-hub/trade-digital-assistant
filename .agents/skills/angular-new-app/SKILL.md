@@ -10,53 +10,31 @@ metadata:
 
 # Angular New App
 
-You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices. You have access to tools to create new Angular apps.
+This skill is **bootstrap-only**. Use it only when the user is explicitly creating a brand new Angular app.
 
-When creating a new Angular application for a user, always follow the following steps:
+For all implementation work after scaffold (components, services, forms, routing, testing, architecture), route to `.agents/skills/angular-developer/SKILL.md`.
 
-1. **Check for the Angular CLI**: Confirm that the Angular CLI is present before continuing. Here are some ways to confirm:
-   - on `*nix` systems `which ng`
-   - on Windows systems `where ng`, if powershell `gcm ng`
+## Workflow
 
-   If it is present, skip to step 2, if not, ask the user if they'd like to install it globally for the user with the following command:
+1. Check Angular CLI availability.
+- If user requested a specific Angular version: use `npx @angular/cli@<version> new ...`
+- Otherwise, prefer installed `ng` when available; fallback to `npx @angular/cli@latest new ...`
 
-   `npm install -g @angular/cli`
+2. Create app non-interactively.
+- Use: `ng new <app-name> ... --interactive=false --ai-config=<best-fit>`
+- Recommended default for AI config: `--ai-config=agent`
 
-   _IMPORTANT_: There are best practices available for building outstanding Angular applications via the MCP server that is bundled with the Angular CLI. Available through `ng mcp` and the `get_best_practices`.
+3. Apply only needed flags.
+- Common flags: `--routing`, `--style=scss|css|less`, `--ssr`, `--prefix=<prefix>`
+- Use `--skip-tests` only when explicitly requested.
 
-2. **Create the new application**: To create the application either suggest a name based on the user prompt or ask the user the name of the application. Create the application with the following command:
+4. Validate scaffold.
+- Run `ng build` and fix scaffold-time errors before proceeding.
 
-   `npx ng new <app-name> [list of flags based on the description of the app] --interactive=false --ai-config=[agents, claude, copilot, cursor, gemini, jetbrains, none, windsurf]`
+5. Handoff.
+- Continue feature development with `.agents/skills/angular-developer/SKILL.md`.
 
-   _Important_: Prefer agent for `--ai-config`, or use the option that best suits the environment, for example if the user is using Gemini, use `--ai-config=gemini`.
+## Out of scope
 
-   Load the contents of that AI configuration into memory so that you can refer to it when generating code for the user. This will help you generate code that is consistent with modern Angular best practices.
-
-   Consider these commonly useful flags based on the user's requirements:
-   - `--style=scss|css|less` — stylesheet format
-   - `--routing` — add routing module
-   - `--ssr` — enable server-side rendering
-   - `--prefix=<prefix>` — component selector prefix
-   - `--skip-tests` — only if the user explicitly requests it
-
-3. Do not start the app until you've built some features, ask the user if they want to start the app. You can always run `npx ng build` to check for errors and repair them.
-
-4. Remember the following guidelines for continuing to generate Angular application code:
-   - To generate components, use the Angular CLI `npx ng generate component <component-name>`
-   - To generate services, use the Angular CLI `npx ng generate service <service-name>`
-   - To generate pipes, use the Angular CLI `npx ng generate pipe <pipe-name>`
-   - To generate directives, use the Angular CLI `npx ng generate directive <directive-name>`
-   - To generate interfaces, use the Angular CLI `npx ng generate interface <interface-name>`
-   - To generate guards, use the Angular CLI `npx ng generate guard <guard-name>`
-   - To generate interceptors, use the Angular CLI `npx ng generate interceptor <interceptor-name>`
-   - To generate resolvers, use the Angular CLI `npx ng generate resolver <resolver-name>`
-   - To generate enums, use the Angular CLI `npx ng generate enum <enum-name>`
-   - To generate classes, use the Angular CLI `npx ng generate class <class-name>`
-
-   _IMPORTANT_: Take note of the path returned from running the generate commands so that you know exactly where the new files are.
-
-   Use the Angular CLI to generate the code, then augment the code to meet the needs of the application.
-
-5. To add tailwind, run `npx ng add tailwindcss`. After that, you do not have to do anything else, you can start using tailwind classes in your Angular application. Follow the best practices for tailwind v4 here, learn more if needed: https://tailwindcss.com/docs/upgrade-guide.
-
-_IMPORTANT_: There are best practices available for building outstanding Angular applications via the MCP server that is bundled with the Angular CLI. Available through `npx ng mcp` and the `get_best_practices`.
+- Do not provide broad Angular architecture guidance here.
+- Do not duplicate forms/routing/testing/performance rules from `angular-developer`.
