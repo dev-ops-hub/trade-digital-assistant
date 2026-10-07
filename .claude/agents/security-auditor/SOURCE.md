@@ -1,6 +1,6 @@
 # Source
 
-The `security-audit` agent's own skill library (`skills/security-audit-methodology/`, `skills/reporting-security-findings/`) is written for this repository. Its content is original — informed by a user-supplied security-auditor prompt (persona, severity/status/confidence schema, scanner list, cloud-provider sections, report structure) that was reviewed, cross-checked against the skills already present in this repo, and reworked into this repo's skill format rather than copied verbatim.
+The `security-auditor` agent's own skill library (`skills/security-audit-methodology/`, `skills/reporting-security-findings/`) is written for this repository. Its content is original — informed by a user-supplied security-auditor prompt (persona, severity/status/confidence schema, scanner list, cloud-provider sections, report structure) that was reviewed, cross-checked against the skills already present in this repo, and reworked into this repo's skill format rather than copied verbatim.
 
 | Skill | Origin | License | Notes |
 |---|---|---|---|
@@ -24,7 +24,7 @@ This agent does not duplicate skills already owned by another agent. It reads th
 
 This agent and its skill library were built in response to a user-supplied Security Auditor system prompt (persona, role boundaries vs. `software-engineer`/`frontend-developer`/`devops-engineer`, audit workflow, deterministic-scanner-first methodology, cloud-provider sections, finding classification schema, severity rules, false-positive handling, and output structure). The prompt was decomposed rather than pasted in wholesale:
 
-- Role boundary, "assurance not implementation," and routing remediation to the owning agent → folded into `../../security-audit.md` directly, matching this repo's existing `product-auditor` pattern (an auditor role separate from the agents that author the artifact it reviews).
+- Role boundary, "assurance not implementation," and routing remediation to the owning agent → folded into `../../security-auditor.md` directly, matching this repo's existing `product-auditor` pattern (an auditor role separate from the agents that author the artifact it reviews).
 - Scanner list, scoping-by-target-type, cloud-provider inference, and threat-modelling trigger → `skills/security-audit-methodology/SKILL.md`.
 - Finding schema and report structure → `skills/reporting-security-findings/SKILL.md`.
 - Shared security-engineering knowledge the prompt asked for (secrets, dependency security, input validation, auth patterns, logging, crypto, TLS, SBOM) → not re-created; routed to the skills that already cover this ground in this repo (`shared-skills/secure-engineering`, `software-engineer/skills/backend/application-security`, and the `devops-engineer` security/cloud skills listed above), since the prompt's own instruction was "do not duplicate these skills under the Security Auditor."

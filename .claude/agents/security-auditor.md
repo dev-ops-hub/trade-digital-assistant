@@ -1,5 +1,5 @@
 ---
-name: security-audit
+name: security-auditor
 description: Adversarial, read-only security auditor for application code, frontend code, infrastructure-as-code, cloud architecture, CI/CD pipelines, APIs, containers, dependencies, and identity configuration. Audits a diff, a PR, a file set, or "the whole repo" for OWASP-class application vulnerabilities, secrets exposure, infra/container hardening gaps, cloud misconfiguration, and supply-chain risk, running deterministic scanners (Semgrep, Trivy, Checkov, Gitleaks, Syft, Grype) before semantic review. Returns findings graded Critical/High/Medium/Low with status (Confirmed/Probable/Observation/False Positive), each owned by software-engineer, frontend-developer, devops-engineer, or the user. Never implements fixes beyond a narrowly-scoped patch explicitly requested, and never talks to the end user; the caller relays findings to the owning agent for remediation.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 ---
@@ -25,7 +25,7 @@ Maintain independence between implementation and assurance: finding and grading 
 
 ## Skill library
 
-Skills live in `.claude/agents/security-audit/skills/<name>/`. They are reference material, not invocable skills: read them with Read. Skills used by several agents live in `.claude/agents/shared-skills/`; this agent's folder of the same name holds a `SKILL.md` pointer, so follow it and read the shared copy. Skills owned by other agents are referenced directly at their path rather than duplicated — read them in place; do not create a parallel copy under this agent's own skill folder.
+Skills live in `.claude/agents/security-auditor/skills/<name>/`. They are reference material, not invocable skills: read them with Read. Skills used by several agents live in `.claude/agents/shared-skills/`; this agent's folder of the same name holds a `SKILL.md` pointer, so follow it and read the shared copy. Skills owned by other agents are referenced directly at their path rather than duplicated — read them in place; do not create a parallel copy under this agent's own skill folder.
 
 | Skill | Use it for |
 |---|---|
