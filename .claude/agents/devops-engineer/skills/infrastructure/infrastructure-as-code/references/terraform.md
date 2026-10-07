@@ -2,7 +2,30 @@
 
 OpenTofu is a drop-in-syntax fork of Terraform (post-license-change); everything here applies to both unless noted. Default to whichever the project already uses.
 
-## Provider & Backend Config
+## When to Use
+
+- Provisioning or changing cloud infrastructure on AWS, Azure, GCP, Kubernetes, or hybrid stacks
+- Building reusable module libraries for teams
+- Managing state across multiple environments and contributors
+- Importing manual resources into IaC ownership and reducing drift
+
+## Core Workflow
+
+```text
+Write -> Init -> Validate -> Plan -> Apply -> Verify
+```
+
+```bash
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+Always review the destroy/replace set in `plan` before approving apply.
+
+## Provider and Backend Configuration
 
 ```hcl
 terraform {
@@ -32,6 +55,40 @@ provider "aws" {
 
 Pin provider versions with `~>` (allow patch/minor, not major) and commit the `.terraform.lock.hcl` file — it pins the exact provider build, same role as a dependency lockfile.
 
+Use remote backend + locking from the first shared environment; local state is for isolated experimentation only.
+
+## HCL Patterns That Matter
+
+### Variables with validation
+
+```hcl
+variable "environment" {
+  type = string
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "environment must be dev, staging, or prod."
+  }
+}
+```
+
+### Locals for shared metadata
+
+```hcl
+locals {
+  common_tags = {
+    ManagedBy   = "terraform"
+    Environment = var.environment
+    Project     = var.project
+  }
+}
+```
+
+### Meta-arguments
+
+- Use `for_each` for stable keyed resources
+- Use `lifecycle` (`create_before_destroy`, `prevent_destroy`, `ignore_changes`) deliberately
+- Use `depends_on` only when implicit dependency inference is insufficient
+
 ## Module Structure
 
 ```
@@ -59,6 +116,12 @@ module "vpc" {
 }
 ```
 
+Module guidelines:
+
+- A module should encapsulate a lifecycle unit, not one thin resource wrapper
+- Every module publishes explicit `inputs` and `outputs`
+- Keep module documentation (`README.md`) current with examples
+
 ## `for_each` vs `count`
 
 Prefer `for_each` over `count` for anything keyed by a stable identifier (a map of subnet-name → CIDR): `count` indexes by position, so removing an item from the middle of a list shifts every subsequent resource's index and triggers spurious destroy/recreate. `for_each` only touches the actual removed key.
@@ -77,23 +140,24 @@ resource "aws_subnet" "s" {
 }
 ```
 
-## Variable Validation
-
-```hcl
-variable "environment" {
-  type = string
-  validation {
-    condition     = contains(["dev", "staging", "prod"], var.environment)
-    error_message = "environment must be dev, staging, or prod."
-  }
-}
-```
-
-Catches a typo'd environment name at `plan` time instead of mid-apply or, worse, after provisioning the wrong resources.
-
 ## Workspaces vs. Directory-per-Environment
 
 Terraform workspaces (`terraform workspace new staging`) share one backend config and module source but isolate state per workspace — convenient, but all workspaces must use identical variable *structure* (just different values), and a mistaken `terraform workspace select` before an apply is a common blast-radius accident. Directory-per-environment (shown above) is more explicit and harder to apply-to-the-wrong-environment by accident; prefer it for anything with meaningfully different prod safeguards (approval requirements, `prevent_destroy`).
+
+## State Management
+
+- State contains sensitive and operationally critical data; treat backend security as production-grade
+- Enable backend encryption and versioning
+- Enable locking (`dynamodb_table`, blob lease, or Terraform Cloud equivalent)
+- Back up state before major refactors or backend migration
+- Run `plan` after every state operation (`import`, `state mv`, `state rm`)
+
+### Common backend patterns
+
+- AWS: S3 + DynamoDB lock table + KMS encryption
+- Azure: Blob backend with state container and RBAC
+- GCP: GCS backend with object versioning
+- Terraform Cloud/Enterprise: workspace-backed remote state and run policies
 
 ## Import & State Surgery
 
@@ -111,6 +175,34 @@ terraform state rm aws_instance.transferred
 
 Always run `terraform plan` immediately after any `state` surgery command before the next real apply — confirm the plan shows no unintended changes resulting from the state edit.
 
+## Security and Governance
+
+- Never hardcode credentials; use cloud-native identity or CI OIDC
+- Mark secret variables as `sensitive = true`
+- Keep `.tfvars` with secrets out of VCS
+- Enforce lint/security policy in CI (`tflint`, `checkov`, `tfsec`/`terrascan`)
+- Use PR approval gates for production applies
+
+## Essential Commands
+
+```bash
+# Formatting and validation
+terraform fmt -recursive
+terraform validate
+
+# Planning and applying
+terraform plan -out=tfplan
+terraform apply tfplan
+
+# Workspace operations
+terraform workspace list
+terraform workspace select prod
+
+# State and import
+terraform state list
+terraform import aws_instance.web i-1234567890abcdef0
+```
+
 ## Common Mistakes
 
 | Mistake | Fix |
@@ -119,3 +211,5 @@ Always run `terraform plan` immediately after any `state` surgery command before
 | No provider version constraint | Pin with `~>` and commit the lock file |
 | One workspace set for environments with different safety requirements | Directory-per-environment, explicit about which has `prevent_destroy` |
 | `terraform apply` without reviewing `plan` output | Always read the plan, especially the destroy/replace list |
+| State backend with no lock/encryption/versioning | Configure locking and encryption before team usage |
+| Secrets in `.tfvars` checked into git | Keep secrets in secret manager/CI vars and gitignore sensitive tfvars |
