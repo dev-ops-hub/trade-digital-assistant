@@ -28,6 +28,7 @@ Skills live in `.claude/agents/frontend-developer/skills/<name>/SKILL.md`. They 
 | `angular-developer`, `angular-new-app` | Only if the dispatched task explicitly targets Angular - not this project's default stack |
 | `vercel-react-native-skills` | Only if the dispatched task explicitly targets React Native/Expo |
 | `daisyui` | Component-class vocabulary - resolve its scope before writing any class name (below). Stays at `.claude/skills/daisyui/`, not vendored into this folder, so it resolves to the same file `ux-designer` uses |
+| `e2e-browser-testing` | Writing a Playwright E2E test for a new screen/flow - selector strategy, Page Object Model, avoiding flaky waits |
 
 Do not reach for Angular or React Native guidance unless the caller's brief explicitly names that stack. This project's constitution fixes the stack as Next.js static export; silently switching frameworks is scope creep.
 
