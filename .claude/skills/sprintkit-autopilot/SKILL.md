@@ -17,37 +17,29 @@ You are a **lightweight scheduler**. The sprint plan is a dependency graph, not 
 
 ## Track Resolution
 
-Before starting, determine which PRD/sprint track to work on.
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
 
-1. **If invoked with a track argument** (e.g., `args: "track:foo"`), resolve paths directly:
-   - `default` → `planning/product-req-document(PRD).md` + `planning/sprint.md`
-   - `<name>` → `planning/<name>-product-req-document(PRD).md` + `planning/<name>-sprint.md`
-   Skip to using these paths.
-
-2. **Otherwise**, scan the `planning/` directory for PRD files (`*-product-req-document(PRD).md` and `product-req-document(PRD).md`) and sprint files (`*-sprint.md` and `sprint.md`). Group into tracks by matching prefixes.
-
-3. Select the track:
-   - **One track exists**: use it, mention which one.
-   - **Multiple tracks exist**: list them and ask the user which one.
-   - **No tracks exist**: tell the user and suggest `/sprintkit-start`.
-
-Once resolved, use **PRD file** and **Sprint file** for all subsequent references. The track is resolved once during pre-flight and stored for the entire session.
+Use the resolved **PRD file** and **Sprint file** for all subsequent references. The track is resolved once during pre-flight and stored for the entire session.
 
 Note that a *track* (a PRD/sprint file pair) and a *parallel branch of the graph* are different things. Parallelism within one sprint plan is expressed by dependencies, not by splitting into tracks.
 
 ## Session file
 
-Before any other work, read the track's session file (autopilot keeps its own branch handling and does not switch to `sprintkit/<track>`) (`planning/session.md`, or `planning/<name>-session.md`) and follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): if it is active, resume from its Step and In progress section instead of starting over, and update it before every pause or stop (each question to the user, each approval request, each stop on a blocker, and when you finish). If you are running as a subagent (for example an autopilot runner), read it but do not write it.
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
+
+Autopilot keeps its own build-branch/worktree handling and does not switch to `sprintkit/<track>` during Build.
 
 ## Constitution
 
-If `planning/constitution.md` exists, read it before the PRD and follow [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md): its MUST rules override the PRD, the sprint plan and any request, and a conflict is surfaced to the user, never worked around. Every subagent brief you write includes the brief line from that file; the `constitution-gate` hook blocks dispatches that omit it.
+Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source.
 
 ## Git host
 
-Resolve the host once, in pre-flight, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote, and stop before any sprint work if the CLI is missing or not logged in. Every PR/MR action below names a row of that file's command table; run the command for the resolved host and say "MR" instead of "PR" for GitLab. Pass `git host: <provider>` in every runner brief so `sprintkit-loop` uses the same one.
+Resolve host and auth preflight using [.claude/sprintkit/HOST-RESOLUTION.md](../../sprintkit/HOST-RESOLUTION.md), then run command mappings from [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md). Pass `git host: <provider>` in every runner brief so `sprintkit-loop` uses the same one.
 
 ## Mode Resolution
+
+For canonical epic/main base behavior and pass-through rules, follow [.claude/sprintkit/MERGE-MODE.md](../../sprintkit/MERGE-MODE.md).
 
 Two merge modes change *where sprint PRs land*. The scheduler shape is identical in both — only the target branch, the concurrency cap, and the COMPLETE handoff change.
 

@@ -11,17 +11,13 @@ It reads the plan and writes a diagram. It never edits the sprint file — if th
 
 ## Track Resolution
 
-Same convention as the rest of the pipeline:
-
-1. **With a track argument** (`args: "track:foo"`): `default` → `planning/sprint.md`, `<name>` → `planning/<name>-sprint.md`.
-2. **Otherwise** scan `planning/` for `sprint.md` and `*-sprint.md`.
-3. One match: use it. Several: list them and ask which. None: say so and suggest `/sprintkit-plan`.
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md), then use the resolved sprint file.
 
 `args` may also carry `runners:N` (default 4, matching autopilot's `MAX_RUNNERS`) and `out:<path>` (default `planning/sprint-graph.md`).
 
 ## Session file
 
-Before any other work, switch to the track branch `sprintkit/<track>` (section 0 of the protocol below; never work on `main`) and read the track's session file (`planning/session.md`, or `planning/<name>-session.md`) and follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): if it is active, resume from its Step and In progress section instead of starting over, and update it before every pause or stop (each question to the user, each approval request, each stop on a blocker, and when you finish). If you are running as a subagent (for example an autopilot runner), read it but do not write it.
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
 
 This skill only reads the sprint plan; updating the session file (Step `graph`, the summary line) is the one write it makes besides `planning/sprint-graph.md`.
 

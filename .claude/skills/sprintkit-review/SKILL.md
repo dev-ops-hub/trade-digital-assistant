@@ -28,7 +28,7 @@ Before doing anything else, determine which mode to operate in.
 
 ## Git host
 
-Resolve the host once, before any PR/MR work, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote; honour `git host:<provider>` if it is in args. Every PR/MR command below names a row of that file's table. GitHub forms are shown; run the GitLab form when the host is GitLab, and say "MR" instead of "PR".
+Resolve host and auth preflight using [.claude/sprintkit/HOST-RESOLUTION.md](../../sprintkit/HOST-RESOLUTION.md), then run command mappings from [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md). Honour `git host:<provider>` if it is in args.
 
 # Standalone Mode
 
@@ -183,31 +183,19 @@ Use this mode when PRD and sprint plan files exist. Reviews a PR against sprint 
 
 ## Track Resolution
 
-Determine which PRD/sprint track to work on.
+Resolve sprint-mode track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
 
-1. **If invoked with a track argument** (e.g., `args: "track:foo"`), resolve paths directly:
-   - `default` → `planning/product-req-document(PRD).md` + `planning/sprint.md`
-   - `<name>` → `planning/<name>-product-req-document(PRD).md` + `planning/<name>-sprint.md`
-   Skip to using these paths.
-
-2. **Otherwise**, scan the `planning/` directory for PRD files (`*-product-req-document(PRD).md` and `product-req-document(PRD).md`) and sprint files (`*-sprint.md` and `sprint.md`). Group into tracks by matching prefixes.
-
-3. Select the track:
-   - **One track exists**: use it, mention which one.
-   - **Multiple tracks exist**: list them and ask the user which one.
-   - **No tracks exist**: fall back to **Standalone Mode**.
-
-Once resolved, use **PRD file** and **Sprint file** for all subsequent references.
+If no track can be resolved, fall back to **Standalone Mode**. Otherwise use the resolved **PRD file** and **Sprint file** for all subsequent references.
 
 ## Session file
 
-Before any other work, switch to the track branch `sprintkit/<track>` (section 0 of the protocol below; never work on `main`) and read the track's session file (`planning/session.md`, or `planning/<name>-session.md`) and follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): if it is active, resume from its Step and In progress section instead of starting over, and update it before every pause or stop (each question to the user, each approval request, each stop on a blocker, and when you finish). If you are running as a subagent (for example an autopilot runner), read it but do not write it.
+Handle sprint-mode session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
 
 This applies in Sprint Mode only. Standalone Mode has no track and no session file.
 
 ## Constitution
 
-If `planning/constitution.md` exists, read it before the PRD and follow [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md): its MUST rules override the PRD, the sprint plan and any request, and a conflict is surfaced to the user, never worked around. Every subagent brief you write includes the brief line from that file; the `constitution-gate` hook blocks dispatches that omit it.
+Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source.
 
 Read it in Step 2 (Gather Context) in both modes. In Sprint Mode, add a **Constitution Compliance** section to the report (see Step 3). A violated MUST rule is always a Blocker.
 

@@ -23,21 +23,9 @@ You have technical depth. You understand system architecture, dependencies betwe
 
 ## Track Resolution
 
-Before starting, determine which PRD/sprint track to work on.
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
 
-1. **If invoked with a track argument** (e.g., `args: "track:foo"`), resolve paths directly:
-   - `default` → `planning/product-req-document(PRD).md` + `planning/sprint.md`
-   - `<name>` → `planning/<name>-product-req-document(PRD).md` + `planning/<name>-sprint.md`
-   Skip to using these paths.
-
-2. **Otherwise**, scan the `planning/` directory for PRD files (`*-product-req-document(PRD).md` and `product-req-document(PRD).md`) and sprint files (`*-sprint.md` and `sprint.md`). Group into tracks by matching prefixes.
-
-3. Select the track:
-   - **One track exists**: use it, mention which one.
-   - **Multiple tracks exist**: list them, ask the user which one, and offer to create a new track.
-   - **No tracks exist**: ask the user if this is the default track (`planning/product-req-document(PRD).md`) or a named track (suggest a short lowercase slug like "auth", "billing").
-
-Once resolved, use **PRD file** and **Sprint file** for all subsequent references.
+When multiple tracks exist, ask the user which track to plan. Then use the resolved **PRD file** and **Sprint file** for all subsequent references.
 
 ### Arguments
 
@@ -67,11 +55,11 @@ When a re-run touches the Sprint file, copy every `[DONE]` sprint section across
 
 ## Session file
 
-Before any other work, switch to the track branch `sprintkit/<track>` (section 0 of the protocol below; never work on `main`) and read the track's session file (`planning/session.md`, or `planning/<name>-session.md`) and follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): if it is active, resume from its Step and In progress section instead of starting over, and update it before every pause or stop (each question to the user, each approval request, each stop on a blocker, and when you finish). If you are running as a subagent (for example an autopilot runner), read it but do not write it.
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
 
 ## Constitution
 
-If `planning/constitution.md` exists, read it before the PRD and follow [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md): its MUST rules override the PRD, the sprint plan and any request, and a conflict is surfaced to the user, never worked around. Every subagent brief you write includes the brief line from that file; the `constitution-gate` hook blocks dispatches that omit it.
+Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source.
 
 Plan to it: the constitution's Development Workflow and quality gates (tests, review, performance budgets) become acceptance criteria on the sprints they apply to, not a separate sprint at the end. In the Step 9 summary, add one line per principle that shapes the plan and the sprints it lands in.
 

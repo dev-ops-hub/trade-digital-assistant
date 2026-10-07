@@ -15,7 +15,11 @@ Formats for every file below: [references/comment-format.md](references/comment-
 
 ## Track and files
 
-Default track: `planning/product-req-document(PRD).md`, `planning/sprint.md`, `planning/specs/sprint-<N>.md`. Named track `<name>`: `planning/<name>-product-req-document(PRD).md`, `planning/<name>-sprint.md`, `planning/specs/<name>-sprint-<N>.md`, and every output below is prefixed `<name>-`. Follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) (read the session file first, update it before stopping) and [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) (name `planning/constitution.md` with the constitution brief line in every agent brief).
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
+
+Default track files are `planning/product-req-document(PRD).md`, `planning/sprint.md`, `planning/specs/sprint-<N>.md`. Named track `<name>` files are `planning/<name>-product-req-document(PRD).md`, `planning/<name>-sprint.md`, `planning/specs/<name>-sprint-<N>.md`, and every output below is prefixed `<name>-`.
+
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth. Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source.
 
 ## Configured or not
 

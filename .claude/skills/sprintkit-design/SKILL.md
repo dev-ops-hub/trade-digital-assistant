@@ -31,11 +31,13 @@ A bare `track:<name>` with no `screens:`/`architecture:` token runs both: the ar
 
 Track resolution is the same convention as the rest of the pipeline: `default` → `planning/sprint.md`, `<name>` → `planning/<name>-sprint.md`. One track, use it; several, ask; none, suggest `/sprintkit-plan`.
 
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
+
 ## Session file and constitution
 
-Before any other work, switch to the track branch `sprintkit/<track>` (never work on `main`) and read the track's session file per [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): resume from its Step if active, and update it before every pause or stop. As a subagent, read it but do not write it.
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
 
-Read `planning/constitution.md` if it exists and follow [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md). Every brief you write includes that file's brief line verbatim; the `constitution-gate` hook blocks dispatches that omit it. The MUST rules that touch the UI become acceptance points on the screens they shape — tell the agent which ones you expect to apply, and let it find the rest.
+Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source. The MUST rules that touch the UI become acceptance points on the screens they shape — tell the agent which ones you expect to apply, and let it find the rest.
 
 ## The two kinds of run
 

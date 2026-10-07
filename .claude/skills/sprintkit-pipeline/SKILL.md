@@ -18,14 +18,9 @@ Pass-through, all optional: `track:<name>`, `epic`, `runners:N`. Anything else t
 
 ## Track resolution
 
-Resolve the track once, using the same rules as the other sprintkit skills:
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
 
-- `track:<name>` in args → `planning/<name>-product-req-document(PRD).md` + `planning/<name>-sprint.md`; `track:default` → `planning/product-req-document(PRD).md` + `planning/sprint.md`.
-- Otherwise scan `planning/` for `*-product-req-document(PRD).md` / `product-req-document(PRD).md`. One track → use it. Several → ask which. None → ask whether this is the default track or a named one (suggest a short lowercase slug), then use that.
-
-Store `track`, `prd_file`, `sprint_file` for the session, and `session_file`: `planning/session.md` for the default track, otherwise `planning/<name>-session.md`. The session file follows [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md), which every sprintkit skill reads first and updates before every pause or stop.
-
-Then switch to the track branch per section 0 of that protocol: planning stages run on `sprintkit/<track>` (store it as `track_branch`), never on `main`.
+Store `track`, `prd_file`, `sprint_file`, and `session_file` for the pipeline session. Then apply branch/session handling from [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md): planning stages run on `sprintkit/<track>` (store it as `track_branch`), never on `main`.
 
 ## Stage detection
 

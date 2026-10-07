@@ -65,31 +65,19 @@ The **section numbering and template stay unchanged**, because `sprintkit-plan` 
 
 ## Track Resolution
 
-Before starting, determine which PRD/sprint track to work on.
+Resolve the track using [.claude/sprintkit/TRACK-RESOLUTION.md](../../sprintkit/TRACK-RESOLUTION.md).
 
-1. **If invoked with a track argument** (e.g., `args: "track:foo"`), resolve paths directly:
-   - `default` → `planning/product-req-document(PRD).md` + `planning/sprint.md`
-   - `<name>` → `planning/<name>-product-req-document(PRD).md` + `planning/<name>-sprint.md`
-   Skip to using these paths.
-
-2. **Otherwise**, scan the `planning/` directory for PRD files (`*-product-req-document(PRD).md` and `product-req-document(PRD).md`), and sprint files (`*-sprint.md` and `sprint.md`). Group into tracks by matching prefixes.
-
-3. Select the track:
-   - **One track exists**: use it, mention which one.
-   - **Multiple tracks exist**: list them, ask the user which one, and offer to create a new track.
-   - **No tracks exist**: ask the user if this is the default track (`planning/product-req-document(PRD).md`) or a named track (suggest a short lowercase slug like "auth", "billing").
-
-Once resolved, use **PRD file** and **Sprint file** for all subsequent references.
+If there are no existing tracks, ask whether this is the default track or a named track, then proceed with those resolved file paths.
 
 ## Session file
 
-Before any other work, switch to the track branch `sprintkit/<track>` (section 0 of the protocol below; never work on `main`) and read the track's session file (`planning/session.md`, or `planning/<name>-session.md`) and follow [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md): if it is active, resume from its Step and In progress section instead of starting over, and update it before every pause or stop (each question to the user, each approval request, each stop on a blocker, and when you finish). If you are running as a subagent (for example an autopilot runner), read it but do not write it.
+Handle session lifecycle using [.claude/sprintkit/SESSION-HANDLING.md](../../sprintkit/SESSION-HANDLING.md) and treat [.claude/sprintkit/SESSION.md](../../sprintkit/SESSION.md) as the source of truth.
 
 For this skill the session file is the interview's memory. After every user answer, record in **In progress** the facts they gave, the PRD sections they have confirmed (with the confirmed text if it is not yet in the PRD file), the agent Gaps still open and the exact question you are now asking. Set **Step** to `interview`, `audit round N`, `constitution` or `handover`. A resumed interview continues from the pending question; it does not start again from "Tell me about what you're looking to build".
 
 ## Constitution
 
-If `planning/constitution.md` exists, read it before the PRD and follow [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md): its MUST rules override the PRD, the sprint plan and any request, and a conflict is surfaced to the user, never worked around. Every subagent brief you write includes the brief line from that file; the `constitution-gate` hook blocks dispatches that omit it.
+Apply constitution checks using [.claude/sprintkit/CONSTITUTION-GATE.md](../../sprintkit/CONSTITUTION-GATE.md), with [.claude/sprintkit/CONSTITUTION.md](../../sprintkit/CONSTITUTION.md) as the policy source.
 
 Briefs to `product-manager` and `product-auditor` name `planning/constitution.md` once it exists (from the first amendment on). A revised PRD that contradicts a MUST rule is a P0 for `product-auditor`; put the choice to the user: change the PRD, or amend the constitution in the constitution step.
 
