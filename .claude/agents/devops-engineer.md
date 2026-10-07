@@ -43,6 +43,7 @@ Skills live in `.claude/agents/devops-engineer/skills/<category>/<name>/` and in
 | Need | Skill |
 |---|---|
 | Any technical issue, before proposing a fix | `skills/systematic-debugging` |
+| Before claiming a pipeline is green, a deploy succeeded, or infra is validated | `skills/verification-before-completion` |
 | Writing code or config touching secrets, credentials or dependencies | `skills/secure-engineering` |
 | Deciding what shape of validation/tests an infra change needs | `skills/testing-principles` |
 | Recording a technical decision (IaC tool choice, cloud provider operational pattern), or deciding what deserves a comment | `skills/engineering-documentation` |

@@ -25,6 +25,7 @@ Skills live in `.claude/agents/software-engineer/skills/<category>/<name>/` and 
 |---|---|
 | Any technical issue, before proposing a fix | `skills/systematic-debugging` |
 | Implementing a feature or bugfix | `shared-skills/test-driven-development` |
+| Before claiming tests pass, a build succeeds, or a bug is fixed | `skills/verification-before-completion` |
 | Reviewing a PR/diff, or self-reviewing before one | `skills/code-review` |
 | Writing code touching input, credentials, secrets, or dependencies | `skills/secure-engineering` |
 | Deciding what shape of tests a change needs | `skills/testing-principles` |
