@@ -13,6 +13,25 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
+## Workspace Skill Integration (.claude)
+
+In this repository, dispatched subagents may and should use project skills under `.claude/skills/` when those skills match the task.
+
+- Prefer local skill invocation over rewriting the workflow inline.
+- Keep one owner skill per subagent task (for example `sprintkit-implement`, `sprintkit-review`, `sprintkit-sync`).
+- Pass explicit args (`track:`, `sprint:`, `base:`, `git host:`) so each subagent stays deterministic.
+- Keep the parent coordinator lightweight: dispatch, collect, verify, integrate.
+
+Example (parallel sprint work):
+
+```text
+Subagent A -> Invoke skill "sprintkit-implement" for Sprint 2 track:default
+Subagent B -> Invoke skill "sprintkit-implement" for Sprint 3 track:default
+Subagent C -> Invoke skill "sprintkit-review" for PR #145 track:default
+```
+
+This keeps behavior consistent with the rest of the `.claude` skill system.
+
 ## When to Use
 
 ```dot
@@ -62,6 +81,7 @@ Each agent gets:
 - **Clear goal:** Make these tests pass
 - **Constraints:** Don't change other code
 - **Expected output:** Summary of what you found and fixed
+- **Skill hook (when applicable):** Which `.claude` skill to invoke and with what args
 
 ### 3. Dispatch in Parallel
 
@@ -72,6 +92,14 @@ Subagent (general-purpose): "Fix agent-tool-abort.test.ts failures"
 Subagent (general-purpose): "Fix batch-completion-behavior.test.ts failures"
 Subagent (general-purpose): "Fix tool-approval-race-conditions.test.ts failures"
 # All three run concurrently.
+```
+
+When the task is workflow-heavy, dispatch each subagent with an explicit skill call in its brief:
+
+```text
+Subagent (general-purpose): "Invoke sprintkit-implement with args: sprint:2 track:default"
+Subagent (general-purpose): "Invoke sprintkit-implement with args: sprint:3 track:default"
+Subagent (general-purpose): "Invoke sprintkit-review with args: track:default"
 ```
 
 Multiple dispatch calls in one response = parallel execution. One per response = sequential.
