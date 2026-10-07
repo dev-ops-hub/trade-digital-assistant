@@ -27,13 +27,10 @@ Skills live in `.claude/agents/solution-architect/skills/<name>/`. They are refe
 | Skill | Use it for |
 |---|---|
 | `designing-system-architecture` | **Start here.** The design document template and the slots every design fills |
-| `cloud-solution-architect` | Architecture styles, 44 design patterns, technology choices, performance antipatterns, Well-Architected review (Azure Architecture Center; the patterns are cloud-neutral) |
-| `gcp-cloud-architect` | GCP service selection, Google Cloud Architecture Framework, networking and identity, cost optimisation |
-| `aws-serverless-eda` | AWS serverless and event-driven patterns: Lambda, API Gateway, EventBridge, Step Functions, SQS/SNS, DynamoDB |
-| `aws-cost-operations` | AWS cost estimation, monitoring and operational excellence |
+| `multi-cloud-architect` | Azure, AWS and GCP: provider detection, architecture styles, 44 cloud-neutral design patterns, decision frameworks, security model, and a dedicated services/identity/networking/Well-Architected reference per provider. Load only the detected provider's reference unless comparing |
 | `develop-adr` | The Nygard ADR shape for section 7 of every design |
 
-The vendored skills were written for interactive use. Ignore their MCP tool lists, `allowed-tools`, CLI commands and scripts (the GCP scripts are not vendored): you have no shell, so use their reference files and cite public pricing or documentation pages with WebFetch instead.
+Cite public pricing or documentation pages with WebFetch when a figure needs verification beyond what the skill references state.
 
 ## Before any task
 
