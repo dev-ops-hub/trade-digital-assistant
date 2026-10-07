@@ -92,6 +92,8 @@ Across all cycles, implementations must record issue/decision/test evidence with
 
 The loop still relies on `sprintkit-review` for formal PR review and on `sprintkit-sync` for sprint-plan status updates.
 
+Because `sprintkit-review` now runs a multi-agent Sprint Review Board in Sprint Mode, each review cycle must also capture board artifacts (test report, security report, acceptance report, clarifications log), plus Jira/Confluence publication status where configured.
+
 ## State Tracking
 
 Track these variables throughout the loop:
@@ -229,13 +231,22 @@ prompt: |
     args: "track:<track_name>"
 
   The skill handles everything: reading the PRD, sprint plan, PR diff,
-  writing the structured review report, and posting it to the PR.
+   running the Sprint Review Board, writing structured review artifacts,
+   and posting the final review to the PR.
 
   ## Report Back
   When done, report:
   - **Verdict:** APPROVED | CHANGES_REQUESTED | COMMENTED
   - **Blocker count** and brief list
   - **Non-blocker count** and brief list
+   - **Board artifacts:**
+      - test report path
+      - security report path
+      - acceptance report path
+      - clarifications log path
+   - **Publication status:**
+      - Jira comments published | skipped (not configured/not approved)
+      - Confluence reports upserted | skipped (not configured/not approved)
   - **Summary** (2-3 sentences)
 ```
 
@@ -377,7 +388,8 @@ prompt: |
     args: "re-review pr:<pr_number> track:<track_name>"
 
   The skill's re-review mode handles checking new commits, verifying
-  previously flagged issues were addressed, and posting an updated review.
+   previously flagged issues were addressed, re-running board checks for
+   impacted areas, and posting an updated review.
 
   ## Previously Flagged Issues
   <unresolved_summary>
@@ -388,6 +400,8 @@ prompt: |
   - **Resolved issues** (list)
   - **Still unresolved** (list, if any)
   - **New issues found** (list, if any)
+   - **Board artifacts updated:** yes | no (list changed paths)
+   - **Publication updates:** Jira comments / Confluence upserts
   - **Summary** (2-3 sentences)
 ```
 

@@ -31,7 +31,7 @@ a time.
 | `sprintkit-start` | Interviews you into a full PRD. |
 | `sprintkit-plan` | Converts a PRD into sprints with testable acceptance criteria, and declares the dependencies between them — which is what decides how wide the build fans out. |
 | `sprintkit-implement` | Writes the code for a sprint's stories and opens the PR. |
-| `sprintkit-review` | Strict review against the sprint's acceptance criteria and the PRD. |
+| `sprintkit-review` | Board-based review against sprint acceptance criteria, PRD intent, test/security/architecture/product/UX acceptance, with PR verdict posting. |
 | `sprintkit-sync` | Reconciles sprint status after a merge. |
 | `sprintkit-graph` | Draws the plan as a dependency graph and predicts the schedule — what fans out, which runner gets what, the critical path, and an audit of cycles and accidental serialisation. Read-only. |
 | `sprintkit-jira` | Exports epics, stories, sprints, sub-tasks and agent decisions to Jira Cloud, and publishes the planning documents to Confluence (both via the Atlassian MCP), when `agent-config/jira_confluence.json` is configured. Always writes `planning/scratchpad/jira-export.md`, the decision log and the ID mapping; runs automatically at the `sprintkit-start` and `sprintkit-plan` gates. |

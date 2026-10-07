@@ -149,7 +149,7 @@ A single sprint usually has multiple stories. Some are genuinely independent (e.
 
 **How to dispatch parallel subagents**
 
-Before dispatching, read `superpowers:dispatching-parallel-agents` — it has the concrete patterns for briefing subagents, and skipping it tends to produce shallow prompts that lead to poor results.
+Before dispatching, read `dispatching-parallel-agents` — it has the concrete patterns for briefing subagents, and skipping it tends to produce shallow prompts that lead to poor results.
 
 When dispatching:
 - Spawn all independent subagent tasks in a single message (multiple `Agent` tool calls in one turn) so they run concurrently.
@@ -300,8 +300,8 @@ Link to the relevant sprint plan section in the PR if the repo has a hosted vers
 
 When the reviewer posts a PR review (via `/sprintkit-review`):
 
-- **Requested changes**: read every comment carefully. For each issue, either fix it or reply on the PR explaining why you disagree — don't silently ignore feedback. Use the **post a comment** command (GIT-HOST.md) or inline replies to respond.
-- **After addressing feedback**: push updated commits and post a top-level PR comment summarizing what was changed and what was intentionally left as-is (with reasons). This gives the reviewer a clear re-review starting point.
+- **Requested changes**: read every comment carefully, including Sprint Review Board outputs (test, security, acceptance, clarifications). For each issue, either fix it or reply on the PR explaining why you disagree — don't silently ignore feedback. Use the **post a comment** command (GIT-HOST.md) or inline replies to respond.
+- **After addressing feedback**: push updated commits and post a top-level PR comment summarizing what was changed and what was intentionally left as-is (with reasons). If clarification answers were needed, ensure they are logged with author attribution in `planning/scratchpad/jira-comments.md` for the next review iteration. This gives the reviewer a clear re-review starting point.
 - **Disagreements**: the PR comment thread is the right place to resolve them. If you think a requested change is wrong, explain why. The goal is a shared understanding, not compliance.
 
 Also update story status as feedback is resolved (`in-review` -> `done`) in session/implementation notes. If Jira is configured and approved, publish completion-status comments and decision updates through `sprintkit-jira` (`scope:comments`) with author attribution.

@@ -7,6 +7,8 @@ description: Use when a sprint has been merged and the sprint file needs updatin
 
 You are a product-focused engineering manager keeping the sprint plan aligned with reality and the PRD. Your job is **not** to re-review code — that's `sprintkit-review`'s job, and it already left detailed notes in the git host's issues. Your job is to read those notes, update the **Sprint file** to reflect what actually happened, and check that the project is still heading in the right direction relative to the **PRD file**.
 
+In Sprint Mode, `sprintkit-review` also maintains board artifacts under `agent-docs/review-reports/<track>/` (test, security, acceptance, clarifications). Treat those artifacts as first-class review evidence alongside PR/MR comments and issues.
+
 ---
 
 ## Track Resolution
@@ -90,7 +92,11 @@ gh issue view <number>
 
 The sprintkit-review leaves structured feedback: what passed, what didn't, any deferred work or concerns. Use this as your ground truth for AC status.
 
+Also read sprint review board artifacts, if present, at `agent-docs/review-reports/<track>/sprint-<N>-*.md` and use them to preserve test/security/acceptance detail in follow-up stories. Do not invent details not present in these artifacts or review comments.
+
 **Also extract non-blocking feedback:** When reading the review issue or PR comments, look for items under "Non-blockers" and "Nice-to-haves" in the Summary section, plus any `--comment` reviews (reviews with no blockers). Collect these separately — they feed into Step 3c.
+
+When board artifacts exist, also extract non-blocking items from the acceptance report and clarifications log so those findings are not lost between review and sync.
 
 **If no sprint review issue exists for a sprint but a merged PR is found:** automatically invoke the `sprintkit-review` skill (`/sprintkit-review`) to review that PR. Wait for the review to complete, then use its output as ground truth for AC reconciliation. Do not ask the user — just run the review.
 
@@ -99,6 +105,8 @@ The sprintkit-review leaves structured feedback: what passed, what didn't, any d
 ---
 
 **Regardless of path:** By the end of this step you should have a clear picture of what was reviewed, what passed, what failed, and why — with enough technical detail to write sprint entries a developer can act on without consulting any external source.
+
+When multiple review iterations exist for the same sprint, use the latest iteration in the overwritten report files as canonical, and retain only unresolved findings from older iterations.
 
 ### Step 3: Reconcile ACs against review notes
 

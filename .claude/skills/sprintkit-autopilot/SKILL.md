@@ -360,6 +360,14 @@ prompt: |
   - **Design alignment source:** confluence | local-docs | mixed
   - **Peer-review gate:** passed | blocked
   - **Jira comments log:** updated | not-updated
+  - **Review board artifacts:**
+    - test report path
+    - security report path
+    - acceptance report path
+    - clarifications log path
+  - **Review publication status:**
+    - Jira comments published | skipped (not configured/not approved)
+    - Confluence reports upserted | skipped (not configured/not approved)
   - **Cycles used:** <n> of 8
   - **Cycle-limit warning reached:** yes | no
   - **Unresolved issues:** <short list> | none

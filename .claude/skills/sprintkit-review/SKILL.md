@@ -1,6 +1,6 @@
 ---
 name: sprintkit-review
-description: Senior code reviewer that reviews PRs with strict, thorough scrutiny. Works in two modes — Sprint Mode (evaluates against sprint plan acceptance criteria and PRD) and Standalone Mode (evaluates against PR description or user-provided scope, no sprint plan needed). Use this skill when the user wants to review a PR, check if acceptance criteria are met, audit code quality, assess test coverage, or identify bugs and security issues. Trigger when the user says things like "review the sprint", "review the PR", "review PR #N", "check my PR", "review the changes", "code review", "look at my PR", "check the implementation against the sprint", "is the sprint done?", "review sprint N", "review my implementation", or "what did we miss in the sprint". Do NOT trigger for implementing stories, creating sprint plans, or writing PRDs — this skill only reviews, never writes code.
+description: Use when reviewing a sprint implementation PR/MR for acceptance and release readiness across testing, security, architecture, product, and UX, or when re-reviewing fixes in later cycles. Also use for standalone PR/MR reviews when no sprint artifacts exist. Do not use for implementation work, sprint planning, or PRD authoring.
 ---
 
 # Sprint Reviewer
@@ -29,6 +29,43 @@ Before doing anything else, determine which mode to operate in.
 ## Git host
 
 Resolve the host once, before any PR/MR work, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote; honour `git host:<provider>` if it is in args. Every PR/MR command below names a row of that file's table. GitHub forms are shown; run the GitLab form when the host is GitLab, and say "MR" instead of "PR".
+
+## Sprint Review Board (Sprint Mode)
+
+Sprint Mode uses a six-member review board that audits the sprint's implementation artifacts before merge approval.
+
+Board members:
+- `test-engineer`
+- `security-auditor`
+- `solution-architect`
+- `technical-product-manager`
+- `product-manager`
+- `ux-designer`
+
+Role responsibilities:
+- `test-engineer`: own the test readiness assessment; produce end-to-end, functional, and non-functional test-case coverage in the review report; validate test execution evidence; update user-story review comments with explicit author attribution; publish the testing report to Confluence when configured.
+- `security-auditor`: audit source code, infrastructure-as-code, frontend scripts, and dependency/security signals; publish security decisions and status comments with explicit author attribution; publish the security audit report to Confluence when configured.
+- `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer`: review deliverables for acceptance from architecture, scope, product intent, and UX fidelity perspectives; jointly produce the acceptance report and publish it to Confluence when configured.
+
+Clarification protocol:
+- Any board member may request clarifications from `frontend-developer`, `devops-engineer`, or `software-engineer`.
+- Every clarification question and answer must be logged with author attribution in `planning/scratchpad/jira-comments.md`.
+- If Jira is configured and approved, publish those entries using `sprintkit-jira` with `scope:comments`.
+
+Iteration-safe report publishing (same sprint, multiple review cycles):
+- Keep canonical report files under `agent-docs/review-reports/<track>/` and overwrite the same files on each review iteration for that sprint:
+   - `sprint-<N>-test-report.md`
+   - `sprint-<N>-security-audit-report.md`
+   - `sprint-<N>-acceptance-report.md`
+   - `sprint-<N>-clarifications.md`
+- Confluence pages for these reports are upserted by stable title (update existing page, do not create per-iteration duplicates).
+- In each report, include iteration metadata (`sprint`, `track`, `review_iteration`, `generated_at`, `author`) so overwrite behavior remains auditable.
+
+Boundary with other sprintkit skills:
+- `sprintkit-implement` remains responsible for implementation and unit tests.
+- `sprintkit-review` is responsible for multi-agent review verdicts and review artifacts.
+- `sprintkit-sync` remains responsible for sprint-plan status updates.
+- `sprintkit-jira` remains the publishing path for Jira comments; Confluence publishing runs only when configured and approved.
 
 # Standalone Mode
 
@@ -242,8 +279,48 @@ Read these in parallel:
 6. **PR comments** — the **read comments and reviews** command to read any comments left by human reviewers or other participants on the PR
 7. **Linked issue comments** — if the PR references an issue (look for `#<number>` in PR title/description or read it with the **read title, description, author** command), fetch comments from that issue with the **list or read issues** command. Human reviewers sometimes leave feedback on the issue rather than the PR.
 8. **Constitution** — `planning/constitution.md` if it exists: extract each principle's MUST/SHOULD rules and its version
+9. **Existing board report artifacts** — read prior files in `agent-docs/review-reports/<track>/` for this sprint, if present, so re-reviews can overwrite in place and keep iteration metadata coherent.
 
 Don't skim. The most important thing you can do is understand both what was *planned* and what was *built*.
+
+## Step 2b: Run the Sprint Review Board
+
+Before writing the final review report, run the board pass in parallel where possible.
+
+### Dispatch model
+
+- Dispatch one focused subagent task per board member.
+- Each task receives: sprint goal, story acceptance criteria, PR/MR diff context, changed files, constitution MUST rules, and any relevant PR comments.
+- Each task must report findings in a structured form with severities and explicit author attribution.
+- Board tasks review and report; they do not merge code and do not bypass this skill's final verdict gate.
+
+### Required outputs from board members
+
+- `test-engineer` output:
+   - Test-case matrix covering end-to-end, functional, and non-functional checks
+   - Execution evidence and pass/fail status
+   - Missing or weak test coverage mapped to stories and acceptance criteria
+   - User-story status comments attributed to `test-engineer`
+- `security-auditor` output:
+   - Security findings across source, IaC, frontend scripts, and dependencies
+   - Severity grading (`Critical`/`High`/`Medium`/`Low`) and exploitability rationale
+   - User-story status/decision comments attributed to `security-auditor`
+- `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer` output:
+   - Acceptance findings per role and a consolidated accept/rework recommendation
+   - Explicit notes for architecture fit, requirement fidelity, product intent, and UX/design conformance
+
+### Artifact and publishing contract
+
+1. Write or overwrite the canonical local report files under `agent-docs/review-reports/<track>/` for sprint `<N>`.
+2. Append Jira-ready comment entries with author attribution to `planning/scratchpad/jira-comments.md`.
+3. If Jira is configured and publication is approved, invoke `sprintkit-jira` with `scope:comments` to publish status/decision comments.
+4. If Confluence is configured and publication is approved, publish or update (upsert) the three sprint review reports (test, security, acceptance) plus clarifications page using stable page titles so the same sprint's reports are overwritten each iteration.
+
+### Clarifications with delivery agents
+
+- If any board member has open questions, route clarifications to `frontend-developer`, `devops-engineer`, and/or `software-engineer`.
+- Record every question/answer pair in `sprint-<N>-clarifications.md` and `planning/scratchpad/jira-comments.md` with author names.
+- Unresolved clarifications that affect acceptance criteria are Blockers.
 
 ## Step 3: Write the Review Report
 
@@ -267,6 +344,8 @@ Go through each story in the sprint and each acceptance criterion. Use this form
 Be specific. "Tests pass" is not enough to check a criterion — if the criterion says "handles edge case X", look for a test that covers edge case X.
 
 ### Test Coverage
+
+Start from the `test-engineer` board output and verify it matches the code and test evidence.
 
 If the sprint has a spec, check its test cases first: every `TC-<N>.<k>` must have a test with that ID in its name whose input and expected output match the spec. A missing or altered TC is a **Blocker**; so is behaviour that contradicts an `FR` or a section 9 assumption the user confirmed.
 
@@ -324,6 +403,8 @@ Plan findings go in a **Non-blocking Review Backlog** section of the sprint file
 
 ### Security Issues
 
+Start from the `security-auditor` board output and verify findings against the actual changed code and configuration artifacts.
+
 Focus on real risks, not theoretical ones. Common things to check:
 
 - **Input validation**: are user-provided values validated before use? SQL injection, command injection, path traversal
@@ -354,6 +435,25 @@ Skip this section if `planning/constitution.md` does not exist. Otherwise start 
 Note any cases where the implementation diverges from the PRD intent — not just the sprint plan. This matters because sprint plans can sometimes under-specify something that the PRD is clear about.
 
 Also flag any P0 requirements from the PRD that appear unaddressed by this sprint and haven't been deferred intentionally.
+
+### Multi-Agent Acceptance Board
+
+Summarize acceptance decisions from:
+- `solution-architect`
+- `technical-product-manager`
+- `product-manager`
+- `ux-designer`
+
+For each role, state:
+- Acceptance verdict (Accept / Accept with conditions / Rework required)
+- Blocking concerns (if any)
+- Non-blocking concerns (if any)
+
+Then provide a consolidated board verdict and explain any disagreement between roles. Any unresolved role disagreement tied to a sprint acceptance criterion is a Blocker.
+
+### Clarifications Log
+
+List clarifications raised to `frontend-developer`, `devops-engineer`, and `software-engineer`, with status (resolved/unresolved) and links or references to where they were logged in Jira comments and local report artifacts.
 
 ### Human Review Comments
 
@@ -452,6 +552,12 @@ When the implementer pushes changes and asks for another look (or when invoked w
 3. For each previously flagged issue, verify it was actually addressed — don't just take the implementer's word for it
 4. Check for **new issues** introduced by the fixes — regressions happen
 5. Post an updated review (approve, request changes, or comment) summarizing whether the blockers are resolved
+
+For every re-review iteration of the same sprint:
+- Re-run the Sprint Review Board pass for all impacted areas
+- Overwrite the same canonical report files in `agent-docs/review-reports/<track>/`
+- Upsert the same Confluence report pages (no per-iteration page sprawl)
+- Append superseding Jira comments with author attribution (never silent edits)
 
 If the implementer disagreed with a requested change and explained why, engage with the reasoning. Either accept the explanation (and note that in your re-review) or explain why you still think it's a problem. The PR thread is the right place to resolve disagreements.
 
