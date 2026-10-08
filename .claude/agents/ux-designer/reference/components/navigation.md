@@ -1,6 +1,6 @@
 # Navigation Components
 
-Patterns for moving through and orienting within an interface. Each maps to tokens and an ARIA pattern in `accessibility/aria-patterns.md`. Render via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md).
+Patterns for moving through and orienting within an interface. Each maps to tokens and an ARIA pattern in `accessibility/aria-patterns.md`. Render via the Framework Adapter Protocol.
 
 ---
 

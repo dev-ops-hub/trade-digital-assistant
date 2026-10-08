@@ -1,6 +1,6 @@
 # Data-Display Components
 
-Components that present structured or browsable data: Calendar, Carousel, and Tree. Each uses a documented WAI-ARIA pattern (`accessibility/aria-patterns.md`) and renders via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md). For tabular data see `components/organisms.md` (Data Table); for charts see `components/data-viz.md`.
+Components that present structured or browsable data: Calendar, Carousel, and Tree. Each uses a documented WAI-ARIA pattern (`accessibility/aria-patterns.md`) and renders via the Framework Adapter Protocol. For tabular data see `components/organisms.md` (Data Table); for charts see `components/data-viz.md`.
 
 ---
 

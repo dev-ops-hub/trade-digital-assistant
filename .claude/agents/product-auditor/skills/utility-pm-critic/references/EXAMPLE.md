@@ -133,7 +133,7 @@ The cross-client consistency is the validation criterion for Phase 2 GATE B. If 
 
 ## Related Files
 
-- Canonical sub-agent: [`agents/pm-critic.md`](../../../agents/pm-critic.md)
+- Canonical sub-agent: `agents/pm-critic.md` (upstream path, not vendored here)
 - Skill manifest: `SKILL.md`
 - Output template: `TEMPLATE.md`
-- Native sub-agent sample: [`library/sub-agent-samples/pm-critic/sample_pm-critic_brainshelf_prd-review.md`](../../../library/sub-agent-samples/pm-critic/sample_pm-critic_brainshelf_prd-review.md)
+- Native sub-agent sample: `library/sub-agent-samples/pm-critic/sample_pm-critic_brainshelf_prd-review.md` (upstream path, not vendored here)

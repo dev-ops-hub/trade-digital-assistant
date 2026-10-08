@@ -1,6 +1,6 @@
 # Advanced Form Components
 
-Complex input controls beyond the basic atoms. Each has a strict ARIA pattern (`accessibility/aria-patterns.md`) and all 8 states. Render via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md).
+Complex input controls beyond the basic atoms. Each has a strict ARIA pattern (`accessibility/aria-patterns.md`) and all 8 states. Render via the Framework Adapter Protocol.
 
 ---
 
