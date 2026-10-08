@@ -8,7 +8,6 @@ The repository-level skill library in `.claude/skills/` mixes local sprintkit sk
 | `dispatching-parallel-agents` | [obra/superpowers](https://github.com/obra/superpowers) | Installed from upstream HEAD on 2026-10-08 (unpinned) | MIT (per upstream repository) | Added local workspace-skill integration guidance for `.claude/skills` routing |
 | `writing-skills` | [obra/superpowers](https://github.com/obra/superpowers) | Installed from upstream HEAD on 2026-10-08 (unpinned) | MIT (per upstream repository) | None after install |
 | `daisyui` | Project-level skill set in this repository | Repository-local | Same terms as this repository unless noted in file headers | Parent guidance slimmed to reduce token overhead |
-| `aws-cloud-architecture` | Project-level skill in this repository | Repository-local | Same terms as this repository unless noted in file headers | Rewritten from large monolith into concise decision-first playbook |
 
 ## Upstream URLs
 
