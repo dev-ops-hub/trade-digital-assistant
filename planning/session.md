@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 09:30 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 09:45 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 12 (waiting on: audit sprint-4 round 7, Revise sprint-5, Revise sprint-7; then audit round 2 for sprint-5 and sprint-7 and a confirm audit for sprint-3)
 **Resume with:** `/sprintkit-plan track:default specs:next` (resumes at Step 12: audit rounds for sprint-3, 4, 5, 7; then Step 13 graph and Jira gate)
 
@@ -82,3 +82,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-4 round 6 findings fixed (checker OK); audit round 7 dispatched. sprint-3 P3 wording revise still running. Revise sprint-5 and sprint-7 still running. No question pending for the user.
 
 - 2026-10-10 alex: sprint-3 P3 wording pass done (checker OK). No question pending for the user.
+
+- 2026-10-10 alex: sprint-4 round 7 audit = PASS (S4-F1..F4 closed, no new findings). sprint-3 round 5 = PASS plus P3 wording fixed (confirm audit pending). Still waiting: Revise sprint-5, Revise sprint-7. No question pending for the user.
