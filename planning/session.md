@@ -6,7 +6,9 @@
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand (specs:next run)
-Resolved "next" semantics with user: a sprint is unblocked for spec-writing once its dependency has an APPROVED SPEC (not full implementation/[DONE]). Under this rule, only Sprint 2 is next (depends on Sprint 1, approved). Sprint 3 stays blocked (depends on Sprint 2, no spec yet); Sprint 7 stays blocked (depends on Sprint 3 AND Sprint 4, even though Sprint 4 is approved). Dispatched technical-product-manager Spec mode for Sprint 2, briefed explicitly to implement Sprint 1's exact MarketDataProvider Protocol and include direct-call unit tests for all 6 methods from the start (avoiding the gap that cost Sprint 4 an extra audit round).
+Resolved "next" semantics with user: a sprint is unblocked for spec-writing once its dependency has an APPROVED SPEC (not full implementation/[DONE]). Under this rule, only Sprint 2 is next (depends on Sprint 1, approved). Sprint 3 stays blocked (depends on Sprint 2, no spec yet); Sprint 7 stays blocked (depends on Sprint 3 AND Sprint 4, even though Sprint 4 is approved).
+Sprint 2 spec written: 16 FR/4 NFR/14 AC/8 EC/24 TC, checker OK, Status already "ready" (no Q/C) — the explicit briefing to pre-build Protocol conformance + full 6-method direct-call test coverage from the start appears to have worked (no revision needed before first audit, unlike Sprint 4).
+Dispatched product-auditor round 1 for sprint-2.md.
 
 ## Where things stand (sprint-plan)
 `planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
