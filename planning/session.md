@@ -8,7 +8,8 @@
 ## Where things stand (specs:next run)
 Resolved "next" semantics with user: a sprint is unblocked for spec-writing once its dependency has an APPROVED SPEC (not full implementation/[DONE]). Under this rule, only Sprint 2 is next (depends on Sprint 1, approved). Sprint 3 stays blocked (depends on Sprint 2, no spec yet); Sprint 7 stays blocked (depends on Sprint 3 AND Sprint 4, even though Sprint 4 is approved).
 Sprint 2 spec written: 16 FR/4 NFR/14 AC/8 EC/24 TC, checker OK, Status already "ready" (no Q/C) — the explicit briefing to pre-build Protocol conformance + full 6-method direct-call test coverage from the start appears to have worked (no revision needed before first audit, unlike Sprint 4).
-Dispatched product-auditor round 1 for sprint-2.md.
+Round 1 audit: REVISE, 1 P1 (AUTHOR, no user input needed) — spec never specified where provider.start() gets called at real startup or where factory.py gets wired to the real SimulatorMarketDataProvider; those files (factory.py, app/main.py) weren't even in Sprint 2's Touches. Both pre-briefed concerns (Protocol conformance, 6-method test coverage) confirmed clean.
+Dispatched technical-product-manager Revise mode (backed up to spec-backup/sprint-2.md.1.md). Flagged that planning/sprint.md's own Touches line for Sprint 2 may need updating too (agent can only edit specs/*.md) — will check and fix myself once it reports back.
 
 ## Where things stand (sprint-plan)
 `planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
