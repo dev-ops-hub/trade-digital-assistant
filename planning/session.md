@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 08:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (wave 2 running: Revise sprint-5, Revise sprint-7, audit sprint-4 amendment; sprint-3 audit running)
+**Updated:** 2026-10-10 08:30 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (sprint-3 fixed, audit round 5 running; Revise sprint-5, Revise sprint-7 and audit sprint-4 round 6 still running; a background wait watches the spec files)
 **Resume with:** answer the pending questions, then `/sprintkit-plan track:default specs:next` continues with Revise mode for sprint-5 and sprint-7
 
 ## Where things stand
@@ -72,3 +72,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-4 spec revised (FR-4.17..21, AC-4.13..18, EC-4.10..13, TC-4.22..29, D3-D5; checker OK). sprint.md Sprint 8 US-17 gained a non-200 chat failure-state criterion. Dispatched: Revise sprint-5, Revise sprint-7, audit sprint-4 (round 6). Pending after that: audit round 2 for sprint-5 and sprint-7, re-audit of sprint-3 result, graph, Jira gate. No question pending for the user.
 
 - 2026-10-10 alex: sprint-3 round 4 audit = REVISE (S3-F1 P1 rollback test cannot fail; F2 P2 stale TC-3.8/section 3.4; F3 cross-spec handled in the sprint-7 revise; F4 P3 split AC-3.20). Revise dispatched (backup sprint-3.md.4.md). Still running: Revise sprint-5, Revise sprint-7, audit sprint-4 round 6.
+
+- 2026-10-10 alex: sprint-3 round 4 findings fixed (AC-3.21 added; TC-3.32/33 rollback asserts; TC-3.8 oracle; checker OK); round 5 audit dispatched. No question pending for the user.
