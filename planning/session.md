@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 17:00 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Updated:** 2026-10-09 17:05 +08  **By:** alex  **Branch:** refactor/skills-efficiency
 **Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
 **Resume with:** `/sprintkit-plan track:default`
 
@@ -22,7 +22,8 @@
 - Sprints 9 and 10 story dispatches sent (final two). All 10 sprints' stories will have returned once these land.
 
 ## In progress (current)
-- Waiting on: Sprint 9 (Docker packaging) and Sprint 10 (E2E testing/polish) story drafts. Once these return, next step is writing the full Sprint file (Step 8) incorporating all fixes identified: Sprint 1 +frontend-skeleton story, Sprint 5 dependency correction (+Sprint 3), Sprint 6 +FR-18 P&L chart story.
+- Sprint 9 returned clean (US-22-US-25, Docker packaging/scripts). Agent self-resolved the PRD's "E2E infra may need to exist early" sequencing note as a non-issue under this plan's ordering (Sprint 10 comes after Sprint 9, so no early docker-compose.test.yml needed) — logged as a Decision, no user question needed.
+- Waiting on: Sprint 10 (E2E testing/polish) story draft only. Once it returns, next step is writing the full Sprint file (Step 8) incorporating all fixes identified: Sprint 1 +frontend-skeleton story, Sprint 5 dependency correction (+Sprint 3), Sprint 6 +FR-18 P&L chart story.
 
 ## Where things stand
 PRD and constitution approved by user. Sprint plan shape confirmed with user: 10 sprints, critical path 1→2→3→6→8→9→10 (7 sprints), widest parallel step is Sprints 3/4/5 after Sprint 2. Timeline budget: ~2-3 weeks / 8-12 sprints (user-confirmed; flagged mild tension since 10 sprints serial = ~5 weeks, but critical path alone fits the budget).
