@@ -1,9 +1,9 @@
 # Sprintkit session: default
 
-**Status:** active
-**Updated:** 2026-10-09 18:20 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-plan  **Step:** 10 (specs:next — writing Sprint 2 spec)
-**Resume with:** `/sprintkit-plan track:default specs:next`
+**Status:** complete
+**Updated:** 2026-10-09 19:05 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-plan  **Step:** done (Sprint 2 spec PASS; Sprint 4 spec re-PASS after factory-wiring fix)
+**Resume with:** `/sprintkit-plan track:default specs:next` (next: Sprint 3 — depends on Sprint 2, now specced+approved)
 
 ## Where things stand (specs:next run)
 Resolved "next" semantics with user: a sprint is unblocked for spec-writing once its dependency has an APPROVED SPEC (not full implementation/[DONE]). Under this rule, only Sprint 2 is next (depends on Sprint 1, approved). Sprint 3 stays blocked (depends on Sprint 2, no spec yet); Sprint 7 stays blocked (depends on Sprint 3 AND Sprint 4, even though Sprint 4 is approved).
@@ -19,7 +19,8 @@ Updated planning/sprint.md: Sprint 4 now depends on Sprint 2 (was Sprint 1, "par
 Dispatched technical-product-manager to fix sprint-4.md's stale "Depends on...not Sprint 2" line (now wrong) plus a minor TC-4.21 file-location cosmetic nit (P3).
 Fix returned: Depends-on line, §3, FR-4.16, §8 all corrected to say Sprint 4 depends on Sprint 2; TC-4.21 relocated to backend/tests/test_market_data_factory.py. Checker OK.
 Dispatched product-auditor final re-audit for sprint-4.md.
-Waiting on: this verdict.
+Final verdict: sprint-4.md PASS. Both findings closed and verified. One leftover documentation echo found in planning/sprint.md itself (US-3's Story dependencies line still said "not Sprint 2") — fixed directly (no new audit needed, pure clarification, no scope/dependency change). Updated Spec approval note and jira-export.md. Re-ran sprint_graph.py one final time: unchanged (8-sprint critical path, 32h, 1.25x speedup). This specs:next run is complete: Sprint 2 and Sprint 4's factory-wiring addition both reached PASS.
+Next unblocked sprint for a future specs:next run: Sprint 3 (depends on Sprint 2, now approved).
 
 ## Where things stand (sprint-plan)
 `planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
