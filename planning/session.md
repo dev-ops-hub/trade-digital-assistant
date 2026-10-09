@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 20:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (auditing Sprint 3 spec — TPM Revise round 1)
+**Updated:** 2026-10-09 20:20 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (auditing Sprint 3 spec — audit round 2 in flight)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
@@ -18,7 +18,8 @@ Sprint 1, 2, 4 specs: PASS (product-auditor approved). Sprint 3 spec: written, a
   - S3-F5 [P3]: mark D6's zero-valued position a defensive guard; Sprint 4 owns the durable policy.
   - S3-F6 [P3]: note ticker-case asymmetry (trade path passes through; watchlist normalizes) for Sprint 6.
 - Spec backed up to planning/scratchpad/spec-backup/sprint-3.md.1.md.
-- Waiting on: technical-product-manager Revise result → product-auditor round 2.
+- **Revise round 1 (TPM) complete**: all six findings applied — F1 (new D8: unconstrained parse layer; TC-3.29/3.30 route-level 400-not-422), F2 (users_profile.id='default'), F3 (lazily once-guarded background task in backend/portfolio/**, no router startup event), F4 (TC-3.8 grep excludes tests; import-and-compare convention), F5/F6 (Sprint 4 / Sprint 6 guard notes). Checker re-run OK (twice). A3–A6 untouched. Decision S3-REV-1 appended (15 blocks).
+- Waiting on: product-auditor round 2 verdict (re-audit in flight).
 
 ## Decisions made (not obvious from the files)
 - A3–A6 spec assumptions confirmed by user 2026-10-09 → spec §9 CONFIRMED. Logged: US-6-1, US-8-1, US-8-2, US-9-1, US-10-1.
@@ -30,3 +31,4 @@ Sprint 1, 2, 4 specs: PASS (product-auditor approved). Sprint 3 spec: written, a
 - 2026-10-09 alex: sprintkit-plan Step 10: dispatched technical-product-manager for Sprint 3 spec.
 - 2026-10-09 alex: Sprint 3 spec delivered; assumptions A3–A6 confirmed by user; decisions logged; coverage checker OK.
 - 2026-10-09 alex: product-auditor round 1 FAIL (S3-F1..F6); Step 12 → TPM Revise round 1.
+- 2026-10-09 alex: TPM Revise round 1 complete (all six findings applied, D8 + TC-3.29/3.30 added, checker OK); decision S3-REV-1 logged; product-auditor round 2 dispatched.
