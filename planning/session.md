@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 09:45 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (waiting on: audit sprint-4 round 7, Revise sprint-5, Revise sprint-7; then audit round 2 for sprint-5 and sprint-7 and a confirm audit for sprint-3)
+**Updated:** 2026-10-10 10:35 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (round 2 audits running for sprint-5 and sprint-7; sprint-3 and sprint-4 are PASS)
 **Resume with:** `/sprintkit-plan track:default specs:next` (resumes at Step 12: audit rounds for sprint-3, 4, 5, 7; then Step 13 graph and Jira gate)
 
 ## Where things stand
@@ -84,3 +84,9 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-3 P3 wording pass done (checker OK). No question pending for the user.
 
 - 2026-10-10 alex: sprint-4 round 7 audit = PASS (S4-F1..F4 closed, no new findings). sprint-3 round 5 = PASS plus P3 wording fixed (confirm audit pending). Still waiting: Revise sprint-5, Revise sprint-7. No question pending for the user.
+
+- 2026-10-10 alex: sprint-3 round 6 closure check = PASS. sprint-4 = PASS (round 7). Waiting for the Revise agents of sprint-5 and sprint-7 to finish, then audit round 2 for both. No question pending for the user.
+
+- 2026-10-10 alex: sprint-5 revised (FR-5.16..21, AC-5.13..19, EC-5.17..24, TC-5.25..35, D8-D14, A9-A13; checker OK; Status ready); audit round 2 dispatched. sprint-3 round 6 closure = PASS. sprint-7 revise still running. No question pending for the user.
+
+- 2026-10-10 alex: sprint-7 revised (FR-7.28, EC-7.23/24, TC-7.46/47, A14/A15, D9-D15; checker OK; Status ready); audit round 2 dispatched. Waiting on the two round 2 audits. No question pending for the user.
