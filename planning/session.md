@@ -1,12 +1,12 @@
 # Sprintkit session: default
 
-**Status:** active
-**Updated:** 2026-10-09 17:45 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-plan  **Step:** 9 (confirm plan, then Jira gate, then Step 10 specs)
-**Resume with:** `/sprintkit-plan track:default`
+**Status:** complete
+**Updated:** 2026-10-09 18:10 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-plan  **Step:** done (Sprint 1 + Sprint 4 specs PASS, graph drawn)
+**Resume with:** `/sprintkit-plan track:default specs:next` (to spec the next unblocked sprints)
 
 ## Where things stand (sprint-plan)
-`planning/sprint.md` written: 10 sprints, critical path 1→2→3→5→6→8→9→10 (8 sprints, ~20 days), serial total 10 sprints (~25 days), max 2-way parallelism ({2,4} and {5,7}). All FR/NFR tables filled by technical-product-manager. `planning/scratchpad/jira-comments.md` written with 6 Decisions blocks from this session. Jira gate (`sprintkit-jira`) and specs (Step 10) not yet run — waiting on user confirmation of the plan shape presented in chat.
+`planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
 
 **Active skill:** sprintkit-plan  **Step:** 10 (writing specs for Sprint 1 and Sprint 4)
 
@@ -25,7 +25,9 @@
 - Dispatched technical-product-manager Revise mode for Sprint 4 round 2 fixes (backed up to spec-backup/sprint-4.md.3.md). This is round 2 of the 3-round audit limit — one more audit round available if needed.
 - Sprint 4 round-2 revise returned: F7/F8/F9 all fixed with real new test cases (TC-4.17-4.20), not just citation patches. Checker OK.
 - Dispatched product-auditor round 3 (final, 3-round limit reached) for sprint-4.md only (sprint-1.md already PASSED round 2).
-- Waiting on: round 3 verdict (final).
+- Round 3 (final) verdict: Sprint 4 PASS, no remaining findings. Both Sprint 1 and Sprint 4 specs now approved (planning/sprint.md Spec lines updated to reflect PASS). Jira gate re-run (docs/speclinks/comments scope) — still no-op locally, both Jira/Confluence disabled; jira-export.md refreshed to note approval status for when they're enabled.
+- sprintkit-graph run: found and fixed a real bug in planning/sprint.md — per-story **Dependencies:** lines (41 of them) collided with the sprint-level field name, causing the parser to pick up the wrong (often non-matching) value and silently zero out several sprints' real dependencies. Renamed all 41 per-story lines to **Story dependencies:** to disambiguate; verified exactly 10 sprint-level **Dependencies:** lines remain. Re-ran graph script: now correctly shows critical path 1→2→3→5→6→8→9→10 (8 sprints), confirming the manual analysis from earlier in this session. planning/sprint-graph.md written. One 🔵 audit note (Sprint 3→2 "worth rechecking") is a false alarm — real interface dependency (Sprint 3 needs live prices from Sprint 2), not habit.
+- Status: complete for this run. PRD, constitution, sprint plan, and Sprint 1 + Sprint 4 specs all done and audited. Sprints 2-3, 5-10 still need specs (next invocation: /sprintkit-plan track:default specs:next).
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
