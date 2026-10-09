@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 03:20 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 03:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-jira  **Step:** 7 done — stories, sprints, spec links published
 **Resume with:** `/sprintkit-plan track:default specs:next` (Sprint 5 spec); re-run `/sprintkit-jira track:default scope:speclinks,docs` after each new approved spec
 
@@ -43,3 +43,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: user asked whether stories are in Jira; answered no (start-gate scope was epics,docs,comments) and offered to publish stories/sprints; awaiting reply.
 
 - 2026-10-10 alex: sprintkit-jira scope stories,sprints,speclinks complete. Story keys/sprint ids/link ids in planning/scratchpad/jira-mapping.json.
+
+- 2026-10-10 alex: found TS-24..TS-38 (Sprint 6/7/8 stories) sitting in Sprint 2 (id 47) although create calls reported the right sprint; moved them with manageJiraSprint addIssues. Verified counts: sprint 44=6, 45=5, 46=4, 47=3. Cause not established.
