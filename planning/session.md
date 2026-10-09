@@ -17,7 +17,9 @@ Dispatched product-auditor to re-verify the addition against Sprint 4's prior PA
 Re-audit found 1 more real finding (P1, build-order hazard): Sprint 4's spec now textually requires Sprint 2's cache parameter but Sprint 4 was scheduled PARALLEL to Sprint 2, not after it — a genuine hazard, not cosmetic. Asked user: fix via Sprint 4→Sprint 2 dependency (chosen) vs. moving cache param into Sprint 1 (would reopen Sprint 1's already-passed spec). User chose Sprint 4→Sprint 2.
 Updated planning/sprint.md: Sprint 4 now depends on Sprint 2 (was Sprint 1, "parallel to Sprint 2"). Re-ran sprint_graph.py: critical path UNCHANGED (1→2→3→5→6→8→9→10, 8 sprints, 32h) since Sprint 4/7 were never on it — confirmed via tool, not asserted. (Hit a parser self-reference bug when the Dependencies line's own explanatory text named "Sprint 4" — moved the explanation into the Goal line instead; sprint-graph.md regenerated cleanly.)
 Dispatched technical-product-manager to fix sprint-4.md's stale "Depends on...not Sprint 2" line (now wrong) plus a minor TC-4.21 file-location cosmetic nit (P3).
-Waiting on: this fix, then final re-audit round for sprint-4.md.
+Fix returned: Depends-on line, §3, FR-4.16, §8 all corrected to say Sprint 4 depends on Sprint 2; TC-4.21 relocated to backend/tests/test_market_data_factory.py. Checker OK.
+Dispatched product-auditor final re-audit for sprint-4.md.
+Waiting on: this verdict.
 
 ## Where things stand (sprint-plan)
 `planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
