@@ -1,14 +1,15 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 03:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-jira  **Step:** 7 done — stories, sprints, spec links published
-**Resume with:** `/sprintkit-plan track:default specs:next` (Sprint 5 spec); re-run `/sprintkit-jira track:default scope:speclinks,docs` after each new approved spec
+**Updated:** 2026-10-10 03:55 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-jira (persona rename request)  **Step:** awaiting new name
+**Resume with:** rename persona "Alex Rivera" once the user gives the new name; otherwise `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
 
 ## In progress
+- Waiting question (asked 2026-10-10): user wants "Alex Rivera" changed in Jira and local files. Needed: (1) the new name, (2) confirm it is the PRD persona and not the Jira reporter "Alex Chan", (3) whether to leave planning/scratchpad/spec-backup/* unchanged, (4) whether the short form "Alex" also changes. Found: 31 occurrences in 13 files (PRD 1, constitution 1, sprint.md 20, specs 2-4: 5, rest backups); bare "Alex" much more frequent. Jira: ~25 story descriptions, some decision comments; Confluence pages are copies and need a republish. PRD and constitution are audited/ratified text. Nothing changed yet.
 - DONE 2026-10-10 (user approved, incl. spec links): 41 stories TS-6..TS-46, 10 sprints (ids 43,47-50,44-46,51,52 on board 36), 16 spec links (Sprints 1-4 stories -> Confluence pages), 19 story "Blocks" links. The 14 comments stay on the epics (Jira cannot move comments; skill never deletes). Previously waiting question: publish the 41 stories and 10 sprints to Jira (TS, board 36)? Open choices: include spec links to the Confluence pages (Sprints 1-4), and move the 14 posted comments from epics onto their stories. A dry-run list will be shown before any write. Only the 5 epics exist in Jira so far (user noticed stories were missing).
 - Jira gate DONE 2026-10-10 (user approved all): 5 epics TS-1..TS-5; 14 key decision comments posted on TS-1/2/3; 9 Confluence pages under "Trade Digital Assistant" in space TS (ids in planning/scratchpad/jira-mapping.json). Earlier note: preflight OK (site, project TS, board 36, Confluence space TS resolves to "Trade Station AI Assistant" id 1867780). Dry run presented: create 5 epics (EP-1..5), post 14 key decision comments on parent epics, publish 9 Confluence pages (prd, constitution, sprint-plan, specs 1-4, sprint-graph) under "Trade Digital Assistant". Nothing written to Atlassian yet. Waiting question: approve all, or only part (e.g. epics + pages without comments)? Stories/sprints/speclinks left to sprintkit-plan gate.
 - Sprint 3 spec `planning/specs/sprint-3.md`: Status ready; FR 16, NFR 2, AC 18, EC 17, TC 31. Checker OK (4 runs). Assumptions A3–A6 CONFIRMED; decisions D1–D8.
@@ -45,3 +46,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprintkit-jira scope stories,sprints,speclinks complete. Story keys/sprint ids/link ids in planning/scratchpad/jira-mapping.json.
 
 - 2026-10-10 alex: found TS-24..TS-38 (Sprint 6/7/8 stories) sitting in Sprint 2 (id 47) although create calls reported the right sprint; moved them with manageJiraSprint addIssues. Verified counts: sprint 44=6, 45=5, 46=4, 47=3. Cause not established.
+
+- 2026-10-10 alex: persona rename requested; counted references; awaiting new name and scope answers.
