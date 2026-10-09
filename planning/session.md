@@ -1,14 +1,16 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 05:50 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 10 (waiting for Sprint 5 and Sprint 7 spec writers, retry on Sonnet)
+**Updated:** 2026-10-10 06:05 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 10 (Sprint 5 spec drafted; waiting for Sprint 7 spec writer, then batch Gaps to the user)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
 
 ## In progress
+- Sprint 5 spec drafted: planning/specs/sprint-5.md, Status draft, checker OK, 15 FR / 5 NFR / 12 AC / 16 EC / 24 TC, 5 decisions. Open for the USER (to ask in ONE message with Sprint 7's gaps): C1 allow frontend/package.json + vitest config (test tooling) in Sprint 5 Touches? C2 allow minimal edit to frontend/app/page.tsx to wire the provider/header/watchlist? Q3 are watchlist add/remove controls in Sprint 5 (Sprint 4 section 8 says yes, US-11/US-16 do not)? Q2 what is "daily change %" measured against (first price since page load / previous tick / new backend field)? Q1 when is the connection dot red (only on EventSource CLOSED / after N seconds)? A2 header polls /api/portfolio every 2s ok? A5 (PM) panel lists all streamed tickers vs Sprint 2 watchlist-only vs Sprint 4 FR-4.12 position tickers: reconcile. Low-impact PM assumptions A1,A3,A4,A6,A7,A8.
+- Sprint 7 spec writer still running (agent on Sonnet).
 - First dispatch of both spec writers failed (default subagent model deepseek/deepseek-v4-flash not found; agent definitions set no model; no spec file written). Re-dispatched both with model override sonnet. No question pending for the user. Original plan: specs:next resolved to Sprints 5 and 7 (deps 2,3 and 3,4 all have approved specs; Sprints 6, 8, 9, 10 wait for these specs). technical-product-manager dispatched in Spec mode for planning/specs/sprint-5.md and sprint-7.md. Next: collect Gaps in one message, Revise, checker, audit (Step 12), graph hand-off, Jira gate (scope docs,speclinks,comments).
 - Nothing pending. User asked "have u done": confirmed persona rename finished in local files, 29 Jira stories and 6 Confluence pages. Not read back: PRD, sprint plan, Sprint 2/3 Confluence pages (edits returned v2 only). Nothing committed to git.
 - DONE 2026-10-10: persona "Alex Rivera"/"Alex" renamed to the role "trader" ("As a trader, I want ...") in PRD, constitution, sprint.md, specs 2-4 (backups in planning/scratchpad/spec-backup left as-is) and in 20 Jira story descriptions (TS-11..18, 20..27, 29, 37, 39, 40). Epics/comments contained no name. Confluence pages (PRD, constitution, sprint plan, specs 2-4) still show the old name until republished; their mapping sourceHash is now stale so a docs run will update them. Waiting question: refresh Confluence now? Earlier request text: user wants "Alex Rivera" changed in Jira and local files. Needed: (1) the new name, (2) confirm it is the PRD persona and not the Jira reporter "Alex Chan", (3) whether to leave planning/scratchpad/spec-backup/* unchanged, (4) whether the short form "Alex" also changes. Found: 31 occurrences in 13 files (PRD 1, constitution 1, sprint.md 20, specs 2-4: 5, rest backups); bare "Alex" much more frequent. Jira: ~25 story descriptions, some decision comments; Confluence pages are copies and need a republish. PRD and constitution are audited/ratified text. Nothing changed yet.
