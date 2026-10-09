@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 01:30 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 01:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 13 complete (sprintkit-graph handoff done — Sprint 3 spec PASS)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
@@ -20,7 +20,7 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - S3-F7: one-line `app.include_router(portfolio_router)` in `app/main.py` allowed as the sole exception to Sprint 2 ownership; plan Touches amended — logged US-6-3.
 
 ## Open questions / blockers
-- None pending. Auditor speed-ups applied (see History); untested until the next specs run.
+- Pending user reply (optional): relax the auditor's final full pass so it runs only when the revision touched FRs, ACs or section 9, not for wording-only fixes? Not a blocker. Auditor speed-ups already applied (see History); untested until the next specs run.
 - Two AUTHOR-owned wording residuals (F1 P2, F2 P3) carry into implementation; F1's strict reading (JSON numbers only) needs no user input.
 
 ## History
