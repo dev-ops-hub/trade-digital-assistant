@@ -1,14 +1,15 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 05:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-jira  **Step:** persona rename complete (local, Jira, Confluence)
-**Resume with:** `/sprintkit-plan track:default specs:next` (Sprint 5 spec)
+**Updated:** 2026-10-10 05:25 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** none (idle)  **Step:** Jira/Confluence export and persona rename complete; nothing pending
+**Resume with:** `/sprintkit-plan track:default specs:next` (Sprint 5 spec). Optional: commit the uncommitted planning changes if the user asks.
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
 
 ## In progress
+- Nothing pending. User asked "have u done": confirmed persona rename finished in local files, 29 Jira stories and 6 Confluence pages. Not read back: PRD, sprint plan, Sprint 2/3 Confluence pages (edits returned v2 only). Nothing committed to git.
 - DONE 2026-10-10: persona "Alex Rivera"/"Alex" renamed to the role "trader" ("As a trader, I want ...") in PRD, constitution, sprint.md, specs 2-4 (backups in planning/scratchpad/spec-backup left as-is) and in 20 Jira story descriptions (TS-11..18, 20..27, 29, 37, 39, 40). Epics/comments contained no name. Confluence pages (PRD, constitution, sprint plan, specs 2-4) still show the old name until republished; their mapping sourceHash is now stale so a docs run will update them. Waiting question: refresh Confluence now? Earlier request text: user wants "Alex Rivera" changed in Jira and local files. Needed: (1) the new name, (2) confirm it is the PRD persona and not the Jira reporter "Alex Chan", (3) whether to leave planning/scratchpad/spec-backup/* unchanged, (4) whether the short form "Alex" also changes. Found: 31 occurrences in 13 files (PRD 1, constitution 1, sprint.md 20, specs 2-4: 5, rest backups); bare "Alex" much more frequent. Jira: ~25 story descriptions, some decision comments; Confluence pages are copies and need a republish. PRD and constitution are audited/ratified text. Nothing changed yet.
 - DONE 2026-10-10 (user approved, incl. spec links): 41 stories TS-6..TS-46, 10 sprints (ids 43,47-50,44-46,51,52 on board 36), 16 spec links (Sprints 1-4 stories -> Confluence pages), 19 story "Blocks" links. The 14 comments stay on the epics (Jira cannot move comments; skill never deletes). Previously waiting question: publish the 41 stories and 10 sprints to Jira (TS, board 36)? Open choices: include spec links to the Confluence pages (Sprints 1-4), and move the 14 posted comments from epics onto their stories. A dry-run list will be shown before any write. Only the 5 epics exist in Jira so far (user noticed stories were missing).
 - Jira gate DONE 2026-10-10 (user approved all): 5 epics TS-1..TS-5; 14 key decision comments posted on TS-1/2/3; 9 Confluence pages under "Trade Digital Assistant" in space TS (ids in planning/scratchpad/jira-mapping.json). Earlier note: preflight OK (site, project TS, board 36, Confluence space TS resolves to "Trade Station AI Assistant" id 1867780). Dry run presented: create 5 epics (EP-1..5), post 14 key decision comments on parent epics, publish 9 Confluence pages (prd, constitution, sprint-plan, specs 1-4, sprint-graph) under "Trade Digital Assistant". Nothing written to Atlassian yet. Waiting question: approve all, or only part (e.g. epics + pages without comments)? Stories/sprints/speclinks left to sprintkit-plan gate.
@@ -55,3 +56,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprintkit-plan SKILL.md: planner persona is now product manager; removed fixed 2.5-day cadence and Days column/heading. planning/sprint.md still has old Days text (not edited).
 
 - 2026-10-10 alex: Confluence pages refreshed in place (v2) for the persona rename: constitution 1998869, PRD 1835022, sprint plan 1966123, specs Sprint 2 1998902, Sprint 3 1835039, Sprint 4 1966105. sourceHash in jira-mapping.json updated. The info-block "Source ... at f0df9da" lines were not changed.
+
+- 2026-10-10 alex: status check answered; no further work pending.
