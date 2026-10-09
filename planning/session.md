@@ -19,7 +19,8 @@
 - Round 1 audit returned: both REVISE, no P0. Sprint 1: 1 P1 (citation gap, change_direction field untraced to PRD FR-4). Sprint 4: 3 P1 (F1 Protocol non-conformance — MassiveBackend didn't implement Sprint 1's 6-method Protocol despite claiming to; F2 parallel tracking mechanism bypassing track/untrack; F3 USER question on rate-limit wording conflict), 2 P2 (missing Principle VI citation, broken TC-4.4 test oracle), 1 P3 (self-contradictory D3 note).
 - F3 resolved by user: rate-limit split (scheduled-poll silent-retry vs add-time 400) is intentional. Updated jira-comments.md: narrowed US-3-1 to scheduled-polls-only, added US-4-2 for the add-time case, cross-referenced both.
 - Dispatched technical-product-manager Revise mode for both specs (backed up to spec-backup/sprint-1.md.1.md, sprint-4.md.2.md first) to fix all remaining findings.
-- Waiting on: both revise dispatches, then audit round 2.
+- Sprint 1 revise returned: F1 fixed cleanly (new FR-1.8b citing PRD FR-4 for change_direction), checker OK.
+- Waiting on: Sprint 4 revise dispatch (larger fix set — Protocol conformance rewrite, F1-F6). Will dispatch audit round 2 for both specs once Sprint 4's revision returns.
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
