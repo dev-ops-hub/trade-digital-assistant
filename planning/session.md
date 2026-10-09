@@ -1,12 +1,12 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 15:25 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-start  **Step:** audit round 2
+**Updated:** 2026-10-09 15:35 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-start  **Step:** constitution
 **Resume with:** `/sprintkit-start track:default`
 
 ## Where things stand
-PRD drafted at `planning/product-req-document(PRD).md`. Round 1 audit returned REVISE (no P0; 2xP1, 2xP2, 1 USER question) — all fixed directly in the file and round 2 re-audit dispatched. Constitution not yet written (waiting on PRD audit PASS). No sprint plan yet.
+PRD at `planning/product-req-document(PRD).md` passed product-auditor round 2 (PASS, no open P0/P1; one trailing P2 fixed directly post-audit). Now drafting `planning/constitution.md`. No sprint plan yet.
 
 ## In progress
 - Facts gathered: product aimed at external users (self-hosted single-user distribution, not hosted multi-tenant — multi-tenancy is an explicit v2 direction); solo dev + AI assistance, no fixed deadline; success = functional/demo-ready completeness, not quantitative KPIs; idea doc (`agent-docs/idea.md`) is v1 scope as-is, nothing cut; both market-data backends (simulator + Massive) ship in v1; no formal accessibility target for v1; UI disclaimer (simulated money, not financial advice) added to scope; duplicate watchlist-add is an idempotent 200 that skips Massive validation entirely; malformed LLM structured output surfaces a generic chat error with no actions executed.
