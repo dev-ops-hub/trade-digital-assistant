@@ -1,35 +1,33 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 15:50 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-start  **Step:** handover
-**Resume with:** `/sprintkit-start track:default` (revision loop), or `/sprintkit-plan track:default` once the user approves both files
+**Updated:** 2026-10-09 16:10 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
+**Resume with:** `/sprintkit-plan track:default`
 
 ## Where things stand
-PRD at `planning/product-req-document(PRD).md` passed product-auditor round 3 (PASS, final round). Constitution drafted at `planning/constitution.md` (v1.0.0, 7 principles, 3 inline TODOs for the user). Both files are ready for user review. No sprint plan yet — next step after approval is `sprintkit-plan`.
+PRD and constitution approved by user. Sprint plan shape confirmed with user: 10 sprints, critical path 1→2→3→6→8→9→10 (7 sprints), widest parallel step is Sprints 3/4/5 after Sprint 2. Timeline budget: ~2-3 weeks / 8-12 sprints (user-confirmed; flagged mild tension since 10 sprints serial = ~5 weeks, but critical path alone fits the budget).
 
 ## In progress
-- Waiting on: user review of the PRD and constitution. Nothing else pending this turn.
+- Facts gathered: timeline budget = ~2-3 weeks / 8-12 sprints (user chose this over "no budget" and "4-6 weeks" options).
+- Confirmed drafts: 10-sprint shape and dependency graph confirmed by user (table shown in chat). Sprint list: 1 Project Skeleton & Shared Contracts, 2 Market Simulator & SSE, 3 Portfolio & Trading Engine, 4 Massive API Client & Watchlist Mgmt, 5 Frontend Watchlist & Header UI, 6 Frontend Trading UI, 7 AI Chat Backend, 8 AI Chat Frontend, 9 Docker Packaging & Deploy Scripts, 10 E2E Testing & Polish.
+- Waiting on: 4 `product-manager` dispatches in flight for Sprints 1-4 stories/AC/edge-cases (dispatched this turn, not yet returned). Sprints 5-10 story dispatches not yet sent.
 
 ## Decisions made (not obvious from the files)
 - Deployment model tension (external users vs. self-hosted/no-auth idea doc) resolved: v1 ships self-hosted single-user as spec'd; multi-tenant/hosted is an explicit v2 direction, not silently ignored.
 - Idea doc treated as authoritative v1 scope with zero cuts, per direct user confirmation.
 - Three small FR additions beyond the idea doc, all via direct user answers: FR-21b/NFR-15 (disclaimer), FR-29b (malformed LLM output → generic chat error, no actions executed), FR-5/FR-5b (duplicate watchlist add is idempotent 200, skips Massive validation entirely).
 - No formal accessibility target for v1 (user decision) — flagged as a known gap in NFR-12, not an oversight.
-
-## Decisions made (not obvious from the files)
-- Deployment model tension (external users vs. self-hosted/no-auth idea doc) resolved: v1 ships self-hosted single-user as spec'd; multi-tenant/hosted is an explicit v2 direction, not silently ignored.
-- Idea doc treated as authoritative v1 scope with zero cuts, per direct user confirmation.
-- Two small FR additions beyond the idea doc: FR-21b/NFR-15 (disclaimer), FR-29b (malformed LLM output handling), FR-5 (duplicate watchlist idempotency) — all resolved via direct user answers, not assumed.
+- Sprint 4 (Massive API client) depends only on Sprint 1, not Sprint 2 — simulator and Massive are independent implementations behind one shared interface (ADR-007), so they don't need to be sequential.
 
 ## Open questions / blockers
-- PRD Open Questions §11 (LLM cost ceiling, R2/R4 mitigations, EC-9 rate-limit handling, NFR-3 latency SLO, Alex/Jordan persona distinctness) — left as PRD Open Questions, not blockers for audit.
-- No constitution exists yet on this branch (git status showed it deleted) — will be created after PRD passes audit.
+- PRD §11 Open Questions remain open (LLM cost ceiling, R2/R4 mitigations, EC-9 Massive rate-limit handling, NFR-3 latency SLO, Alex/Jordan persona distinctness) — not blockers for sprint planning; EC-9 flagged to the Sprint 4 story-drafting agent as a Gap rather than invented.
+- Constitution's 3 inline TODOs (amendment cadence, compliance owner, NFR-3 SLO) remain open — not blockers for sprint planning.
 
 ## History
 - 2026-10-09 alex: sprintkit-start interview: gathered scope/timeline/deployment-model answers, dispatched 4 product-manager drafts (problem/personas, goals/epics, FR/NFR, technical/scope/risks).
 - 2026-10-09 alex: sprintkit-start drafting: assembled full PRD at planning/product-req-document(PRD).md from all four drafts plus resolved decisions.
-- 2026-10-09 alex: sprintkit-start audit round 1: product-auditor REVISE (no P0; 2xP1, 2xP2, 1 USER question on duplicate-watchlist Massive validation) — all fixed directly in PRD.
-- 2026-10-09 alex: sprintkit-start audit round 2: product-auditor PASS with 1 reopened P2 (FR-34/FR-35 epic attribution) — fixed directly.
-- 2026-10-09 alex: sprintkit-start audit round 3 (final): product-auditor PASS, only an optional P3 wording nit remained — applied (semicolon clarity fix), verified PASS.
+- 2026-10-09 alex: sprintkit-start audit rounds 1-3: product-auditor REVISE→PASS→PASS; all findings fixed directly in PRD.
 - 2026-10-09 alex: sprintkit-start constitution: drafted planning/constitution.md v1.0.0 (7 principles) from audited PRD + user-stated principles.
+- 2026-10-09 alex: sprintkit-plan steps 1-6: read PRD/constitution, confirmed solo/AI/8-12-sprint budget, built 10-sprint dependency graph, user confirmed shape.
+- 2026-10-09 alex: sprintkit-plan step 7: dispatched product-manager for Sprints 1-4 stories (in flight).
