@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 16:40 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Updated:** 2026-10-09 17:00 +08  **By:** alex  **Branch:** refactor/skills-efficiency
 **Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
 **Resume with:** `/sprintkit-plan track:default`
 
@@ -15,6 +15,14 @@
 - Sprint 2 GBM correlation: sector-grouping heuristic, not precise stats — user decision 2026-10-09.
 - Sprint 4 EC-9 Massive rate-limit: skip-cycle-retry-next-poll, silent to user — user decision 2026-10-09.
 - Sprint 3 US-10 restart-durability scope confirmed narrowed (DB-commit only); full restart E2E stays in Sprint 9/10 — user decision 2026-10-09.
+- Sprint 5 dependency corrected (agent-flagged): add Sprint 3 (needs GET /api/portfolio for header's total value/cash) alongside Sprint 2.
+- Sprint 6 scope gap found (agent-flagged): FR-18 (P&L-over-time chart, from US-9's data) was never assigned to any sprint's story list. Will fold into Sprint 6 alongside the heatmap/positions table when writing the Sprint file.
+- Sprint 6 open design items (not blocking): zero-P&L color convention, default main-chart state before any click, and disclaimer exact placement are all left as implementation/design discretion, not specified in PRD — noted, not escalated to user since none change scope or ACs materially.
+- Sprints 7 and 8 returned clean (no new blocking gaps) — US-21 confirmed in Sprint 7 as expected; Sprint 7 flagged needing to verify Sprint 3's validation module exact signature/import path when writing specs later.
+- Sprints 9 and 10 story dispatches sent (final two). All 10 sprints' stories will have returned once these land.
+
+## In progress (current)
+- Waiting on: Sprint 9 (Docker packaging) and Sprint 10 (E2E testing/polish) story drafts. Once these return, next step is writing the full Sprint file (Step 8) incorporating all fixes identified: Sprint 1 +frontend-skeleton story, Sprint 5 dependency correction (+Sprint 3), Sprint 6 +FR-18 P&L chart story.
 
 ## Where things stand
 PRD and constitution approved by user. Sprint plan shape confirmed with user: 10 sprints, critical path 1→2→3→6→8→9→10 (7 sprints), widest parallel step is Sprints 3/4/5 after Sprint 2. Timeline budget: ~2-3 weeks / 8-12 sprints (user-confirmed; flagged mild tension since 10 sprints serial = ~5 weeks, but critical path alone fits the budget).
