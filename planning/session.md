@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 11:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 11:55 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 12 (status: sprint-3 PASS, sprint-4 PASS; sprint-5 PASS round 2 with P2/P3 wording fixes being applied, then a confirm audit; sprint-7 round 2 audit running)
 **Resume with:** `/sprintkit-plan track:default specs:next` (continues Step 12: confirm audit sprint-5, result of sprint-7 round 2, then Step 13 sprintkit-graph and the Jira gate scope docs,speclinks,comments)
 
@@ -98,3 +98,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-7 round 2 audit = PASS (no P0/P1; P2 F13/F14, P3 F16/F17 author fixes; F15 plan wording aligned to the accepted persistence-200 answer: sprint.md S7-3 AC, NFR-7.3, and new US-20 criterion for the persistence entry). Revise dispatched (backup sprint-7.md.2.md). sprint-5 P2/P3 revise still running. After both: confirm audits, then Step 13 graph and Jira gate. No question pending for the user.
 
 - 2026-10-10 alex: sprint-5 round 2 findings fixed (A14-A16 added, TC-5.10/5.28/5.32 etc; checker OK); round 3 closure audit dispatched. sprint-7 P2/P3 revise still running. No question pending for the user.
+
+- 2026-10-10 alex: sprint-7 round 2 findings fixed (TC-7.48 added, TC-7.44 rewritten, section 3.5 pinned; checker OK); round 3 closure audit dispatched. sprint-5 round 3 audit running. After both PASS: Step 13 sprintkit-graph, then the Jira gate (scope docs,speclinks,comments). No question pending for the user.
