@@ -1,9 +1,9 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 10:50 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (round 2 audits running for sprint-5 and sprint-7; sprint-3 and sprint-4 are PASS)
-**Resume with:** `/sprintkit-plan track:default specs:next` (resumes at Step 12: audit rounds for sprint-3, 4, 5, 7; then Step 13 graph and Jira gate)
+**Updated:** 2026-10-10 11:00 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (status: sprint-3 PASS, sprint-4 PASS; sprint-5 PASS round 2 with P2/P3 wording fixes being applied, then a confirm audit; sprint-7 round 2 audit running)
+**Resume with:** `/sprintkit-plan track:default specs:next` (continues Step 12: confirm audit sprint-5, result of sprint-7 round 2, then Step 13 sprintkit-graph and the Jira gate scope docs,speclinks,comments)
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
@@ -92,3 +92,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-7 revised (FR-7.28, EC-7.23/24, TC-7.46/47, A14/A15, D9-D15; checker OK; Status ready); audit round 2 dispatched. Waiting on the two round 2 audits. No question pending for the user.
 
 - 2026-10-10 alex: sprint-5 round 2 audit = PASS (no P0/P1; P2 S5-F9..F13 and P3 group F14 are test-oracle/wording). Revise dispatched (backup sprint-5.md.2.md); a confirm audit follows. sprint-7 round 2 audit still running. No question pending for the user.
+
+- 2026-10-10 alex: waiting for the sprint-5 P2/P3 revise to finish and the sprint-7 round 2 audit result. No question pending for the user.
