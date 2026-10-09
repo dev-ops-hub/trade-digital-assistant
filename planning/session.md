@@ -1,15 +1,15 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 05:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 10 (specs:next = Sprints 5 and 7, dispatched in parallel)
+**Updated:** 2026-10-10 05:50 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 10 (waiting for Sprint 5 and Sprint 7 spec writers, retry on Sonnet)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
 
 ## In progress
-- specs:next resolved to Sprints 5 and 7 (deps 2,3 and 3,4 all have approved specs; Sprints 6, 8, 9, 10 wait for these specs). technical-product-manager dispatched in Spec mode for planning/specs/sprint-5.md and sprint-7.md. Next: collect Gaps in one message, Revise, checker, audit (Step 12), graph hand-off, Jira gate (scope docs,speclinks,comments).
+- First dispatch of both spec writers failed (default subagent model deepseek/deepseek-v4-flash not found; agent definitions set no model; no spec file written). Re-dispatched both with model override sonnet. No question pending for the user. Original plan: specs:next resolved to Sprints 5 and 7 (deps 2,3 and 3,4 all have approved specs; Sprints 6, 8, 9, 10 wait for these specs). technical-product-manager dispatched in Spec mode for planning/specs/sprint-5.md and sprint-7.md. Next: collect Gaps in one message, Revise, checker, audit (Step 12), graph hand-off, Jira gate (scope docs,speclinks,comments).
 - Nothing pending. User asked "have u done": confirmed persona rename finished in local files, 29 Jira stories and 6 Confluence pages. Not read back: PRD, sprint plan, Sprint 2/3 Confluence pages (edits returned v2 only). Nothing committed to git.
 - DONE 2026-10-10: persona "Alex Rivera"/"Alex" renamed to the role "trader" ("As a trader, I want ...") in PRD, constitution, sprint.md, specs 2-4 (backups in planning/scratchpad/spec-backup left as-is) and in 20 Jira story descriptions (TS-11..18, 20..27, 29, 37, 39, 40). Epics/comments contained no name. Confluence pages (PRD, constitution, sprint plan, specs 2-4) still show the old name until republished; their mapping sourceHash is now stale so a docs run will update them. Waiting question: refresh Confluence now? Earlier request text: user wants "Alex Rivera" changed in Jira and local files. Needed: (1) the new name, (2) confirm it is the PRD persona and not the Jira reporter "Alex Chan", (3) whether to leave planning/scratchpad/spec-backup/* unchanged, (4) whether the short form "Alex" also changes. Found: 31 occurrences in 13 files (PRD 1, constitution 1, sprint.md 20, specs 2-4: 5, rest backups); bare "Alex" much more frequent. Jira: ~25 story descriptions, some decision comments; Confluence pages are copies and need a republish. PRD and constitution are audited/ratified text. Nothing changed yet.
 - DONE 2026-10-10 (user approved, incl. spec links): 41 stories TS-6..TS-46, 10 sprints (ids 43,47-50,44-46,51,52 on board 36), 16 spec links (Sprints 1-4 stories -> Confluence pages), 19 story "Blocks" links. The 14 comments stay on the epics (Jira cannot move comments; skill never deletes). Previously waiting question: publish the 41 stories and 10 sprints to Jira (TS, board 36)? Open choices: include spec links to the Confluence pages (Sprints 1-4), and move the 14 posted comments from epics onto their stories. A dry-run list will be shown before any write. Only the 5 epics exist in Jira so far (user noticed stories were missing).
@@ -59,3 +59,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: Confluence pages refreshed in place (v2) for the persona rename: constitution 1998869, PRD 1835022, sprint plan 1966123, specs Sprint 2 1998902, Sprint 3 1835039, Sprint 4 1966105. sourceHash in jira-mapping.json updated. The info-block "Source ... at f0df9da" lines were not changed.
 
 - 2026-10-10 alex: status check answered; no further work pending.
+
+- 2026-10-10 alex: spec writers for Sprint 5 and 7 failed on unavailable default model; re-dispatched with model=sonnet; awaiting results.
