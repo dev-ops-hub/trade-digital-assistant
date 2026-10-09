@@ -15,8 +15,8 @@
 - Sprint 1 spec written (planning/specs/sprint-1.md), checker OK, 13 FR+3 NFR/22 AC/8 EC/23 TC, Status already "ready" (no open Q/C). Sprint 4 spec written (planning/specs/sprint-4.md), checker OK, 14 FR/10 AC/9 EC/16 TC, 2 USER questions + 5 agent assumptions.
 - Batched all open items to user in one message: Q1 (add-time Massive rate-limit → same 400 as unresolvable, confirmed), Q2 (invalid Massive key → fail startup, confirmed), Sprint 1's A1/A3 assumptions (accepted as-is). All resolved.
 - Sprint 4 revised: Status draft→ready, 16 FR/12 AC/10 EC/17 TC, checker OK. Both sprint-1.md and sprint-4.md checker-verified OK independently.
-- Dispatched (parallel): technical-product-manager Coverage mode for whole plan, and product-auditor Spec mode round 1 for both specs.
-- Waiting on: both dispatches above.
+- Coverage mode (whole plan) returned: no FR entirely missing; one real gap found — PRD FR-12 (GET /api/portfolio) had no explicit FR-3.x row in Sprint 3's stories in planning/sprint.md (only referenced by downstream Sprint 5/6 citations). Fixed directly: added FR-3.1b to US-6 in planning/sprint.md. PRD's EP-2 Covers line already included FR-12 correctly (no PRD change needed).
+- Waiting on: product-auditor Spec mode round 1 for sprint-1.md and sprint-4.md (still in flight).
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
