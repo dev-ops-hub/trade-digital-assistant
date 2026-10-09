@@ -21,8 +21,9 @@
 - Dispatched technical-product-manager Revise mode for both specs (backed up to spec-backup/sprint-1.md.1.md, sprint-4.md.2.md first) to fix all remaining findings.
 - Sprint 1 revise returned: F1 fixed cleanly (new FR-1.8b citing PRD FR-4 for change_direction), checker OK.
 - Sprint 4 revise returned: all 6 findings fixed (F1 MassiveMarketDataProvider now implements the real 6-method Protocol; F2 add_ticker/remove_ticker call track()/untrack() directly; F3 clarifying note added; F4-F6 fixed). Checker OK.
-- Dispatched product-auditor round 2 (final round) for both specs.
-- Waiting on: round 2 verdict.
+- Round 2 verdict: Sprint 1 PASSED (status: ready, done). Sprint 4 still REVISE — 3 new AUTHOR findings exposed by the F1/F2 rewrite (F7 overstated test-coverage claim, F8 missing happy-path untrack test, F9 self-contradictory docstring), no USER input needed.
+- Dispatched technical-product-manager Revise mode for Sprint 4 round 2 fixes (backed up to spec-backup/sprint-4.md.3.md). This is round 2 of the 3-round audit limit — one more audit round available if needed.
+- Waiting on: Sprint 4 revise dispatch, then audit round 3 (final, regardless of verdict).
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
