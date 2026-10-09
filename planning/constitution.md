@@ -1,98 +1,192 @@
+<!--
+Sync Impact Report
+Version change: (none) → 1.0.0
+Modified principles: n/a (initial ratification)
+Added sections:
+  - Core Principles: I. Fixed v1 Scope, No Silent Expansion
+  - Core Principles: II. One Shared Validation Path
+  - Core Principles: III. Simulated Money, Honest Framing
+  - Core Principles: IV. Data Integrity Over Features
+  - Core Principles: V. Single-User Simplicity by Design
+  - Core Principles: VI. Test-Gated Delivery
+  - Core Principles: VII. Process Fit for a Solo Build
+  - Technical Constraints
+  - Development Workflow & Quality Gates
+  - Governance
+Removed sections: none (initial document)
+Follow-up TODOs: see TODO markers inline (amendment procedure cadence,
+  compliance-review owner cross-check) and the Gaps list below.
+-->
+
 # Trade Digital Assistant Constitution
 
 ## Core Principles
 
-### I. Explicit Consent for AI-Originated Changes
-- No AI-originated change to cash, positions or trade records MUST occur without an explicit user Confirm action on that specific proposal. Typed chat text (for example "yes") MUST NOT execute a trade; only the Confirm control does. (FR-30, O-1, G-2)
-- A proposal MUST be created in state `pending`, MUST change no portfolio state, and MUST be validated at proposal time and again at confirm time. (FR-30, FR-33)
-- Confirm MUST be idempotent: a repeated or concurrent confirm of one proposal MUST create exactly one trade. Reject MUST leave state unchanged. Proposal state transitions MUST follow the FR-34a table. (FR-32, FR-34a)
-- Every trade record MUST carry an `origin` of `manual` or `ai_confirmed`, and AI-originated trades executed without confirmation MUST be 0. (FR-14, G-2)
-- The assistant MUST NOT claim execution of a trade it only proposed. (AB-2, NFR-9)
-- Manual trades have no confirm dialog in v1. This is an ASSUMPTION in the PRD (Q-4), not a rule of this constitution; it does not weaken the rules above.
+### I. Fixed v1 Scope, No Silent Expansion
+`agent-docs/idea.md` as-is, formalized by `planning/product-req-document(PRD).md`
+(audited, round 2 PASS), is the sole source of truth for what v1 builds. Any
+feature, screen, endpoint, or behavior not traceable to a PRD FR/NFR/epic or
+the idea doc MUST NOT be built under the v1 label. Multi-tenancy, hosted
+deployment, limit orders, short selling, and analytics/instrumentation are
+named v2+ directions (PRD §9 Out of Scope) — proposing them for v1 is scope
+creep, not a clarification, and MUST be flagged to the user rather than
+quietly implemented.
 
-**Rationale**: The user stated "AI trades requires confirmation". The learner keeps every decision (PRD §1, O-1).
+**Rationale**: PRD Risk R5 names scope creep as the top risk precisely
+because a solo, no-deadline build has no natural forcing function to stop
+adding things. The PRD's own "nothing cut, nothing added mid-build" framing
+(PRD §1, §9) is the project's only brake on that risk.
 
-### II. Core Features Survive Assistant and Provider Failure
-- With no `OPENROUTER_API_KEY`, an LLM error or an LLM timeout, the app MUST start, and price, watchlist, trade and portfolio operations MUST keep succeeding. (FR-36, NFR-2, G-3)
-- `POST /api/chat` MUST return 503 `{"error": "assistant unavailable"}` in those cases, never an unhandled 500. The LLM call MUST time out after 30 seconds. (FR-36)
-- `/api/health` MUST return 200 independent of LLM and market-provider state, including with no keys set. (FR-50)
-- On market-provider failure the app MUST show last known prices marked stale and MUST NOT silently fall back to the simulator. (FR-7, R-7)
-- All API keys MUST be optional for start-up. (FR-45, O-2)
-- Market data MUST sit behind one interface. (NFR-12)
+### II. One Shared Validation Path
+Every trade or watchlist mutation — whether submitted through the manual
+trade bar or proposed by the AI chat assistant — MUST pass through the
+identical validation and execution code path, enforcing identical rules
+(no short selling, no overspend, uniform `{"error": "..."}` responses) and
+producing identical error text. The AI's execution surface MUST NOT bypass,
+duplicate, or loosen validation that applies to manual trades.
 
-**Rationale**: Only chat degrades when the assistant is down (O-2, G-3).
+**Rationale**: This is load-bearing for a dozen functional requirements
+(FR-7, FR-24, FR-35, and others) and for Persona Jordan Lee's core trust
+requirement: the AI's claimed action must always match reality. A second,
+divergent validation path for AI-originated actions would reintroduce the
+exact "AI just talks about doing things" failure mode the product exists to
+disprove.
 
-### III. Honest Data Display
-- The UI MUST persistently label the data source "Simulated prices" or "Real market data" from the backend's actual mode. The data source MUST be real only when `MASSIVE_API_KEY` is non-empty, otherwise the simulator. (FR-3, FR-8, NFR-7)
-- The change figure MUST be labelled with its true baseline ("Change since start" in simulator mode; "Daily change" in real-data mode). (FR-8)
-- Stale prices MUST be marked. A ticker with no price MUST display "no price", never 0. A position with no price MUST show unrealized P&L as "n/a", never 0. (FR-7, FR-23)
-- Manual trades and Confirm MUST be blocked with 400 "price is stale" when the price is stale or missing. (FR-7)
-- Direction and status MUST NOT rely on colour alone. (FR-9, NFR-8)
-- The assistant MUST ground figures in app data, MUST abstain when it cannot ground an answer (no position, no price, unknown ticker), and MUST decline guarantees and personalised-advice claims. (FR-40, FR-41, AB-1 to AB-4, NFR-9)
-- A "not financial advice" note MUST be visible in the chat panel. (FR-51)
+### III. Simulated Money, Honest Framing
+The product MUST carry a persistent, unobtrusive UI disclaimer (FR-21b,
+NFR-15) stating that all money and trades are simulated. The product
+MUST NOT present itself, in UI copy, AI chat responses, or documentation,
+as giving real financial advice or as a venue for real-money trading.
 
-**Rationale**: The user stated prices are simulated unless the market-data key is configured, and success is being able to "trade confidently and use assistant to explain a position". Confidence requires that the learner never mistakes simulated for real (R-2, R-1).
+**Rationale**: PRD Risk R6 — "trading" plus an AI that autonomously executes
+trades could be misread as real financial advice. This is a reputational/
+trust boundary, not a cosmetic detail, and the PRD already resolved it as
+in-scope (not deferred).
 
-### IV. Money Integrity
-- Money MUST NOT be computed or stored as binary floating point; it MUST use integer cents or Decimal. (NFR-3, R-10) TODO(MONEY_REPRESENTATION): the PRD leaves integer cents vs Decimal to the architect (PRD §8); record the decision in an ADR and amend this principle.
-- Trade amounts MUST round half-up to the cent per trade. Quantity MUST be finite, greater than 0, at most 1,000,000 shares and at most 4 decimal places. (FR-15)
-- Totals (cash plus the sum of position values) MUST reconcile to the cent, and a reconciliation test MUST exist. (FR-22, R-10)
-- Position cost basis MUST be weighted average on buy and unchanged on sell, and the position row MUST be deleted at zero quantity. (FR-18)
-- Shorting MUST be rejected, and no real-money or brokerage order path MUST exist. (FR-17, PRD §9)
-- Unwatching a ticker MUST NOT change its position. (FR-26)
+### IV. Data Integrity Over Features
+Trade execution (cash debit/credit, position upsert/delete, trade-history
+append, snapshot write) MUST be atomic — no partially applied trade is ever
+observable (NFR-4). Portfolio state in SQLite MUST durably persist across
+container restarts via the bind-mounted `db/` directory (NFR-5, FR-30). No
+new feature may be accepted if it introduces a code path that can leave the
+portfolio in an inconsistent or non-durable state, even temporarily.
 
-**Rationale**: The PRD requires "totals reconcile to the cent" and the idea.md float storage is a recorded defect (R-10, §11 inconsistencies).
+**Rationale**: The entire product's credibility rests on the user trusting
+the trading math (Persona Alex Rivera: "internally consistent portfolio math
+is non-negotiable"). A UI feature is replaceable; a corrupted ledger is not.
 
-### V. Atomic, Idempotent, Server-Validated Trades
-- Each trade MUST be atomic and race-safe: two simultaneous buys that together exceed cash MUST yield exactly one success. (FR-20, NFR-2)
-- A rejected trade MUST return a valid error (HTTP 400 with `{"error": "..."}`) and change no state. (PRD §6 preamble)
-- Confirmed AI trades MUST use the same validation and execution path as manual trades. (FR-31)
-- Trade records MUST be append-only. (FR-14)
-- All input, including every LLM output field (negative quantity, unknown side, oversized quantity, malformed structure), MUST be validated server-side as untrusted. Malformed LLM output MUST yield a notice, no proposals and no state change. (FR-29, FR-38, NFR-5, R-11)
-- Chat messages, proposal statuses, watchlist, portfolio and last simulated prices MUST persist in SQLite across restarts. (FR-13, FR-24, FR-25, FR-37, NFR-3)
-- If the DB mount is missing or unwritable, or the file is corrupt, the app MUST fail with a clear error and MUST NOT run silently in memory. (FR-46)
+### V. Single-User Simplicity by Design
+v1 is self-hosted, single-user, and has no authentication, session
+management, or access control (NFR-10) and no horizontal scaling or
+networked database (NFR-11, ADR-003, ADR-004). This is an intentional
+architectural choice for v1, not a known gap awaiting a fix. Work MUST NOT
+introduce auth scaffolding, multi-tenant data isolation, or
+horizontal-scaling infrastructure under the v1 label; such work belongs to
+the named v2 "hosted multi-user deployment" direction (PRD §9) and MUST be
+proposed as a distinct, explicitly-scoped effort, not folded into v1 commits.
 
-**Rationale**: Concurrency, retries and untrusted model output are the main ways a learner's portfolio could change without their intent (R-11, FR-20).
+**Rationale**: Stated directly by the user: v1's no-auth, single-user,
+single-SQLite-file design is "not a limitation to fix"; multi-tenancy is an
+explicit, named v2 direction. Treating it as unfinished work would
+contradict the PRD's accepted architectural debt (ADR-003).
 
-### VI. Local-Only, Secret-Safe Access
-- The container port MUST be published on `127.0.0.1` only (`127.0.0.1:8000:8000`); the app MUST be unreachable from another LAN host. (FR-48, O-5, R-9)
-- v1 MUST have no authentication and access is limited to people with access to the machine; the app MUST NOT be exposed to a network before auth is added. (PRD §1, NFR-5, user statement)
-- Secrets MUST come only from env or a gitignored `.env`, and MUST NOT appear in logs, the DB, API responses or the UI. `.env.example` MUST contain no real keys. (FR-45, FR-49, NFR-10, R-14)
-- The explain log MUST stay in local SQLite and MUST NOT leave the machine; no remote telemetry. (FR-42, NFR-6, PRD §9)
+### VI. Test-Gated Delivery
+No sprint ships a change without exercising the project's testing strategy
+where applicable: backend `pytest`, frontend component tests, and Playwright
+E2E tests run with `LLM_MOCK=true` for deterministic, zero-cost, reproducible
+coverage of the chat/trade-execution path (idea.md §12; FR-29; PRD KR1.1–1.2,
+KR3.2). A change touching the shared validation path (Principle II) or
+trade/portfolio persistence (Principle IV) MUST have corresponding
+pytest and/or E2E coverage before being considered done.
 
-**Rationale**: An unauthenticated app is safe only when reachable from the local machine alone (R-9, R-14). The user stated access is "User who have access to the machine".
+**Rationale**: Confirmed by the user as the project's quality gate. For a
+solo, AI-assisted build with no second reviewer, deterministic automated
+tests are the primary defense against regressions in the highest-risk code
+paths (trade execution, AI auto-execution).
 
-### VII. Testable by Design
-- `LLM_MOCK=true` MUST give deterministic replies (proposal, explain, invalid proposal, failure) with no network call. (FR-52)
-- The automated suite MUST pass in CI and MUST cover: a proposal changes no state; confirm executes once; reject changes nothing; assistant unavailable (G-2); core operations succeeding with no key and with a forced LLM error (G-3); the FR-34a transition table; stale-price block; proposal expiry; a double-confirm race yielding one trade. (FR-53)
-- Tests MUST NOT require a real LLM or market-data key. (FR-52, FR-53)
-- A change that breaks G-2 or G-3 tests MUST NOT be merged. (G-2, G-3)
-- Explain requests MUST be logged locally with outcome `answered`, `abstained` or `unavailable`, including unavailable ones. (FR-42, R-5, R-6)
+### VII. Process Fit for a Solo Build
+Process and workflow principles in this project MUST be sized for one
+developer working with heavy AI coding assistance and no fixed deadline —
+not for team-scale ceremony. This means: no requirement to track velocity,
+burndown, or usage analytics/KPIs (NFR-13 — v1 success is functional
+completeness, not metrics); no multi-reviewer sign-off gates; and no process
+principle in this document may be read as implying analytics or
+instrumentation is required for v1.
 
-**Rationale**: G-2 and G-3 are only credible if automated tests verify them without external services (FR-53).
+**Rationale**: Explicitly confirmed by the user. A process principle that
+accidentally mandates team-scale rigor (e.g., "all work must be reviewed by
+a second engineer" or "track KPI X") would misfit the project's actual
+constraints and contradict the confirmed PRD success criterion.
 
-## Additional Constraints
+## Technical Constraints
 
-- Stack retained from idea.md: one container on port 8000, FastAPI with uv, Next.js static export, SQLite bind mount at `db/trade-digital-assistant.db`, SSE, LiteLLM to OpenRouter. (PRD §8)
-- Platform: Docker on macOS and Linux. Windows is P2. (NFR-4)
-- Accessibility: keyboard-operable core flows (trade, confirm/reject, chat, explain) and AA contrast. (NFR-8)
-- Out of scope in v1 and MUST NOT be added without amending the PRD: AI auto-execution, real money, limit/stop orders, shorting, margin, fees, auth and multi-user, realized P&L. (PRD §9)
-- TODO(PORTFOLIO_CONTEXT_DISCLOSURE): PRD Q-18 is open on whether sending portfolio context to OpenRouter must be disclosed (NFR-6). No rule is written until the user decides.
-- TODO(ASSISTANT_ADVICE_RESPONSE): PRD Q-2 is open on how the assistant responds to advice requests; only AB-4 (decline guarantees and personalised advice) is binding for now.
+- Deployment MUST remain a single Docker container, single port (8000),
+  serving the Next.js static export and all `/api/*` routes from one FastAPI
+  process, with SQLite persisted via bind mount, not a named volume
+  (FR-30, NFR-9, ADR-002, ADR-004).
+- SQLite is the only datastore for v1; a migration to a networked/
+  multi-writer database is explicitly deferred to the v2 multi-tenancy
+  effort (ADR-003) and MUST NOT be undertaken speculatively in v1.
+- Market data MUST be served through one abstraction with two
+  interchangeable implementations (simulator default, Massive optional)
+  selected by `MASSIVE_API_KEY` presence; both MUST stay behaviorally
+  conformant to the same downstream interface (FR-1, ADR-007).
+- The LLM integration stack (LiteLLM → OpenRouter → Cerebras, structured
+  output, no token streaming) is an accepted architectural decision
+  (ADR-008) — changing it is a v2-level decision, not a mid-build swap.
+- `TODO(NFR-3-SLO)`: no numeric LLM response-latency target exists (PRD
+  Open Questions). This constitution does not invent one; if a hard SLO is
+  later set, it amends this section.
 
-## Development Workflow
+## Development Workflow & Quality Gates
 
-- Every change MUST trace to a PRD requirement ID (FR, NFR) or amend the PRD first.
-- Work MUST NOT merge while the FR-53 suite fails in CI. TODO(CI_PLATFORM): the PRD says "pass in CI" without naming a system.
-- Architecture decisions listed in PRD §8 (confirmation protocol and proposal lifecycle, fill price at confirm time, real-data failure behaviour, explain log and intent classification, money representation, loopback publishing) MUST be recorded as ADRs.
-- Logs MUST be reviewed for secret leakage as part of any change that adds logging. (NFR-10, FR-49)
+- Every change to the trade-execution or AI-action-execution path MUST be
+  validated against Principle II (one shared path) before merge — if a new
+  endpoint or AI action type is added, confirm it calls the same validation
+  function/module as its manual-endpoint counterpart, not a parallel copy.
+- Every sprint/milestone boundary (PRD §9: M1–M4) MUST have the applicable
+  slice of idea.md §12's test strategy (pytest, component tests, Playwright
+  with `LLM_MOCK=true`) passing before the next milestone starts work that
+  depends on it.
+- Any proposed feature, screen, or behavior not traceable to a PRD
+  requirement MUST be raised to the user as a scope question before being
+  built (Principle I) — this project has no silent-acceptance path for
+  unscoped work, solo build or not.
+- Documentation of accepted debt (ADR-003 SQLite, ADR-006 no limit
+  orders/shorting, NFR-10/NFR-11 no auth/scaling) MUST be preserved in
+  PRD §8/§9 and MUST NOT be "fixed" opportunistically without first amending
+  the PRD or this constitution and naming it a v2 decision.
 
 ## Governance
 
-**Amendment procedure**: Amendments are proposed in writing with the PRD requirement or user statement they derive from, and take effect when approved and recorded in the Sync Impact Report. TODO(AMENDMENT_APPROVER): the PRD does not name an approver; until set, the product owner (the user) approves.
+This constitution supersedes ad hoc practice for this project. Its MUST
+rules override any brief, sprint plan, or request that conflicts with them;
+a conflict MUST be surfaced to the user with the principle number and the
+conflicting text, not silently worked around (per
+`.claude/sprintkit/CONSTITUTION.md` "Conflicts").
 
-**Versioning policy**: Semantic versioning. MAJOR for removing or redefining a principle in a backward-incompatible way; MINOR for adding a principle or section or materially expanding guidance; PATCH for clarification and wording.
+**Amendment procedure**: Amendments are made through `sprintkit-start`
+(`args: "track:<track> constitution"`), which re-runs this drafting process
+against the then-current PRD and any new user-stated principles. Amendments
+preserve principles still valid and bump the version per the policy below.
+`TODO(AMENDMENT-CADENCE)`: no fixed review cadence (e.g., per-milestone) has
+been set by the user; amendments currently happen on-demand only, triggered
+by a PRD change or a new user-stated principle.
 
-**Compliance review expectations**: Each plan, spec and PR MUST state which principles it touches and confirm no MUST rule is violated; a conflict is flagged rather than worked around. TODO(COMPLIANCE_REVIEW_CADENCE): review frequency is not stated in the PRD.
+**Versioning policy** (semantic versioning):
+- MAJOR: backward-incompatible removal or redefinition of a principle
+  (e.g., abandoning the shared-validation-path rule).
+- MINOR: a new principle added, or materially expanded guidance on an
+  existing one.
+- PATCH: wording clarifications, typo fixes, non-semantic refinements.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-10-04
+**Compliance review expectations**: `sprintkit-review` treats a violated
+MUST rule here as a Blocker, quoting the principle. `product-auditor`
+treats a PRD requirement that contradicts a MUST rule here as P0, owned by
+`USER` (the resolution is either to change the PRD or to amend this
+constitution — never to silently pick one). `TODO(COMPLIANCE-OWNER)`: this
+is a solo project, so "compliance review" in practice means the user
+reviewing agent output against this document; no second human reviewer
+exists or is expected (consistent with Principle VII).
+
+**Version**: 1.0.0 | **Ratified**: 2026-10-09 | **Last Amended**: 2026-10-09

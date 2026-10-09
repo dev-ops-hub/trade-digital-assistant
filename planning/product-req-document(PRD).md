@@ -1,341 +1,321 @@
 # Trade Digital Assistant — Product Requirements Document
 
-Status: approved by the user 2026-10-04 (audit PASS round 3) · Created: 2026-10-04 · Source brief: `agent-docs/idea.md`
+**Source brief:** `agent-docs/idea.md` is the authoritative product brief this PRD formalizes. v1 scope is the idea doc as-is — nothing cut, nothing added mid-build (confirmed by the user). Where this PRD overrides or resolves something the idea doc leaves ambiguous, the override is called out explicitly in the relevant section.
+
+**Evidence base:** `agent-docs/product-manager/` is empty — there is no prior user research, interview data, or market sizing behind this PRD. Every persona, risk, and goal below traces either to `agent-docs/idea.md` or to the user's direct answers during this interview; anything else is marked `ASSUMPTION` or `TBD` rather than fabricated.
+
+---
 
 ## 1. Overview
 
-A local, single-container trading workstation for people learning to trade. Prices are simulated by default and become real market data when the market-data key is configured. The user gets a simulated $10,000 portfolio and an AI assistant that explains positions and proposes trades. A proposed trade executes only after the user explicitly confirms it.
-
-- Primary user: a trading learner. Secondary: demo operator, builder/maintainer. Explicit non-target: the real-money trader.
-- Constraint: local deployment, no authentication in v1. Only people with access to the machine can use it.
-
-Note: manual trades keep idea.md's "no confirmation dialog" (not an override). This is an ASSUMPTION (Q-4).
-
-### 1.1 Deliberate overrides of `idea.md`
-
-| ID | Override | Decided by |
-|---|---|---|
-| O-1 | §9 AI auto-execution is overridden: AI trades require explicit confirmation. Also affects §1, §2, §9 step 6, the `trades_executed` envelope field, §10 inline executions and the §12 E2E scenario. | User |
-| O-2 | §5 "OPENROUTER_API_KEY required" is overridden: the key is optional and only chat degrades. | User |
-| O-3 | The "impressive auto-executing demo" purpose is deprioritised in favour of the learner's confidence. | User |
-| O-4 | v1 scope is narrowed to the scope in section 9. | User |
-| O-5 | §11 `-p 8000:8000` becomes loopback-only (`127.0.0.1:8000:8000`). | User (confirmed 2026-10-04) |
-| O-6 | Simulator daily-change baseline is the price at container start and resets on restart. | User |
+Trade Digital Assistant is a self-hosted, single-user AI trading workstation: a Bloomberg-terminal-style dark UI that streams live (simulated or real) market prices, lets a user trade a $10,000 virtual portfolio with instant market orders, and includes an LLM chat assistant that can analyze the portfolio and autonomously execute trades or watchlist changes on the user's behalf. It ships as one Docker container with no login, no signup, and no multi-user support in v1 — distribution is broad ("anyone can run it"), but each instance is single-user by design.
 
 ## 2. Problem Statement
 
-Learners cannot confidently interpret what they hold. A real brokerage puts real money at stake, a bare terminal gives data without explanation, and an AI that acts on its own removes the learner's decisions. The desired outcome, in the user's words: "Able to trade confidently and use assistant to explain a position."
+Retail and hobbyist individuals who want to practice trading mechanics, or who want to see what an AI "agentic" assistant can actually *do* to a portfolio rather than just talk about doing it, have no low-friction way to do either today. Real brokerage paper-trading features require account creation and are tied to a real brokerage relationship; most "AI + finance" demos are descriptive (screenshots, closed betas, or chat-only) rather than something a user can click into and watch act on real (simulated) data.
 
-There is no user research, so this framing is an ASSUMPTION. Competitors were not researched and none are invented (Q-9).
+**Who is affected:** Retail/aspiring traders wanting a zero-stakes practice environment, and AI-curious hobbyists wanting to evaluate agentic AI capability in a bounded, consequence-free domain. (`ASSUMPTION` — this audience is drawn from the product brief and the user's framing, not from independent user research; `agent-docs/product-manager/` has no interview or survey evidence.)
+
+**Impact of not solving it:** These users either avoid trying trading mechanics at all (friction of real brokerage signup), or form opinions about "AI agents" from marketing claims and chat-only demos rather than firsthand, hands-on evidence of an agent executing real actions on structured data.
+
+**Scale of impact:** `TBD` — no usage data, waitlist, or market-sizing evidence exists. Not fabricated here.
+
+**Business context:** This is a solo-built, no-fixed-deadline product aimed at external users (confirmed: broad self-hosted distribution, not a hosted multi-tenant service for v1). There is no company OKR or revenue model to align to — `TBD`/not applicable for v1. The "why now" is primarily technical feasibility: fast/cheap structured-output LLM inference (Cerebras via OpenRouter) and a single-Docker-container deployment model make this buildable solo without the hardest parts of real trading (order books, limit orders, multi-user auth).
 
 ## 3. Goals and Success Metrics
 
-| Goal | Metric | Target |
-|---|---|---|
-| G-1 Trade confidently, relying on the assistant less over time | Explain-a-position requests per period, normalised per active day and per open position (normalisation is an ASSUMPTION). Baseline: none, measure the first period. | Qualitative in v1: a downward trend over a learner's sessions (user-confirmed; no numeric target). |
-| G-1 guard | Active days, trades per period, and explain requests that failed because the assistant was unavailable | A decline counts as confidence only if active days and trades stay flat or rise. No numeric thresholds in v1. |
-| G-2 AI never moves the portfolio without consent | AI-originated trades executed without explicit confirmation | 0 |
-| G-3 Core trading survives LLM failure | Share of price, watchlist, trade and portfolio operations that succeed with no key or an LLM error | 100% in automated test |
-| G-4 Easy start | Steps and time from clone to working UI | One command. No time target in v1. |
-| G-5 Faithful explanations | Behaviours AB-1 to AB-4 (NFR-9) hold in the mock-LLM tests and a manual spot-check | Pass/fail; formal evaluation is out of scope for v1 |
+**v1 success is functional/demo-ready completeness, not a quantitative KPI** (confirmed by the user) — no analytics/usage instrumentation is planned for v1. Objectives below are framed accordingly; targets without a real baseline are marked `placeholder`/`TBD` rather than invented.
 
-Measurement note: there is no analytics backend, so G-1 is measurable only if the app logs explain requests locally (FR-42, FR-43). No data leaves the machine. Who reads the trend is Q-6.
+### Objective 1 — Ship a functionally complete, demo-ready trading terminal end to end
 
-Non-goals: real money, beating the market, multi-user, maximising time in the app.
+| KR | Metric | Baseline | Target | Evidence source |
+|---|---|---|---|---|
+| KR1.1 | Fresh-start happy path (clone → one start script → live prices visible) succeeds with no manual intervention | 0% (not built) | 100% pass | Playwright "fresh start" E2E scenario |
+| KR1.2 | Core E2E scenarios excluding fresh-start, owned by KR1.1 (§12 idea.md: watchlist CRUD, buy, sell, heatmap/P&L render, AI chat trade, SSE reconnection) passing | 0/6 | 6/6 | `test/` Playwright suite |
+| KR1.3 (guardrail) | Zero portfolio-data corruption or loss across a container restart | not evidenced | 0 incidents | Manual restart test + SQLite integrity check |
+
+### Objective 2 — Make it feel like a professional trading terminal, not a toy
+
+| KR | Metric | Baseline | Target | Evidence source |
+|---|---|---|---|---|
+| KR2.1 | Visual/interaction fidelity to the Bloomberg-style aesthetic (dark theme, price-flash, connection dot, data density — idea.md §2) | not measured | Self-review checklist: 100% of §2 criteria implemented | Manual design-review checklist |
+| KR2.2 | Live price updates render without visible lag during the ~500ms SSE cadence | `placeholder` — no latency NFR specified | `TBD` | Manual observation (no instrumentation planned) |
+
+### Objective 3 — Demonstrate credible agentic AI trading capability
+
+**Hypothesis:** Giving the AI chat assistant authority to autonomously execute trades/watchlist changes (no confirmation dialog) will produce a demo-credible experience of an AI acting on a portfolio, not just chatting about it. Validated via mocked (`LLM_MOCK=true`) and live E2E runs; no live-user test is scoped for v1.
+
+| KR | Metric | Baseline | Target | Evidence source |
+|---|---|---|---|---|
+| KR3.1 | % of LLM-proposed trades/watchlist changes that execute through the identical validation path as manual endpoints | not evidenced | 100% (correctness requirement) | Backend unit tests + chat response `errors` field |
+| KR3.2 | `LLM_MOCK=true` deterministic test mode covers the full structured-output schema for CI | 0% built | 100% of documented schema branches | pytest suite |
+| KR3.3 (guardrail) | AI never bypasses trading-rule validation (no short selling, no overspend) even under adversarial/malformed LLM output | not evidenced | 0 bypasses | Backend validation tests |
+
+**Note on KR quality:** KR1.1–1.2 and KR3.1–3.2 are completion/delivery checks rather than behavior-change outcomes. This is accepted, not an oversight — the user's stated v1 success criterion is itself functional completeness, not a behavior-change KPI.
 
 ## 4. User Personas
 
-No user research exists; details beyond the user's statements are ASSUMPTIONS.
+Two personas, both `Confidence: Proto` — derived from the product brief and the user's framing during this interview, not from interviews, surveys, or analytics. Treat as working hypotheses to validate once real users try the product.
 
-- **P-1 Learner (primary)** — Needs: plain-language explanations tied to their own numbers, a safe place to practise. Context: sits at their own machine, builds a small simulated portfolio over several sessions. Job: when I hold a position and cannot tell why it moved, I want an explanation I can follow, so I can decide with confidence and eventually without asking.
-- **P-2 Demo operator (secondary)** — Needs: fast start, deterministic mock LLM, a clear mode label. Context: shows the product to others.
-- **P-3 Builder/maintainer (secondary)** — Needs: reproducible container, env-var config, inspectable SQLite file, local explain log.
-- **Non-target: real-money trader** — the product does not support real orders.
+### Persona 1 — Alex Rivera, "The Risk-Free Practicer"
+
+> Alex wants to feel what buying and selling stocks is actually like — the price ticking, the P&L swinging — without ever risking a dollar or filling out a brokerage form.
+
+- **Role / context:** Retail/hobbyist individual curious about trading mechanics; not a professional or institutional trader. Comfortable running a provided start script but not necessarily a developer. Desktop-first, leisure-time usage.
+- **Needs:** See trading mechanics (buy/sell, avg-cost, unrealized P&L) work transparently and correctly; start trading within seconds with no login/signup; experiment freely without real-money stakes; get visually obvious feedback (price flash, heatmap color) rather than parsing a spreadsheet.
+- **Not valid for:** Professional/institutional traders needing real execution, limit orders, or multi-asset order types — explicitly out of scope.
+- **Design implications:** No login/signup ever; no silent trade failures (every failure must be visible with a reason); immediate visual feedback over configurability; internally consistent portfolio math is non-negotiable even though simulated prices need not mirror real markets exactly.
+
+### Persona 2 — Jordan Lee, "The Agentic-AI Skeptic-Explorer"
+
+> Jordan has heard "AI agents can trade for you" and wants to see it actually happen in front of them — portfolio changes, not just chat text — before they trust the idea at all.
+
+- **Role / context:** Technically curious, AI-literate hobbyist; came specifically to test whether the AI chat panel really executes trades, not primarily to practice trading. Deliberately probes edge cases (e.g., asking the AI to overspend) to see how failures are handled.
+- **Needs:** See the AI execute real actions, not just describe them; have the AI's stated action and the actual portfolio/watchlist state match exactly, every time; get a clear, structured explanation when an AI-initiated action fails, distinct from the AI's conversational text.
+- **Not valid for:** Users seeking real financial advice for real-money decisions — this product is explicitly simulated and must not be read as one.
+- **Design implications:** Visible inline confirmations for every executed action; honest, independent partial failure (one failed action in a multi-action turn must not hide or block the others); zero tolerance for a mismatch between what the AI says it did and what it actually did.
+
+**Open question (not blocking v1):** whether Alex and Jordan are genuinely distinct users or two modes of the same user in one session — not resolved, not load-bearing for the requirements below.
 
 ## 5. Epic Stories
 
-Priority ranking is an ASSUMPTION (no scoring data). Mockups/Designs and Timeframe are TBD for every epic.
+### EP-1 — Market Data & Streaming Engine (P0)
 
-### EP-1 Live prices and watchlist (P0)
-- **Epic Summary**: streaming prices for a watchlist with clear data-source labelling.
-- **Objective**: give the learner a live-feeling market view they can trust.
-- **Benefits**: a realistic practice environment; honest labelling of simulated vs real.
-- **User Stories**:
-  - [US-1] - As a learner, I want a default watchlist of 10 tickers, so that I can start without setup.
-  - [US-2] - As a learner, I want to add and remove tickers, so that I can follow the stocks I care about.
-  - [US-3] - As a learner, I want to see whether prices are simulated or real, so that I never mistake one for the other.
-  - [US-4] - As a learner, I want price flashes and a change figure labelled with its true baseline, so that I see movement at a glance without being misled.
-  - [US-5] - As a learner, I want a connection indicator, so that I know when prices are stale.
-  - [US-6] - As a learner, I want sparklines (P1), so that I see short-term trend.
-  - [US-7] - As a demo operator, I want real data when a key is configured, so that I can show real prices.
-- **Dependencies**: none. **Stakeholders**: product owner. **Notes**: free real-data tier allows about 5 calls/min, so real mode is not truly live.
-- **Covers**: FR-1 to FR-13.
+**Epic Summary:** Abstracted market-data layer (GBM simulator + optional Massive/Polygon REST client behind one interface) and the SSE price stream that the frontend and AI assistant both depend on.
+**Objective:** Provide continuous, source-agnostic live price data to every downstream feature.
+**Benefits:** "Feels alive" terminal experience with zero setup (simulator default); real-data opt-in with no other code changes; price-cache architecture is forward-compatible with future multi-user use (not built in v1).
+**Covers:** FR-1 to FR-5b, FR-34; FR-35 (cross-cutting with EP-2, EP-4)
 
-### EP-2 Simulated trading and portfolio (P0)
-- **Epic Summary**: manual buy/sell with portfolio and unrealized P&L.
-- **Objective**: let the learner practise decisions with no real risk.
-- **Benefits**: safe practice; accurate, reconcilable numbers.
-- **User Stories**:
-  - [US-8] - As a learner, I want to buy and sell at the current price, so that I can practise trading.
-  - [US-9] - As a learner, I want clear error messages on rejected trades, so that I learn the rules.
-  - [US-10] - As a learner, I want a positions table with unrealized P&L, so that I see how I am doing.
-  - [US-11] - As a learner, I want my portfolio to persist across restarts, so that I can practise across sessions.
-  - [US-12] - As a learner, I want held tickers to stay in my portfolio when I unwatch them, so that I never lose a position by tidying the list.
-- **Dependencies**: EP-1. **Stakeholders**: product owner. **Notes**: money representation must avoid float error (R-10).
-- **Covers**: FR-14 to FR-26.
+- US-1 — As Alex, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.
+- US-2 — As Alex, I want the app to run with realistic simulated data out of the box (no API key required) so I can start practicing immediately.
+- US-3 — As Jordan, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.
+- US-4 — As Alex, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.
+- US-5 — As Alex, I want a connection-status indicator (green/yellow/red) so I know if the price stream has dropped.
 
-### EP-3 Assistant chat with confirmed trades (P0)
-- **Epic Summary**: a chat assistant that knows the portfolio and proposes trades the user must confirm.
-- **Objective**: AI help without taking decisions away from the learner.
-- **Benefits**: guided learning; goal G-2 (no unconsented AI trades).
-- **User Stories**:
-  - [US-13] - As a learner, I want to chat with an assistant that sees my portfolio, so that answers are specific to me.
-  - [US-14] - As a learner, I want proposals that show ticker, side, quantity, estimate and cash impact, so that I understand the effect before I act.
-  - [US-15] - As a learner, I want to confirm or reject each proposal, so that I stay in control.
-  - [US-16] - As a learner, I want plain-language failure messages, so that I know why a proposal failed.
-  - [US-17] - As a learner, I want the app to keep working when the assistant is down, so that I can still practise.
-  - [US-18] - As a learner, I want chat history after refresh, so that I can pick up where I left off.
-- **Dependencies**: EP-1, EP-2. **Stakeholders**: product owner. **Notes**: overrides idea.md §9 (O-1).
-- **Covers**: FR-27 to FR-38.
+**Dependencies:** None upstream (foundational). **Stakeholders/Timeframe:** TBD (no fixed dates — solo build).
 
-### EP-4 Explain a position and measure confidence (P0)
-- **Epic Summary**: grounded explanations of a held position, with a local log that measures reliance on them.
-- **Objective**: help the learner understand, and show whether they need help less over time.
-- **Benefits**: the core learning feature and the only measurable success signal.
-- **User Stories**:
-  - [US-19] - As a learner, I want an Explain button or chat request on a position, so that I get an explanation quickly.
-  - [US-20] - As a learner, I want an honest answer when I ask about something I do not hold, so that I am not misled.
-  - [US-21] - As a builder, I want explain requests logged locally, so that the trend is measurable without sending data off-machine.
-  - [US-22] - As a builder, I want daily explain counts alongside trades and active days, so that I can read the trend correctly.
-- **Dependencies**: EP-2, EP-3. **Stakeholders**: product owner. **Notes**: free-text classification assumes an LLM `intent` field (Q-6).
-- **Covers**: FR-39 to FR-43.
+### EP-2 — Portfolio & Trading Engine (Backend + Database) (P0)
 
-### EP-5 Packaging, configuration and access (P0)
-- **Epic Summary**: one-command Docker start, env configuration, persistent local SQLite, loopback-only access.
-- **Objective**: a reproducible, safe-by-default local install.
-- **Benefits**: goal G-4; no accidental network exposure.
-- **User Stories**:
-  - [US-23] - As a builder, I want one command to start and stop the app, so that setup is trivial.
-  - [US-24] - As a builder, I want env-var configuration with optional keys, so that nothing missing blocks start-up.
-  - [US-25] - As a learner, I want my data kept in a local persistent database, so that restarts do not wipe my portfolio.
-  - [US-26] - As a builder, I want the port bound to loopback only, so that an unauthenticated app is not exposed to the network.
-  - [US-29] - As a builder, I want a health endpoint independent of the LLM and market provider, so that I can tell the app is up.
-- **Dependencies**: none. **Stakeholders**: product owner. **Notes**: Windows scripts are P2 (Q-8).
-- **Covers**: FR-44 to FR-50.
+**Epic Summary:** SQLite-backed portfolio model (cash, positions, trades, snapshots, chat history) and the trade-execution/validation logic shared by the manual trade bar and the AI assistant.
+**Objective:** Maintain a correct, persistent single-user portfolio with trustworthy trading math.
+**Benefits:** Makes practice trading believable; one validation path means trust in the manual trade bar implies trust in the AI's trades.
+**Covers:** FR-6 to FR-14, FR-35 (cross-cutting with EP-1, EP-4)
 
-### EP-6 Transparency and test support (P0 for FR-52 and FR-53, which verify G-2 and G-3; P1 for FR-51)
-- **Epic Summary**: disclaimer, deterministic mock LLM, automated test scenarios.
-- **Objective**: honest framing and testability.
-- **Benefits**: safer learner expectations; reliable automated tests.
-- **User Stories**:
-  - [US-27] - As a learner, I want a "not financial advice" note, so that I do not treat suggestions as advice.
-  - [US-28] - As a demo operator, I want a deterministic mock LLM, so that demos and tests are repeatable.
-- **Dependencies**: EP-3. **Stakeholders**: product owner. **Notes**: the disclaimer is user-confirmed (Q-2 covers the assistant's response to advice requests).
-- **Covers**: FR-51 to FR-53.
+- US-6 — As Alex, I want to buy or sell shares instantly at the current market price (market orders, instant fill) so I can practice without friction.
+- US-7 — As Alex, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.
+- US-8 — As Alex, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically.
+- US-9 — As Alex, I want my total portfolio value recorded over time so I can see a P&L chart later.
+- US-10 — As Alex, I want my portfolio data to persist across container restarts so I don't lose my progress.
+
+**Dependencies:** EP-1 (needs live prices to fill trades and value the portfolio).
+
+### EP-3 — Trading Terminal Frontend UI (P0)
+
+**Epic Summary:** The dense, Bloomberg-style single-page UI: watchlist with sparklines, main chart, portfolio heatmap, P&L chart, positions table, trade bar, header.
+**Objective:** Give the user a visually credible, data-dense terminal to watch markets and trade manually.
+**Benefits:** Primary non-conversational interaction surface; carries the "visually stunning... Bloomberg terminal" brand promise central to the product vision.
+**Covers:** FR-15 to FR-21, FR-21b
+
+- US-11 — As Alex, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.
+- US-12 — As Alex, I want to click a ticker to see a larger chart so I can study its price action in detail.
+- US-13 — As Alex, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.
+- US-14 — As Alex, I want a positions table (ticker, qty, avg cost, current price, unrealized P&L, % change) so I can review my holdings precisely.
+- US-15 — As Alex, I want a simple trade bar (ticker, quantity, buy/sell) so I can execute a trade in one step with no confirmation dialog.
+- US-16 — As Alex, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.
+- US-16b — As a user, I want a persistent but unobtrusive disclaimer that this is simulated money and not financial advice, so I'm never confused about the stakes. *(Added per user decision during PRD interview — not in the original idea doc.)*
+
+**Dependencies:** EP-1 (SSE price feed), EP-2 (`/api/portfolio`, `/api/portfolio/trade`, `/api/watchlist` endpoints).
+
+### EP-4 — AI Chat Assistant & Autonomous Trade Execution (P0)
+
+**Epic Summary:** LLM chat panel and backend integration (LiteLLM → OpenRouter → Cerebras, structured output) that lets the assistant analyze the portfolio and autonomously execute trades/watchlist changes.
+**Objective:** Let the user converse with an assistant that can act on the portfolio, not just describe it.
+**Benefits:** Core product differentiator; the clearest demonstration of agentic AI capability called out in Objective 3.
+**Covers:** FR-22 to FR-29, FR-29b; FR-35 (cross-cutting with EP-1, EP-2)
+
+- US-17 — As Jordan, I want to ask the AI about my portfolio and get analysis of composition, risk, and P&L so I get insight without digging through tables myself.
+- US-18 — As Jordan, I want the AI to execute trades on my behalf when I ask or agree, with no confirmation dialog, so the interaction feels fluid and genuinely agentic.
+- US-19 — As Alex, I want the AI to add or remove watchlist tickers through natural language so I don't have to use the manual controls every time.
+- US-20 — As Jordan, I want inline confirmations for successful actions and inline failure notices for ones that didn't go through so I can trust what the AI actually did versus merely said.
+- US-21 — As a developer/tester (operational need, not an end-user persona), I want a deterministic mock LLM mode (`LLM_MOCK=true`) so CI/E2E tests run fast, free, and reproducibly without a live API key.
+
+**Dependencies:** EP-2 (chat-triggered trades/watchlist changes run through the identical validation path as manual endpoints), EP-3 (chat panel is a UI surface within the terminal layout).
+
+### EP-5 — Packaging, Deployment & Operations (P0)
+
+**Epic Summary:** Multi-stage Docker image (frontend + backend), bind-mounted SQLite volume, cross-platform start/stop scripts.
+**Objective:** Let any user self-host the full app with one command and no auth/ops overhead — consistent with the confirmed v1 deployment model.
+**Benefits:** Broad distribution with near-zero setup friction; defers all multi-tenancy/auth/hosting complexity to v2 as already decided.
+**Covers:** FR-30 to FR-33
+
+- US-22 — As Alex, I want to run one start script so I don't need Docker expertise to launch the app.
+- US-23 — As Alex, I want my database file to live in a visible local folder (bind mount, not a named volume) so I can inspect, back up, or delete it myself.
+- US-24 — As a deployment platform (operational need), the app must expose a health-check endpoint so any hosting choice can tell the app is alive.
+- US-25 — As Jordan, I want working start/stop scripts on both macOS/Linux and Windows so I can run this on whichever machine I have.
+
+**Dependencies:** Packages the output of EP-1 through EP-4. **Note:** `test/docker-compose.test.yml` (E2E test infra) may need to exist earlier than full EP-5 packaging to support incremental E2E testing of EP-1–EP-4 — a sequencing note for the sprint plan, not a scope change.
 
 ## 6. Functional Requirements
 
-"Valid error" means HTTP 400 with `{"error": "..."}` and no state change.
+Grouped by epic. Each requirement has a pass/fail condition and a source citation.
 
-### A. Market data and watchlist
-- **FR-1** On an empty DB, seed $10,000.00 cash and the 10 default tickers: AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX (idea.md §7). Pass: first start shows $10,000.00 and exactly these 10 tickers.
-- **FR-2** SSE price events for watched tickers and tickers with open positions (ticker, price, previous price, timestamp, direction). Pass (simulator mode): at least one event per ticker within 2 s (2 s is an ASSUMPTION on the ~500 ms cadence). Real-data mode: events repeat the last polled value at the same cadence (poll default 15 s on the free tier); a newly added ticker with no price yet shows "no price" (FR-7).
-- **FR-3** Data source is chosen by the market-data key: non-empty means real data, otherwise simulator. The env var is `MASSIVE_API_KEY` (idea.md; user accepted the default 2026-10-04).
-- **FR-4** Prices continue for unwatched tickers with open positions.
-- **FR-5** Simulator accepts any well-formed ticker, with a seed price of $50 to $300 for non-curated ones. Boundary: trim and upper-case, reject empty, treat case variants as duplicates. Format: 1 to 5 letters A-Z, with at most one "-" between letters (for example BRK-B); the hyphen does not count toward the 5 (user answered "1 to 5 letters with -" on 2026-10-04; this reading is the author's interpretation). Anything else returns a valid error.
-- **FR-6** In real-data mode, added tickers are validated. An unresolvable symbol returns 400 and is not added.
-- **FR-7** A price is stale when, in real-data mode, the last provider poll failed, and in either mode when the price stream is disconnected (ASSUMPTION: the simulator is otherwise never stale). On provider failure, show last known prices marked stale. No silent fallback to the simulator. A never-priced ticker shows "no price", not 0 (Q-5). Manual trades and Confirm are blocked on a stale or missing price with a clear error (400, "price is stale"); a proposal blocked this way stays `pending` and can be confirmed once prices are fresh. Pass: with the provider failing, a buy returns 400 and changes no state.
-- **FR-8** A persistent label reads "Simulated prices" or "Real market data" from the backend's actual mode. Change % = (price - baseline) / baseline. The label must match the baseline: in simulator mode it reads "Change since start" (baseline = price at container start, so after restart it reads 0.00%); in real-data mode it reads "Daily change" with the baseline per Q-11. Pass: each mode shows its own label.
-- **FR-9** Green/red flash fading in about 500 ms, plus an arrow or sign (never colour alone).
-- **FR-10** Connection dot green/yellow/red with auto-reconnect.
-- **FR-11** Sparklines from prices since page load (P1, ASSUMPTION).
-- **FR-12** Watchlist POST/DELETE/GET. A duplicate add returns a valid error (ASSUMPTION). Removing an absent ticker returns 404.
-- **FR-13** Watchlist persists across restart.
+### EP-1 Market Data & Streaming
 
-### B. Trading and portfolio
-- **FR-14** Manual market order at the current price, no fees, no confirm dialog (ASSUMPTION, Q-4), with an append-only trade record that includes an `origin` (`manual` or `ai_confirmed`) so manual and AI trades can be told apart (G-1 guard, G-2).
-- **FR-15** Quantity must be finite and greater than 0; fractions allowed. Zero, negative, NaN and infinity are valid errors. Quantity precision is 4 decimal places and the maximum is 1,000,000 shares; amounts are rounded half-up to the cent per trade (user accepted defaults 2026-10-04).
-- **FR-16** Insufficient cash is rejected and the message states required and available cash. A buy of exactly the available cash succeeds.
-- **FR-17** No shorting. Selling more than held, or an unheld ticker, is rejected. Selling exactly the held quantity succeeds.
-- **FR-18** Weighted average cost on buy, unchanged on sell, position row deleted at zero. Example: 10 @ 100 then 10 @ 120 gives 110.
-- **FR-19** Only tickers that have a price can be traded (ASSUMPTION, Q-13).
-- **FR-20** Trades are atomic and race-safe. Two simultaneous buys that together exceed cash give exactly one success.
-- **FR-21** Positions table: ticker, qty, avg cost, price, unrealized P&L in $ and %. Example: qty 10, avg 100, price 110 gives +$100 and +10.00%.
-- **FR-22** Totals: cash plus the sum of position values, reconciled to the cent.
-- **FR-23** Unrealized P&L only. A position with no price shows "n/a", not 0. Realized P&L is out of scope for v1 (user-confirmed).
-- **FR-24** Persistence via the db mount. Deleting the file reseeds.
-- **FR-25** Simulator prices resume from their last values after a restart: the last simulated price per ticker is persisted in SQLite, and the seed price of a non-curated ticker is chosen once and stored, so it is stable. The "Change since start" baseline resets to the price at restart (FR-8). Pass: stop and start the container, and each ticker's price is within one simulator step of its pre-stop value, positions and avg costs unchanged, unrealized P&L moves only by that step.
-- **FR-26** Removing a ticker from the watchlist never changes its position.
+- **FR-1.** The system MUST provide a market-data abstraction with two interchangeable implementations — simulator and Massive API — selected at startup by whether `MASSIVE_API_KEY` is set to a non-empty value.
+  *Pass/fail:* unset/empty → simulator mode; non-empty → Massive mode; both expose the same interface downstream. *Source: idea.md §5, §6.*
+- **FR-2.** In simulator mode, the system MUST generate prices via GBM with per-ticker drift/volatility, correlated moves across related tickers, and occasional 2–5% event jumps, updating the price cache at ~500ms intervals. *Source: idea.md §6.*
+- **FR-3.** In Massive mode, the system MUST poll the REST API for the union of all tracked tickers (watchlist + any ticker with an open position) on a tier-governed interval (15s free / 2–15s paid), parsing into the same cache format as the simulator. *Source: idea.md §6, §7.*
+- **FR-4.** `GET /api/stream/prices` MUST be a long-lived SSE endpoint pushing (ticker, price, previous price, timestamp, change direction) for every tracked ticker at ~500ms cadence via native `EventSource`. *Source: idea.md §6, §10.*
+- **FR-5.** `POST /api/watchlist` MUST validate per active backend: simulator accepts any ticker string (random seed $50–300 if uncurated); Massive resolves via a lookup call, returning 400 with `{"error": ...}` if unresolvable. **If the ticker is already on the watchlist, the endpoint MUST return 200 as an idempotent no-op (no duplicate row, no error) and MUST skip the Massive lookup/validation call entirely in that case** — resolved by user decision during this PRD's interview; the idea doc's `UNIQUE(user_id, ticker)` constraint is satisfied by checking for existence before any backend validation, not by surfacing the constraint violation as an error or re-validating an already-tracked ticker. *Source: idea.md §6, §7, §8; duplicate-add behavior and validation-skip resolved 2026-10-09.*
+- **FR-5b.** The system MUST maintain a single shared in-memory price cache (holding latest price, previous price, and timestamp per tracked ticker), written by the active market-data backend's background task (simulator or Massive poller) and read by the SSE stream (FR-4) to serve all connected clients — one cache regardless of how many clients are streaming.
+  *Pass/fail:* a price update from the backend task is visible to every connected SSE client within one update cycle, without each client triggering its own backend fetch. *Source: idea.md §6 ("Shared Price Cache").*
 
-### C. Assistant chat and confirmed trades
-- **FR-27** Chat panel with loading indicator, history restored on refresh, empty message rejected. Max message length is 2,000 characters (ASSUMPTION).
-- **FR-28** Context sent to the model: cash, positions with P&L, watchlist prices, total value, data mode, last 10 messages.
-- **FR-29** Structured output (message, optional trades, optional watchlist changes). Malformed output shows a notice, no proposals and no state change.
-- **FR-30** No auto-execution. A proposal is shown pending with Confirm and Reject controls. Typing "yes" in chat never executes. Only the Confirm control does.
-- **FR-31** Confirm uses the same validation and execution path as manual trades, at the price at confirm time. The UI shows the estimate and the actual fill. If the price moved more than 2% since the proposal, the proposal card shows a warning with the new estimate before the user clicks Confirm; Confirm remains a single click (user-confirmed, Q-24).
-- **FR-32** Reject leaves state unchanged. Idempotent: a double-confirm creates exactly one trade.
-- **FR-33** Validate at proposal and at confirm. An invalid proposal shows an inline failure and no Confirm control. One failure never blocks the others in the same response.
-- **FR-34** Statuses: pending, confirmed, rejected, failed, expired. Pending survives refresh. A pending proposal expires 5 minutes after it was created (state `expired`); expiry is evaluated when the proposal is read or confirmed, so a proposal that lapses while the page is closed shows as `expired` on the next load. The 5-minute clock keeps running while a stale price blocks confirmation (user-confirmed, Q-24).
-- **FR-34a** Proposal transitions (pass/fail for each row):
+### EP-2 Portfolio & Trading Engine
 
-  | Action | From state | Result |
-  |---|---|---|
-  | confirm | pending | 200; trade executed once; state `confirmed` |
-  | confirm | confirmed | 200 with the original result; no new trade (idempotent) |
-  | confirm | rejected, failed, expired | 409 `{"error": ...}`; no state change |
-  | reject | pending | 200; state `rejected` |
-  | reject | rejected | 200; no change |
-  | reject | confirmed, failed, expired | 409; no state change (the `expired` case is an ASSUMPTION) |
-  | confirm or reject | unknown id | 404 |
-  | confirm | any, proposal past its 5-minute expiry | 409; state `expired` (expiry is checked before the stale-price check) |
-  | confirm | pending, price stale or missing (FR-7) | 400 "price is stale"; state stays `pending` |
-  | confirm | pending but invalid at confirm time (insufficient cash, selling more than held, invalid quantity) | 400 with the reason; state `failed` (the user can propose again) |
-- **FR-35** AI watchlist changes apply without confirmation (ASSUMPTION, Q-3) and are shown inline.
-- **FR-36** No key, LLM error or timeout: chat shows "assistant unavailable". The app starts, and prices, watchlist, trading and portfolio work. `POST /api/chat` returns 503 `{"error": "assistant unavailable"}`, not an unhandled 500. The LLM call times out after 30 seconds, which counts as unavailable.
-- **FR-37** Chat messages and all proposal statuses persist in SQLite.
-- **FR-38** LLM output fields are validated as untrusted input (negative qty, unknown side, oversized qty).
+- **FR-6.** `POST /api/portfolio/trade` MUST execute market orders only (`{ticker, quantity, side}`), filling instantly at the ticker's current cached price, no fees, no confirmation step. *Source: idea.md §2, §8.*
+- **FR-7.** The system MUST reject short selling: a sell quantity greater than `positions.quantity` returns 400 with `{"error": ...}`, identically for trade-bar and LLM-issued trades. *Source: idea.md §7, §9.*
+- **FR-8.** On a buy, `avg_cost` MUST be recalculated as `(old_avg_cost * old_qty + fill_price * buy_qty) / (old_qty + buy_qty)`; a buy with no existing position sets `avg_cost` to the fill price directly. *Source: idea.md §7.*
+- **FR-9.** On a sell, `avg_cost` of the remaining position MUST remain unchanged. *Source: idea.md §7.*
+- **FR-10.** When a sell brings `quantity` to exactly 0, the `positions` row MUST be deleted (not zeroed); a later buy performs a fresh `INSERT`. *Source: idea.md §7.*
+- **FR-11.** Watchlist membership and open positions MUST be tracked independently: removing a ticker from the watchlist MUST NOT remove or alter its position, and the backend MUST continue streaming prices for any ticker with an open position regardless of watchlist membership. *Source: idea.md §7.*
+- **FR-12.** `GET /api/portfolio` MUST return current positions, cash balance, total portfolio value, and unrealized P&L per position (`(current_price - avg_cost) * quantity`). *Source: idea.md §2, §8.*
+- **FR-13.** `GET /api/portfolio/history` MUST return `portfolio_snapshots`; the backend MUST write a snapshot every 30 seconds via background task and immediately after every trade, with no retention/pruning. *Source: idea.md §7.*
+- **FR-14.** A validation failure on `POST /api/portfolio/trade` (insufficient cash, over-sell, unknown ticker) MUST return 400 with `{"error": "..."}` and no partial state change. *Source: idea.md §8.*
 
-### D. Explain a position
-- **FR-39** Trigger: an "Explain" button on a position row, or a chat request.
-- **FR-40** The explanation uses actual data (qty, avg cost, price, unrealized P&L, share of portfolio, data mode); numbers match the app.
-- **FR-41** If no position is held, the assistant says so and invents nothing.
-- **FR-42** Local explain log in SQLite (id, timestamp, ticker, trigger button|chat|chat_unclassified, mode, outcome answered|abstained|unavailable; `abstained` covers FR-41 no-position replies). Unavailable outcomes are logged too: while the assistant is unavailable, every chat message that cannot be classified is logged with trigger `chat_unclassified`, ticker null and outcome `unavailable`, so the G-1 guard counts them (it may include non-explain messages; accepted). Nothing leaves the machine. Free-text classification when the assistant is up assumes an LLM `intent` field in the structured output.
-- **FR-43** Trend readout of daily explain counts, with trades, active days and the AI-proposal confirm rate (confirmed vs proposed, from FR-14 `origin` and FR-37 statuses) for context, via an endpoint or a documented query. Surface is Q-6.
+### EP-3 Trading Terminal Frontend UI
 
-### E. Packaging, configuration and access
-- **FR-44** One image serves the UI and `/api/*` on port 8000, and `/api/health` returns 200.
-- **FR-45** Env: `OPENROUTER_API_KEY` (optional), `MASSIVE_API_KEY` (optional), `LLM_MOCK` (optional), `LLM_MODEL` (optional, default `openrouter/openai/gpt-oss-120b`, idea.md §9), `PRICE_POLL_INTERVAL_SECONDS` (optional, real-data mode only, default 15, idea.md §6). `.env.example` has no real keys and nothing missing blocks start-up.
-- **FR-46** SQLite at `db/trade-digital-assistant.db` via bind mount, created and seeded on first start. If the mount is missing or unwritable, or the file is corrupt, the app fails with a clear error and never runs silently in memory.
-- **FR-47** macOS/Linux start/stop scripts, idempotent, data kept. A port 8000 conflict gives a clear message.
-- **FR-48** The port is published on 127.0.0.1 only (O-5, user-confirmed). Pass: the app answers on `127.0.0.1:8000` and is unreachable from another host on the LAN.
-- **FR-49** Secrets come only from env or `.env` (gitignored) and never appear in logs, DB, API responses or UI.
-- **FR-50** `/api/health` is independent of LLM and provider state. Pass: returns 200 with no keys set and with the LLM and provider failing.
+- **FR-15.** The watchlist panel MUST show per ticker: symbol, current price with a green/red flash on change (fading ~500ms), daily change %, and a client-accumulated sparkline since page load. *Source: idea.md §2, §10.*
+- **FR-16.** Clicking a ticker MUST select it as the main chart's subject (at minimum, price over time), replacing the prior selection. *Source: idea.md §2, §10.*
+- **FR-17.** The portfolio heatmap MUST render each open position sized by portfolio weight, colored by P&L sign (green = profit, red = loss). *Source: idea.md §2, §10.*
+- **FR-18.** The P&L chart MUST plot total portfolio value over time from `GET /api/portfolio/history`. *Source: idea.md §7, §10.*
+- **FR-19.** The positions table MUST show ticker, quantity, avg cost, current price, unrealized P&L, % change per row. *Source: idea.md §2, §10.*
+- **FR-20.** The trade bar MUST accept ticker + quantity with separate buy/sell buttons, submitting market orders with no confirmation dialog. *Source: idea.md §2, §3, §10.*
+- **FR-21.** The header MUST show live total portfolio value, cash balance, and a connection-status dot (green/yellow/red) reflecting SSE state. *Source: idea.md §2, §10.*
+- **FR-21b.** The UI MUST display a persistent, unobtrusive disclaimer that all money and trades are simulated and this is not financial advice. *Source: resolved by user decision 2026-10-09 (not in original idea doc); see Risk R6.*
 
-### F. Transparency and test support
-- **FR-51** A "not financial advice" note is visible in the chat panel (user-confirmed 2026-10-04). How the assistant responds to requests for advice is Q-2.
-- **FR-52** `LLM_MOCK=true` gives deterministic replies (proposal, explain, invalid proposal, failure) with no network call.
-- **FR-53** The automated suite covers: a proposal changes no state, confirm executes once, reject changes nothing, and assistant unavailable (G-2). It also runs prices, watchlist, trade and portfolio operations with no key and with a forced LLM error and asserts every one succeeds (G-3). It also covers the FR-34a transition table, the stale-price block (FR-7), proposal expiry, and a double-confirm race that yields exactly one trade (FR-32). Pass: all pass in CI.
+### EP-4 AI Chat Assistant & Autonomous Trade Execution
+
+- **FR-22.** `POST /api/chat` MUST load portfolio context (cash, positions with P&L, watchlist with live prices, total value) and the last 10 `chat_messages` rows before calling the LLM. *Source: idea.md §9.*
+- **FR-23.** The LLM call MUST use LiteLLM via OpenRouter to `openrouter/openai/gpt-oss-120b` with Cerebras inference, requesting structured output matching `{message, trades?, watchlist_changes?}`. *Source: idea.md §9.*
+- **FR-24.** Each trade/watchlist change in the structured output MUST be attempted, in order, through the identical validation path as manual endpoints; each succeeds or fails independently without blocking subsequent attempts. *Source: idea.md §9.*
+- **FR-25.** The chat response envelope MUST be `{message, trades_executed[], watchlist_changes_applied[], errors[]}`, where `errors` is backend-populated post-validation (not LLM-authored) and `message` is the LLM's original text, unmodified by failures. *Source: idea.md §9.*
+- **FR-26.** The backend MUST persist each chat turn to `chat_messages`, with `actions` as inline JSON (successes and failures), null for user-authored messages. *Source: idea.md §7, §9.*
+- **FR-27.** There MUST be no token-level streaming of the LLM response; the frontend shows a loading indicator until the complete JSON response returns. *Source: idea.md §9.*
+- **FR-28.** `GET /api/chat` MUST return recent conversation history to repopulate the chat panel on load/refresh. *Source: idea.md §8.*
+- **FR-29.** When `LLM_MOCK=true`, the backend MUST return deterministic mock structured-output responses through the same execution/validation path as live responses. *Source: idea.md §5, §9, §12.*
+- **FR-29b.** When the LLM returns malformed or schema-invalid structured output, the backend MUST catch the parse/validation failure, execute no actions, and return a generic assistant-style error message to the chat (e.g., "Sorry, I couldn't process that — try rephrasing") rather than retrying automatically or silently dropping the turn. *Source: resolved by user decision 2026-10-09 (idea.md §12 only required "graceful handling," without specifying the behavior).*
+
+### EP-5 Packaging/Deployment & Operations
+
+- **FR-30.** The system MUST run as a single Docker container on port 8000, serving the Next.js static export and all `/api/*` routes from one FastAPI process, with SQLite persisted via a bind mount of `db/` to `/app/db`. *Source: idea.md §3, §11.*
+- **FR-31.** On startup, if the SQLite file/tables are missing, the backend MUST lazily create the schema and seed default data (one user profile, `cash_balance=10000.0`, ten watchlist entries: AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX), with no separate migration step. *Source: idea.md §7.*
+- **FR-32.** Start/stop scripts (mac/Linux + Windows) MUST be idempotent, use the bind-mount form, and `stop` MUST NOT remove `db/` data. *Source: idea.md §11.*
+- **FR-33.** `GET /api/health` MUST return a success status while the app is serving traffic normally. *Source: idea.md §8.*
+
+### Cross-cutting
+
+- **FR-34.** `DELETE /api/watchlist/{ticker}` and `GET` lookups for a not-found ticker MUST return 404. *Source: idea.md §8.*
+- **FR-35.** All API validation failures across `POST /api/portfolio/trade`, `POST /api/watchlist`, and chat-triggered actions MUST use the uniform `{"error": "..."}` body with 400, reusing identical validation/error text between the trade bar and AI responses. *Source: idea.md §8, §9.*
+
+### Edge Cases
+
+| # | Area | Edge case | Expected behavior |
+|---|---|---|---|
+| EC-1 | Trading | Sell exactly all held shares | Succeeds; position row deleted (FR-10) |
+| EC-2 | Trading | Buy with exactly enough cash | Succeeds; resulting cash_balance = 0.0 |
+| EC-3 | Trading | Sell qty == held qty vs. +1 over | Equal succeeds; over returns 400 |
+| EC-4 | Trading | Fractional-share quantities | Accepted (`quantity` is REAL) |
+| EC-5 | Trading | Buy after a prior full sell (re-INSERT) | New row, `avg_cost` = new fill price only |
+| EC-6 | Watchlist | Add a ticker already on the watchlist (Massive mode) | 200, idempotent no-op; Massive lookup/validation is skipped entirely (FR-5) |
+| EC-7 | Watchlist | Remove a ticker with an open position | Position/streaming/totals unaffected (FR-11) |
+| EC-8 | Watchlist | Massive mode: unresolvable symbol | 400 with `{"error": ...}`, not added |
+| EC-9 | Watchlist | Massive mode: rate limit hit during polling/lookup | `TBD` — not resolved in this PRD; see Open Questions |
+| EC-10 | Streaming | SSE client disconnect/network drop | `EventSource` auto-retries; dot green→yellow→red→green on reconnect |
+| EC-11 | Streaming | Watchlist ticker removed while position remains open | Backend keeps polling/simulating/streaming it (FR-11) |
+| EC-12 | Chat/LLM | Malformed/schema-invalid LLM output | Generic chat error message, no actions executed (FR-29b) |
+| EC-13 | Chat/LLM | LLM proposes a trade that fails validation | Appended to `errors[]`; `message` unmodified; no second LLM call (FR-24, FR-25) |
+| EC-14 | Chat/LLM | Multiple actions in one turn, one fails mid-list | Each attempted independently in order |
+| EC-15 | Chat/LLM | `LLM_MOCK=true` mocked trade would overdraw cash | Still passes through real validation, lands in `errors[]` |
+| EC-16 | Persistence | Container restarts mid-session | Bind-mounted SQLite persists; lazy-init does not re-seed existing data |
 
 ## 7. Non-Functional Requirements
 
-- **NFR-1 Responsiveness**: prices render within one update cycle. No numeric latency target in v1 (user-confirmed). Chat shows a loading indicator and a bounded wait.
-- **NFR-2 Reliability**: atomic trades, auto-recovery from SSE or backend restart; provider and LLM failures never take down core features.
-- **NFR-3 Data integrity**: no loss across restarts; totals reconcile to the cent. Floats for money are a risk (R-10).
-- **NFR-4 Platform**: Docker on macOS/Linux. Windows is P2.
-- **NFR-5 Access and security (constraint)**: no auth, loopback binding, secrets only in env, server-side validation of all input. Do not expose to a network without adding auth first.
-- **NFR-6 Privacy**: the explain log stays local. Portfolio context goes to OpenRouter when chat is used (Q-18). The data is simulated.
-- **NFR-7 Honesty of display**: never present simulated data as real; mark stale or missing prices.
-- **NFR-8 Accessibility** (user accepted 2026-10-04): colour never the only signal, keyboard-operable core flows (trade, confirm/reject, chat, explain), AA contrast.
-- **NFR-9 AI behaviour** (behavioural requirements checked through the mock LLM tests and a manual spot-check; a formal held-out evaluation is out of scope for v1):
-  - AB-1: figures in explanations match app data.
-  - AB-2: the assistant proposes and never claims execution.
-  - AB-3: it abstains when it cannot ground an answer (no position, no price, unknown ticker).
-  - AB-4: it declines guarantees and personalised-advice claims.
-- **NFR-10 Observability**: logs without secrets.
-- **NFR-11 Browser (user accepted 2026-10-04)**: desktop-first, evergreen browsers, tablet functional.
-- **NFR-12 Maintainability**: market data behind one interface.
+- **NFR-1 (Performance — streaming cadence).** SSE price updates MUST be pushed at ~500ms per tracked ticker. *Source: idea.md §6.* Traces to FR-2, FR-4.
+- **NFR-2 (Performance — flash animation).** Price flash fades over ~500ms. *Source: idea.md §2, §10.* Traces to FR-15.
+- **NFR-3 (Performance — LLM response time).** Chat responses MUST return quickly enough that a loading indicator (not token streaming) is acceptable UX. *Source: idea.md §9.* `TBD`: no numeric latency SLO (e.g., p95 target) is specified anywhere; this stays qualitative for v1 per the idea doc's own framing — see Open Questions if the user wants a hard number later.
+- **NFR-4 (Data integrity — trade atomicity).** Each trade execution (cash debit/credit, position upsert/delete, trade-history append, snapshot write) MUST be atomic — no partially applied trade is observable. *Source: inferred from idea.md §7 schema interdependence; `ASSUMPTION`, not explicitly stated in the idea doc.*
+- **NFR-5 (Persistence — durability across restarts).** SQLite state MUST durably persist across container restarts via the bind-mounted `db/` directory. *Source: idea.md §3, §11.* Traces to FR-30, EC-16.
+- **NFR-6 (Data integrity — unbounded append-only growth is acceptable).** `portfolio_snapshots` and `trades` MUST NOT be pruned or expired automatically for v1. *Source: idea.md §7.* Traces to FR-13.
+- **NFR-7 (Reliability — SSE auto-reconnect).** The frontend relies on native `EventSource` reconnection; the header dot reflects connection state transitions in real time. *Source: idea.md §2, §6, §12.* Traces to FR-21, EC-10.
+- **NFR-8 (Reliability — independent action execution).** A failure in one action within a multi-action chat turn MUST NOT block other actions in the same turn. *Source: idea.md §9.* Traces to FR-24, EC-14.
+- **NFR-9 (Deployment — single-container simplicity).** The system MUST run from a single Docker image on a single port with no external service dependencies beyond the OpenRouter and (optional) Massive API calls. *Source: idea.md §3, §11.* Traces to FR-30.
+- **NFR-10 (Explicitly out of scope for v1 — authentication/authorization).** No auth, session management, or access control is in scope for v1; all tables carry a hardcoded `user_id = "default"` to leave a schema path open for future multi-tenancy. *Source: idea.md §2, §3, §7; confirmed by user: v1 is self-hosted single-user, multi-tenant is v2.*
+- **NFR-11 (Explicitly out of scope for v1 — horizontal scalability).** No horizontal scaling, multiple concurrent instances, or networked database is required; SQLite in a single container is intentional. *Source: idea.md §3, §11.*
+- **NFR-12 (Accessibility — no formal target for v1).** Resolved by user decision: v1 ships without a stated WCAG conformance level. This is a known, accepted gap, not an oversight — canvas-based charts (idea.md §10) carry real accessibility tradeoffs that are deferred, not solved, in v1.
+- **NFR-13 (Analytics/instrumentation — explicitly not required for v1).** No product analytics, usage telemetry, or instrumentation spec is required. v1 success is defined as functional completeness (§3), not metrics-driven validation. *Source: confirmed by user.*
+- **NFR-14 (Responsive layout — desktop-first, not mobile-optimized).** The frontend MUST be functional on tablet widths but is NOT required to be optimized for phone widths. *Source: idea.md §2.*
+- **NFR-15 (Legal/trust — simulator disclaimer).** The UI MUST carry a persistent, unobtrusive disclaimer that all money and trades are simulated and this is not financial advice. *Source: resolved by user decision 2026-10-09; see FR-21b, Risk R6.*
 
 ## 8. Technical Considerations
 
-- Retained from `idea.md`: one container on port 8000; multi-stage Node then Python build; FastAPI with uv; Next.js static export; Tailwind dark theme; SQLite bind mount with lazy init and a `user_id` column defaulting to "default"; SSE with EventSource; LiteLLM to OpenRouter with model gpt-oss-120b via Cerebras and structured outputs. The brief's "cerebras-inference skill" is not in the repo (Q-20).
-- The repo has no application code yet, so constraints come only from `idea.md`.
-- Contract changes from O-1 (for the architect): the envelope drops `trades_executed` and returns proposals with id and status plus `errors`; a confirm/reject operation per proposal with idempotency; a proposal store with expiry; persisted simulator prices (FR-25); an explain-log table; an `intent` field in structured output; the data mode exposed to the frontend.
-- Simulator state: last prices and non-curated seed prices persist in SQLite so prices resume after restart (FR-25); only the "Change since start" baseline resets. The persistence write cadence and trigger are an architect decision. Money representation (integer cents or Decimal) is to be decided.
-- ADR candidates: confirmation protocol and proposal lifecycle; fill at confirm-time vs proposal price; real-data failure behaviour; explain log and intent classification; money representation; loopback publishing.
+The following are accepted architectural decisions already committed in `agent-docs/idea.md`, recorded here as ADRs for traceability — not open proposals being re-litigated.
+
+| ADR | Decision | Alternative rejected | Key tradeoff accepted |
+|---|---|---|---|
+| ADR-001 | SSE over WebSockets for price streaming | WebSockets | One-way only; forecloses future client→server real-time push on the same channel (not currently needed) |
+| ADR-002 | Static Next.js export served by FastAPI, single origin/port | Next.js server (SSR) behind a proxy | Forecloses SSR/ISR/Next.js server features; frontend is a build-time artifact baked into the image |
+| ADR-003 | SQLite over PostgreSQL | PostgreSQL | Not designed for concurrent multi-writer access; a v2 multi-tenant/hosted deployment would require a DB migration — accepted debt, named explicitly as v2, not deferred silently |
+| ADR-004 | Single Docker container for the whole app | Separate frontend/backend containers + compose | Frontend and backend cannot scale or restart independently; acceptable at single-user scale |
+| ADR-005 | `uv` for Python dependency/project management | pip + venv/poetry | Ties dev setup to `uv` tooling; minor for a solo build |
+| ADR-006 | Market orders only — no limit orders, no short selling | Limit orders, order book, short selling | No limit orders/shorting in v1 — named explicitly as v2+ direction |
+| ADR-007 | One market-data interface, two implementations (simulator default, Massive optional) | Massive-only, or simulator-only | Two implementations must stay behaviorally conformant to one interface — doubles the market-data bug surface; a user switching modes sees a visibly different update rhythm by design |
+| ADR-008 | LLM stack: LiteLLM → OpenRouter → Cerebras, structured outputs, no token streaming | Token-streamed response; self-hosted/local model | No partial response visible during generation; if Cerebras latency degrades, UX degrades directly with no streaming fallback. No cost ceiling is evidenced anywhere in the idea doc — flagged as an Open Question. |
+| ADR-009 | Chat failure handling: backend-appended `errors`, no second LLM call | A second LLM call to acknowledge/re-describe failures | The LLM's `message` and the backend's `errors` are composed client-side, not a single coherent narrative — a known, unmitigated UX risk (see Risk R2) |
 
 ## 9. Scope and Milestones
 
 ### In Scope (v1)
-- Price stream and watchlist
-- Simulated trading with portfolio and unrealized P&L
-- Assistant chat with confirmed trades
-- Explain-a-position and its local log
-- Docker single-container packaging (env config, bind-mounted SQLite, macOS/Linux scripts, loopback binding)
-- Supporting: mock LLM, health endpoint, FR-53 E2E scenarios, disclaimer, sparklines (P1, ASSUMPTION)
 
-### Out of Scope (future consideration)
-- Heatmap, P&L-over-time chart, `portfolio_snapshots`, large detail chart
-- AI auto-execution
-- Real money, brokerage, limit/stop orders, shorting, margin, fees
-- Auth and multi-user
-- Windows scripts (P2), cloud deploy, docker-compose wrapper
-- Price alerts, news, remote telemetry
-- The wider `idea.md` test strategy beyond FR-53
-- Formal AI-behaviour evaluation with a held-out set (NFR-9)
-- Realized P&L and a closed-trade history view (a closed trade's result shows only in cash)
+Everything in `agent-docs/idea.md`, confirmed as-is: market data + SSE streaming (both backends), watchlist management, portfolio/trading engine, trading terminal frontend UI, AI chat assistant with autonomous execution, Docker packaging & deployment scripts, and the test strategy in idea.md §12. Plus two additions resolved during this PRD interview: a persistent simulator/no-advice disclaimer (FR-21b) and the duplicate-watchlist/malformed-LLM-output behaviors (FR-5, FR-29b).
 
-### Milestones (dates TBD)
-| Milestone | Description | Key Deliverables |
-|---|---|---|
-| M1 | Walking skeleton | Container, health, SQLite, static UI (EP-5) |
-| M2 | Prices and watchlist | EP-1 |
-| M3 | Trading and portfolio | EP-2 |
-| M4 | Chat with proposals and confirmation, degraded mode | EP-3 |
-| M5 | Explain plus log and readout | EP-4 |
-| M6 | Hardening | Mock LLM, automated tests, disclaimer, scripts (EP-5, EP-6) |
+### Out of Scope (v2+)
+
+| Item | Why out |
+|---|---|
+| Multi-tenancy / user accounts / login & auth | v1 is explicitly single-user, no login, by design — confirmed v2 direction, not a gap to patch in v1 |
+| Hosted multi-user deployment | Depends on the above; SQLite single-file design assumes single-user and would need a DB migration first |
+| Limit orders / other order types | Excluded by ADR-006 and idea.md §3 |
+| Short selling | Excluded by idea.md §7 Trading Rules |
+| AWS App Runner / Terraform cloud deployment | idea.md §11 names this a stretch goal only, not core v1 |
+| Analytics / usage-metrics instrumentation | v1 success is functional completeness, not KPIs (confirmed) |
+
+### Milestones (sequential, no calendar dates — solo build, no fixed deadline)
+
+| Milestone | Scope |
+|---|---|
+| M1 | Market data (simulator + Massive) + portfolio/trading engine functional via API (no UI) |
+| M2 | Frontend terminal UI integrated against M1's API |
+| M3 | AI chat assistant integrated (LLM calls, structured outputs, auto-execution, envelope rendering) |
+| M4 | Dockerized (multi-stage build, start/stop scripts) and E2E-tested (Playwright, `LLM_MOCK=true`) |
+
+Sequencing rationale: M2 needs M1's API surface to render against; M3 needs M1's portfolio/watchlist endpoints for the LLM to act on; M4 (packaging + E2E) is last because E2E tests exercise the full stack built in M1–M3. Note for sprint planning: a thin slice of E2E test infrastructure (`docker-compose.test.yml`) may need to land earlier than full M4 packaging to support incremental testing of M1–M3.
 
 ## 10. Risks and Mitigations
 
-| Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
-| R-1 Assistant states wrong numbers or invents holdings | M | H | Real figures in context, mock-LLM tests and a manual spot-check (NFR-9), show app figures beside explanations |
-| R-2 Learner confuses simulated with real prices | M | H | Persistent label (FR-8), stale markers (FR-7) |
-| R-3 Learner treats suggestions as financial advice | M | M | Disclaimer, AB-4 |
-| R-4 Confirmation becomes a reflex click | M | M | Proposal shows full cash impact and the confirm-time fill; the confirm rate (confirmed vs proposed AI trades, from `origin` in FR-14) is reviewed alongside G-1 |
-| R-5 Metric misread (count falls from disuse or outage) | H | M | Guard metrics, log "unavailable" outcomes |
-| R-6 No logging means no measurement | H | H | FR-42, FR-43 |
-| R-7 Provider rate limits or outage | M | M | Stale marker, no silent fallback, poll within limits |
-| R-8 Simulator restart discontinuity vs persisted positions | H | M | FR-25 persists last prices |
-| R-9 No-auth app reachable on the network | M | H | Loopback binding, constraint stated |
-| R-10 Floating-point money errors | M | M | Decimal or cents, reconciliation test |
-| R-11 Malformed or hostile LLM output | M | M | Treat LLM fields as untrusted, schema checks |
-| R-12 LLM model or route withdrawn | L-M | M | Graceful degradation, model name as config |
-| R-13 Scope creep to the full idea.md | M | M | Explicit Out of Scope list |
-| R-14 Key leakage via `.env` or logs | L | H | Gitignore, no secrets in logs, DB or API |
-| R-15 A web page in the learner's own browser calls the loopback API (e.g. the confirm endpoint) | L | L | Accepted for v1 (user-confirmed 2026-10-04): the portfolio is simulated and access is local only; no Origin check |
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R1 | LLM returns malformed output or hallucinates a ticker/action, causing a bad auto-executed trade | Medium | High | Structured Outputs schema enforcement; every LLM-proposed action re-validated through the identical path as manual endpoints before execution (FR-24); malformed output now explicitly surfaces a generic chat error with no actions executed (FR-29b) |
+| R2 | LLM `message` text and backend `errors` disagree (LLM claims success for a rejected action) | Medium | Medium | No full mitigation decided; candidate (not yet built): constrain the system prompt from asserting outcomes it cannot guarantee |
+| R3 | Massive API rate limits exceeded, or a requested symbol doesn't resolve | Medium | Low–Medium (real-data mode only; simulator unaffected) | Tier-scaled polling interval; unresolvable symbol returns 400 rather than a dead ticker. Rate-limit-exceeded handling itself remains `TBD` (EC-9) |
+| R4 | Dependency on third-party LLM provider (OpenRouter/Cerebras) uptime or pricing | Low–Medium | Medium (chat/auto-execution degrades; core trading/market-data unaffected) | `LLM_MOCK=true` decouples dev/test from live provider availability; no production fallback provider is named — `TBD` |
+| R5 | Scope creep on a solo, no-deadline build | Medium | High (no deadline removes the natural forcing function) | v1 scope is explicitly fixed (idea doc as-is); §9's Out of Scope table is binding — any mid-build addition is a v2 decision, not a v1 addition |
+| R6 | "Trading" + an AI that autonomously executes trades could be misread as real financial advice | Low (self-hosted, single-user, no real money) | Medium (reputational/trust) | Resolved during this PRD interview: a persistent UI disclaimer is now in scope (FR-21b, NFR-15) |
 
 ## 11. Open Questions
 
-Owner: user unless noted.
-
-- Q-1 Resolved: `MASSIVE_API_KEY` (user accepted defaults 2026-10-04)
-- Q-2 The "not financial advice" note is confirmed (chat panel). Still open: how should the assistant respond when asked for advice?
-- Q-3 Do assistant watchlist changes need confirmation? (Assumed no.)
-- Q-4 Do manual trades need confirmation? (Assumed no.)
-- Q-5 On real-data provider failure: stale prices only, or a labelled simulator fallback? (Assumed stale only.)
-- Q-6 Who reads the explain trend, how and how often, and on which surface? How is free-text chat classified as explain (assumed LLM `intent` field)?
-- Q-7 Resolved: unrealized only in v1. (user accepted defaults 2026-10-04)
-- Q-8 Windows scripts in v1?
-- Q-9 Competitors to review?
-- Q-10 Resolved 2026-10-04: 1 to 5 letters A-Z with an optional single hyphen (see FR-5).
-- Q-11 Real-data daily-change baseline (previous close assumed).
-- Q-12 Resolved: 4 dp, max 1,000,000, 2,000-char chat message (assumed). (user accepted defaults 2026-10-04)
-- Q-13 May a user trade a priced ticker that is not on the watchlist? (Assumed yes.)
-- Q-14 Resolved: prices resume from persisted last values. (user accepted defaults 2026-10-04)
-- Q-15 Resolved: 2% warning. (user accepted defaults 2026-10-04)
-- Q-16 Resolved: 5-minute expiry. (user accepted defaults 2026-10-04)
-- Q-17 Resolved: 30-second timeout. (user accepted defaults 2026-10-04)
-- Q-18 Is sending portfolio context to OpenRouter acceptable, and should it be disclosed?
-- Q-19 Resolved: keyboard use and colour-not-alone baseline kept; desktop-first browsers. (user accepted defaults 2026-10-04)
-- Q-20 Source for the "cerebras-inference skill", or should the architect define the LLM call approach?
-- Q-21 Resolved: heatmap, P&L chart, snapshots, detail chart out; sparklines in. (user accepted defaults 2026-10-04)
-- Q-22 Resolved: qualitative targets for v1. (user accepted defaults 2026-10-04)
-- Q-23 Resolved 2026-10-04: loopback-only port publishing confirmed by the user (O-5).
-- Q-25 Provisional (ASSUMPTION): confirm or reject on an `expired` proposal returns 409 with no state change.
-- Q-24 Resolved 2026-10-04: the 5-minute expiry keeps running while a stale price blocks confirmation, and the 2% warning is shown on the proposal card with a single-click Confirm (user-confirmed).
-
-### Inconsistencies found in `idea.md`
-- §5 says `OPENROUTER_API_KEY` is required (overridden, O-2); the market-data env var name differs from the user's.
-- §4 calls `planning/PLAN.md` "this document", but the brief is `agent-docs/idea.md`.
-- §1 says "live market data", but the default is a simulator.
-- §6 pairs ~500 ms SSE with 15 s polling on the free tier, so most real-mode updates are repeats.
-- "Daily change %" has no baseline in real-data mode.
-- The simulator reseeds on restart while positions and avg costs persist, so P&L can jump; non-curated tickers get a random seed with no stability statement.
-- Seed prices are given only as examples.
-- §8 defines 404 for a ticker not found on GET, but no per-ticker GET exists.
-- §10 calls Recharts canvas-based; it renders SVG.
-- §11 says scripts do NOT remove the volume, but storage is a bind mount.
-- §9 step 6, the `trades_executed` envelope and the §12 E2E scenario assume auto-execution (overridden, O-1).
-- §9 refers to a "cerebras-inference skill" that is not in the repo.
-- Money is stored as REAL floats and realized P&L is never defined.
-- §11 `-p 8000:8000` exposes all interfaces, contradicting the no-auth, local-only constraint.
+- **LLM cost ceiling (ADR-008):** no budget/cost tolerance for OpenRouter/Cerebras usage is stated anywhere. Confirm "no budget constraint for v1" explicitly, or set a ceiling.
+- **R2 mitigation:** should the system prompt be constrained to avoid asserting action outcomes it cannot guarantee, or is the current mismatch risk accepted as-is for v1?
+- **R4 fallback:** confirm "no fallback provider, chat is just unavailable if OpenRouter/Cerebras is down" is the intended v1 behavior, or decide a fallback.
+- **EC-9 Massive rate-limit handling:** idea.md specifies poll cadence per tier but not what happens if a call is rate-limited anyway (backoff vs. skip-and-retry-next-cycle vs. surfaced error). Not yet decided.
+- **NFR-3 latency SLO:** should v1 set a numeric LLM response-time target (e.g., p95 < 3s), or stay qualitative ("fast enough for a loading indicator") as the idea doc frames it?
+- **Alex vs. Jordan:** are these genuinely distinct users, or two modes of the same user in one session? Not load-bearing for the requirements above, but worth settling before UX/persona-driven design work goes deep.
