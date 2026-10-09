@@ -1,9 +1,12 @@
 # Sprintkit session: default
 
-**Status:** complete
-**Updated:** 2026-10-09 18:10 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-plan  **Step:** done (Sprint 1 + Sprint 4 specs PASS, graph drawn)
-**Resume with:** `/sprintkit-plan track:default specs:next` (to spec the next unblocked sprints)
+**Status:** active
+**Updated:** 2026-10-09 18:20 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-plan  **Step:** 10 (specs:next — writing Sprint 2 spec)
+**Resume with:** `/sprintkit-plan track:default specs:next`
+
+## Where things stand (specs:next run)
+Resolved "next" semantics with user: a sprint is unblocked for spec-writing once its dependency has an APPROVED SPEC (not full implementation/[DONE]). Under this rule, only Sprint 2 is next (depends on Sprint 1, approved). Sprint 3 stays blocked (depends on Sprint 2, no spec yet); Sprint 7 stays blocked (depends on Sprint 3 AND Sprint 4, even though Sprint 4 is approved). Dispatched technical-product-manager Spec mode for Sprint 2, briefed explicitly to implement Sprint 1's exact MarketDataProvider Protocol and include direct-call unit tests for all 6 methods from the start (avoiding the gap that cost Sprint 4 an extra audit round).
 
 ## Where things stand (sprint-plan)
 `planning/sprint.md` written and user-confirmed: 10 sprints. Graph-verified critical path 1→2→3→5→6→8→9→10 (8 sprints, 32h at 4h/sprint estimate), serial total 40h, 1.25x speedup with 4 runners (Sprint 4 and Sprint 7 run in parallel on a second runner). `planning/sprint-graph.md` written. Sprint 1 and Sprint 4 specs written, audited (3 rounds total), both PASS. `planning/scratchpad/jira-comments.md` has 8 Decisions blocks. Jira/Confluence remain disabled — all gates ran as local-file-only, no Atlassian connection attempted.
