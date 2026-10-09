@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 01:05 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 01:20 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 13 complete (sprintkit-graph handoff done — Sprint 3 spec PASS)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
@@ -20,8 +20,8 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - S3-F7: one-line `app.include_router(portfolio_router)` in `app/main.py` allowed as the sole exception to Sprint 2 ownership; plan Touches amended — logged US-6-3.
 
 ## Open questions / blockers
-- Pending user reply: apply product-auditor speed-ups (1 spec per dispatch in parallel; trim plan/PRD inputs to cited sections; skip full speckit-* skills; round 2+ re-audit changed sections only) to .claude/skills/sprintkit-plan/SKILL.md and .claude/agents/product-auditor.md? Nothing edited yet. Not a blocker for the plan.
-- None otherwise. Two AUTHOR-owned wording residuals (F1 P2, F2 P3) carry into implementation; F1's strict reading (JSON numbers only) needs no user input.
+- None pending. Auditor speed-ups applied (see History); untested until the next specs run.
+- Two AUTHOR-owned wording residuals (F1 P2, F2 P3) carry into implementation; F1's strict reading (JSON numbers only) needs no user input.
 
 ## History
 - 2026-10-09 alex: sprintkit-plan Step 10: dispatched technical-product-manager for Sprint 3 spec.
@@ -31,3 +31,4 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-09 alex: both user decisions made (S3-F10 400-with-A6; S3-F7 one-line include + plan Touches amendment); TPM Revise round 2 complete; decisions US-6-2/US-6-3 logged.
 - 2026-10-10 alex: product-auditor round 3 **PASS** (Sprint 3 spec approved; two minor AUTHOR wording residuals); Step 12 complete → Step 13 sprintkit-graph handoff.
 - 2026-10-10 alex: Step 13 complete — planning/sprint-graph.md written (1.25× speedup, 31% utilisation, Sprint 3→2 dependency confirmed real). Sprint 3 spec work is fully done.
+- 2026-10-10 alex: applied auditor speed-ups: SKILL.md Step 12.1 (one spec per dispatch, parallel, targeted reads, round 2+ re-audit changed sections, full pass before PASS) and product-auditor.md 'Keep the audit fast'.
