@@ -1,14 +1,15 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 01:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 13 complete (sprintkit-graph handoff done — Sprint 3 spec PASS)
-**Resume with:** `/sprintkit-plan track:default specs:next`
+**Updated:** 2026-10-10 02:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-jira (start gate)  **Step:** dry run shown, awaiting approval
+**Resume with:** `/sprintkit-jira track:default scope:epics,docs,comments` (after user approves the dry run)
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
 
 ## In progress
+- Jira gate (scope epics,docs,comments): preflight OK (site, project TS, board 36, Confluence space TS resolves to "Trade Station AI Assistant" id 1867780). Dry run presented: create 5 epics (EP-1..5), post 14 key decision comments on parent epics, publish 9 Confluence pages (prd, constitution, sprint-plan, specs 1-4, sprint-graph) under "Trade Digital Assistant". Nothing written to Atlassian yet. Waiting question: approve all, or only part (e.g. epics + pages without comments)? Stories/sprints/speclinks left to sprintkit-plan gate.
 - Sprint 3 spec `planning/specs/sprint-3.md`: Status ready; FR 16, NFR 2, AC 18, EC 17, TC 31. Checker OK (4 runs). Assumptions A3–A6 CONFIRMED; decisions D1–D8.
 - product-auditor rounds: 1 FAIL (S3-F1..F6) → TPM Revise 1 → 2 FAIL (S3-F7..F13; F1-F6 verified closed) → TPM Revise 2 (both user decisions applied: S3-F10 → US-6-2, S3-F7 → US-6-3; plan Touches amended) → **3 PASS** (all F7-F13 verified closed; two minor AUTHOR wording residuals F1 [P2] numeric-string quantity pin, F2 [P3] TC-3.8 dangling parenthetical — non-blocking).
 - Backups: planning/scratchpad/spec-backup/sprint-3.md.1.md, .2.md. Decision log: 17 blocks (incl. US-6-1..3, US-8-1/2, US-9-1, US-10-1, S3-REV-1).
@@ -32,3 +33,6 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: product-auditor round 3 **PASS** (Sprint 3 spec approved; two minor AUTHOR wording residuals); Step 12 complete → Step 13 sprintkit-graph handoff.
 - 2026-10-10 alex: Step 13 complete — planning/sprint-graph.md written (1.25× speedup, 31% utilisation, Sprint 3→2 dependency confirmed real). Sprint 3 spec work is fully done.
 - 2026-10-10 alex: applied auditor speed-ups: SKILL.md Step 12.1 (one spec per dispatch, parallel, targeted reads, round 2+ re-audit changed sections, full pass before PASS) and product-auditor.md 'Keep the audit fast'.
+- 2026-10-10 alex: sprintkit-jira (scope epics,docs,comments) dry run prepared; jira-export.md regenerated. Preflight: Jira site/project TS/board 36 OK, nothing in Jira yet. Confluence space `TS` not found (actual key `TSAA`) — awaiting user's decision on the key and approval of the dry run. Nothing written to Jira or Confluence yet.
+
+- 2026-10-10 alex: user confirmed Confluence key TS; dry run presented, awaiting write approval.
