@@ -1,9 +1,9 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 11:55 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (status: sprint-3 PASS, sprint-4 PASS; sprint-5 PASS round 2 with P2/P3 wording fixes being applied, then a confirm audit; sprint-7 round 2 audit running)
-**Resume with:** `/sprintkit-plan track:default specs:next` (continues Step 12: confirm audit sprint-5, result of sprint-7 round 2, then Step 13 sprintkit-graph and the Jira gate scope docs,speclinks,comments)
+**Updated:** 2026-10-10 12:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (sprint-3 PASS, sprint-4 PASS, sprint-7 PASS round 3; only the sprint-5 round 3 closure audit is outstanding; then Step 13 graph and Jira gate)
+**Resume with:** `/sprintkit-plan track:default specs:next` (continues at Step 12: sprint-5 round 3 result, then Step 13 sprintkit-graph and the Jira gate scope docs,speclinks,comments)
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
@@ -100,3 +100,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-5 round 2 findings fixed (A14-A16 added, TC-5.10/5.28/5.32 etc; checker OK); round 3 closure audit dispatched. sprint-7 P2/P3 revise still running. No question pending for the user.
 
 - 2026-10-10 alex: sprint-7 round 2 findings fixed (TC-7.48 added, TC-7.44 rewritten, section 3.5 pinned; checker OK); round 3 closure audit dispatched. sprint-5 round 3 audit running. After both PASS: Step 13 sprintkit-graph, then the Jira gate (scope docs,speclinks,comments). No question pending for the user.
+
+- 2026-10-10 alex: sprint-7 round 3 closure audit = PASS (F13..F17 closed, no new findings). Waiting only for the sprint-5 round 3 closure audit. No question pending for the user.
