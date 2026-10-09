@@ -1,9 +1,9 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 02:00 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-jira (persona rename done locally + Jira)  **Step:** Confluence refresh pending user decision
-**Resume with:** `/sprintkit-jira track:default scope:docs` to refresh the 6 Confluence pages that still say "Alex Rivera" (after user approves); otherwise `/sprintkit-plan track:default specs:next`
+**Updated:** 2026-10-10 05:10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-jira  **Step:** persona rename complete (local, Jira, Confluence)
+**Resume with:** `/sprintkit-plan track:default specs:next` (Sprint 5 spec)
 
 ## Where things stand
 Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
@@ -53,3 +53,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 
 - 2026-10-10 alex: persona "Jordan Lee"/"Jordan" also renamed to "trader" in PRD (persona 2 now "The Trader, The Agentic-AI Skeptic-Explorer"; open question reworded as Practicer vs. Explorer), constitution (persona references by archetype), sprint.md, specs 2 and 4, and 9 Jira stories (TS-19, 30, 31, 32, 34, 35, 36, 38, 42). Confluence pages still show old names (docs refresh pending user approval).
 - 2026-10-10 alex: sprintkit-plan SKILL.md: planner persona is now product manager; removed fixed 2.5-day cadence and Days column/heading. planning/sprint.md still has old Days text (not edited).
+
+- 2026-10-10 alex: Confluence pages refreshed in place (v2) for the persona rename: constitution 1998869, PRD 1835022, sprint plan 1966123, specs Sprint 2 1998902, Sprint 3 1835039, Sprint 4 1966105. sourceHash in jira-mapping.json updated. The info-block "Source ... at f0df9da" lines were not changed.
