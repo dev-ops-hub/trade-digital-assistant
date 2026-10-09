@@ -31,5 +31,5 @@ PRD at `planning/product-req-document(PRD).md` passed product-auditor round 3 (P
 - 2026-10-09 alex: sprintkit-start drafting: assembled full PRD at planning/product-req-document(PRD).md from all four drafts plus resolved decisions.
 - 2026-10-09 alex: sprintkit-start audit round 1: product-auditor REVISE (no P0; 2xP1, 2xP2, 1 USER question on duplicate-watchlist Massive validation) — all fixed directly in PRD.
 - 2026-10-09 alex: sprintkit-start audit round 2: product-auditor PASS with 1 reopened P2 (FR-34/FR-35 epic attribution) — fixed directly.
-- 2026-10-09 alex: sprintkit-start audit round 3 (final): product-auditor PASS, only an optional P3 wording nit remained — applied (semicolon clarity fix).
+- 2026-10-09 alex: sprintkit-start audit round 3 (final): product-auditor PASS, only an optional P3 wording nit remained — applied (semicolon clarity fix), verified PASS.
 - 2026-10-09 alex: sprintkit-start constitution: drafted planning/constitution.md v1.0.0 (7 principles) from audited PRD + user-stated principles.
