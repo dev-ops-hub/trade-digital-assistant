@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 22:35 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 12 (auditing Sprint 3 spec — audit round 2 in flight)
+**Updated:** 2026-10-09 23:20 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (auditing Sprint 3 spec — audit round 2 re-dispatched per user choice)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
@@ -19,7 +19,7 @@ Sprint 1, 2, 4 specs: PASS (product-auditor approved). Sprint 3 spec: written, a
   - S3-F6 [P3]: note ticker-case asymmetry (trade path passes through; watchlist normalizes) for Sprint 6.
 - Spec backed up to planning/scratchpad/spec-backup/sprint-3.md.1.md.
 - **Revise round 1 (TPM) complete**: all six findings applied — F1 (new D8: unconstrained parse layer; TC-3.29/3.30 route-level 400-not-422), F2 (users_profile.id='default'), F3 (lazily once-guarded background task in backend/portfolio/**, no router startup event), F4 (TC-3.8 grep excludes tests; import-and-compare convention), F5/F6 (Sprint 4 / Sprint 6 guard notes). Checker re-run OK (twice). A3–A6 untouched. Decision S3-REV-1 appended (15 blocks).
-- Waiting on: product-auditor round 2 verdict (re-audit in flight).
+- Waiting on: product-auditor round 2 verdict (re-dispatched per user choice after the first round-2 run was stopped). Spec unchanged since the revision; checker OK; decision S3-REV-1 logged.
 
 ## Decisions made (not obvious from the files)
 - A3–A6 spec assumptions confirmed by user 2026-10-09 → spec §9 CONFIRMED. Logged: US-6-1, US-8-1, US-8-2, US-9-1, US-10-1.
