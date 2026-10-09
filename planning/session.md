@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Updated:** 2026-10-10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 10 (specs:next resolved to Sprints 6 and 8; dispatching technical-product-manager, one per sprint, model sonnet)
-**Resume with:** `/sprintkit-plan track:default specs:next` (if interrupted; Sprints 6 and 8 specs in progress, then 9 and 10 remain)
+**Active skill:** sprintkit-plan (finished)  **Step:** done: specs 6 and 8 PASS (Status ready); graph regenerated
+**Resume with:** `/sprintkit-jira track:default scope:docs,speclinks,comments` (publish Sprint 6 and 8 specs, plan, links, 6 decision comments S8-C1-D5, S8-Q1-D6, S6-C1-D8..S6-Q1-D11 logged "not posted"); then `/sprintkit-plan track:default specs:next` for Sprints 9 and 10
 **Resume with:** reply to the Jira dry-run question, then `/sprintkit-jira track:default scope:stories,docs,speclinks,comments`; next specs: `/sprintkit-plan track:default specs:next` (Sprints 6 and 8 unblock next)
 
 ## Where things stand
