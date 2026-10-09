@@ -12,8 +12,8 @@
 
 ## In progress (current)
 - User confirmed the 10-sprint plan shape. Jira gate run: both Jira and Confluence disabled, local files only written (jira-export.md, jira-comments.md, jira-mapping.json).
-- User chose "next unblocked only" for specs: Sprint 1 and Sprint 4 (no unmet dependency). Dispatched technical-product-manager in Spec mode for both, in parallel. Not yet returned.
-- Waiting on: both spec dispatches, then Step 11 (coverage checker script) and Step 12 (product-auditor Spec mode audit).
+- User chose "next unblocked only" for specs: Sprint 1 and Sprint 4. Sprint 4 spec written (planning/specs/sprint-4.md), checker OK, 14 FR/10 AC/9 EC/16 TC, 2 USER questions (Q1 rate-limited add-time lookup response, Q2 invalid-Massive-key fallback behavior) + several agent assumptions (A1-A5) to batch-ask once Sprint 1 returns.
+- Waiting on: Sprint 1 spec dispatch (still in flight). Once both specs exist, run Step 11 checker + Coverage mode, then Step 12 product-auditor Spec mode audit for both specs together.
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
