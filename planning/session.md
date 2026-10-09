@@ -1,17 +1,21 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 15:35 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-start  **Step:** constitution
-**Resume with:** `/sprintkit-start track:default`
+**Updated:** 2026-10-09 15:50 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-start  **Step:** handover
+**Resume with:** `/sprintkit-start track:default` (revision loop), or `/sprintkit-plan track:default` once the user approves both files
 
 ## Where things stand
-PRD at `planning/product-req-document(PRD).md` passed product-auditor round 2 (PASS, no open P0/P1; one trailing P2 fixed directly post-audit). Now drafting `planning/constitution.md`. No sprint plan yet.
+PRD at `planning/product-req-document(PRD).md` passed product-auditor round 3 (PASS, final round). Constitution drafted at `planning/constitution.md` (v1.0.0, 7 principles, 3 inline TODOs for the user). Both files are ready for user review. No sprint plan yet — next step after approval is `sprintkit-plan`.
 
 ## In progress
-- Facts gathered: product aimed at external users (self-hosted single-user distribution, not hosted multi-tenant — multi-tenancy is an explicit v2 direction); solo dev + AI assistance, no fixed deadline; success = functional/demo-ready completeness, not quantitative KPIs; idea doc (`agent-docs/idea.md`) is v1 scope as-is, nothing cut; both market-data backends (simulator + Massive) ship in v1; no formal accessibility target for v1; UI disclaimer (simulated money, not financial advice) added to scope; duplicate watchlist-add is an idempotent 200 that skips Massive validation entirely; malformed LLM structured output surfaces a generic chat error with no actions executed.
-- Confirmed drafts: PRD §1-§11 written and revised. Round 1 fixes applied: added FR-5b (shared price cache), corrected EP-1/EP-2/EP-3/EP-4 Covers lines (FR-21b, FR-29b, FR-34, FR-35 cross-cutting), fixed KR1.2 count (0/7→7/7 to 0/6→6/6), updated FR-5/EC-6 to skip Massive validation on duplicate add.
-- Waiting on: round-2 `product-auditor` verdict (dispatched, not yet returned).
+- Waiting on: user review of the PRD and constitution. Nothing else pending this turn.
+
+## Decisions made (not obvious from the files)
+- Deployment model tension (external users vs. self-hosted/no-auth idea doc) resolved: v1 ships self-hosted single-user as spec'd; multi-tenant/hosted is an explicit v2 direction, not silently ignored.
+- Idea doc treated as authoritative v1 scope with zero cuts, per direct user confirmation.
+- Three small FR additions beyond the idea doc, all via direct user answers: FR-21b/NFR-15 (disclaimer), FR-29b (malformed LLM output → generic chat error, no actions executed), FR-5/FR-5b (duplicate watchlist add is idempotent 200, skips Massive validation entirely).
+- No formal accessibility target for v1 (user decision) — flagged as a known gap in NFR-12, not an oversight.
 
 ## Decisions made (not obvious from the files)
 - Deployment model tension (external users vs. self-hosted/no-auth idea doc) resolved: v1 ships self-hosted single-user as spec'd; multi-tenant/hosted is an explicit v2 direction, not silently ignored.
@@ -25,3 +29,7 @@ PRD at `planning/product-req-document(PRD).md` passed product-auditor round 2 (P
 ## History
 - 2026-10-09 alex: sprintkit-start interview: gathered scope/timeline/deployment-model answers, dispatched 4 product-manager drafts (problem/personas, goals/epics, FR/NFR, technical/scope/risks).
 - 2026-10-09 alex: sprintkit-start drafting: assembled full PRD at planning/product-req-document(PRD).md from all four drafts plus resolved decisions.
+- 2026-10-09 alex: sprintkit-start audit round 1: product-auditor REVISE (no P0; 2xP1, 2xP2, 1 USER question on duplicate-watchlist Massive validation) — all fixed directly in PRD.
+- 2026-10-09 alex: sprintkit-start audit round 2: product-auditor PASS with 1 reopened P2 (FR-34/FR-35 epic attribution) — fixed directly.
+- 2026-10-09 alex: sprintkit-start audit round 3 (final): product-auditor PASS, only an optional P3 wording nit remained — applied (semicolon clarity fix).
+- 2026-10-09 alex: sprintkit-start constitution: drafted planning/constitution.md v1.0.0 (7 principles) from audited PRD + user-stated principles.
