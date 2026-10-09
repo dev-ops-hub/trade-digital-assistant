@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 17:25 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Updated:** 2026-10-09 17:30 +08  **By:** alex  **Branch:** refactor/skills-efficiency
 **Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
 **Resume with:** `/sprintkit-plan track:default`
 
@@ -26,7 +26,8 @@
 - Orchestrator-caught fixes to fold into the Sprint file: (1) Sprint 1 +5th story (frontend Next.js skeleton); (2) Sprint 5 dependency correction: add Sprint 3 (needs GET /api/portfolio for header); (3) Sprint 6 +6th story (US-16c, covers FR-18 P&L-history chart, missed in original dispatch); (4) **Sprint 7 dependency correction: add Sprint 4, not just Sprint 3** — S7-2's watchlist-validation reuse (AC-4) was actually built in Sprint 4 (Massive/watchlist mgmt), not Sprint 3 (trade engine only). This changes the critical path from the originally-stated 7 sprints to 8: 1→2→3→5→6→8→9→10 (Sprint 7 was never actually on the critical path since it only needs 3+4, both done well before Sprint 6 finishes) — actually re-check: path is 1→2→{3,4,5 parallel}→... need to re-verify critical path when writing Sprint file, don't assert a number until graph is drawn in sprintkit-graph step. (5) **ID collision fix**: Sprint 10's stories renumbered US-26→US-30, US-27→US-31, US-28→US-32, US-29→US-33 to avoid colliding with Sprint 4's US-26 (watchlist removal).
 - Dispatched technical-product-manager (3 batches) to fill FR/NFR tables for all 10 sprints, with corrected dependencies/IDs passed in the briefs. Not yet returned.
 - Sprints 1-4 FR/NFR tables returned (FR-1.1 through FR-4.12), confirming all resolved decisions correctly cited. Agent independently flagged the same US-26 collision already planned to be fixed (Sprint 4 keeps US-26, Sprint 10 renumbers to US-30-33).
-- Waiting on: Sprints 5-8 and 9-10 FR/NFR dispatches (2 of 3 still in flight). Once all returned, write the full Sprint file (Step 8), present structure to user for confirmation (Step 9), then proceed to specs (Step 10+).
+- Sprints 9-10 FR/NFR tables also returned (FR-9.1 through FR-10.12), confirming US-30-33 renumbering and KR1.2's 6 scenarios as settled PRD text.
+- Waiting on: Sprints 5-8 FR/NFR dispatch only (last of 3). Once returned, write the full Sprint file (Step 8), present structure to user for confirmation (Step 9), then proceed to specs (Step 10+).
 
 ## Where things stand
 PRD and constitution approved by user. Sprint plan shape confirmed with user: 10 sprints, critical path 1→2→3→6→8→9→10 (7 sprints), widest parallel step is Sprints 3/4/5 after Sprint 2. Timeline budget: ~2-3 weeks / 8-12 sprints (user-confirmed; flagged mild tension since 10 sprints serial = ~5 weeks, but critical path alone fits the budget).
