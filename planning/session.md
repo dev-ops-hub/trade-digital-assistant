@@ -1,9 +1,20 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 16:10 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Updated:** 2026-10-09 16:35 +08  **By:** alex  **Branch:** refactor/skills-efficiency
 **Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
 **Resume with:** `/sprintkit-plan track:default`
+
+## In progress
+- Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
+- Sprints 5-8 story drafts dispatched (4 agents in flight): Sprint 5 (watchlist+header UI, flagged a dependency correction — header needs Sprint 3's portfolio endpoint too, not just Sprint 2), Sprint 6 (trading UI + disclaimer), Sprint 7 (AI chat backend, reuses Sprint 3 validation per constitution Principle II), Sprint 8 (AI chat frontend). Not yet returned.
+- Waiting on: the above 4 dispatches. Sprints 9-10 not yet dispatched.
+
+## Decisions made (not obvious from the files) — sprint-plan step
+- Sprint 1 scope expanded to 5 stories (added frontend Next.js skeleton) per user decision 2026-10-09.
+- Sprint 2 GBM correlation: sector-grouping heuristic, not precise stats — user decision 2026-10-09.
+- Sprint 4 EC-9 Massive rate-limit: skip-cycle-retry-next-poll, silent to user — user decision 2026-10-09.
+- Sprint 3 US-10 restart-durability scope confirmed narrowed (DB-commit only); full restart E2E stays in Sprint 9/10 — user decision 2026-10-09.
 
 ## Where things stand
 PRD and constitution approved by user. Sprint plan shape confirmed with user: 10 sprints, critical path 1→2→3→6→8→9→10 (7 sprints), widest parallel step is Sprints 3/4/5 after Sprint 2. Timeline budget: ~2-3 weeks / 8-12 sprints (user-confirmed; flagged mild tension since 10 sprints serial = ~5 weeks, but critical path alone fits the budget).
