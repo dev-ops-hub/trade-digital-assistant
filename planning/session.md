@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 12:25 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 12:40 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 12 (sprint-3 PASS, sprint-4 PASS, sprint-7 PASS round 3; only the sprint-5 round 3 closure audit is outstanding; then Step 13 graph and Jira gate)
 **Resume with:** `/sprintkit-plan track:default specs:next` (continues at Step 12: sprint-5 round 3 result, then Step 13 sprintkit-graph and the Jira gate scope docs,speclinks,comments)
 
@@ -104,3 +104,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprint-7 round 3 closure audit = PASS (F13..F17 closed, no new findings). Waiting only for the sprint-5 round 3 closure audit. No question pending for the user.
 
 - 2026-10-10 alex: sprint-5 round 3 = PASS (S5-F13 residual P2 TC-5.29 file cell, S5-F15 D9 wording, S5-F16 TC-5.19 oracle + assumption order). Final wording revise dispatched (backup sprint-5.md.3.md), then a quick confirm audit. After that: Step 13 sprintkit-graph and the Jira gate. No question pending for the user.
+
+- 2026-10-10 alex: sprint-5 final wording fixes applied (D9, FR-5.10/TC-5.10 stay-red step, data-points hook, assumptions order; checker OK; TC-5.29 path verified present); round 4 confirm audit dispatched. Then Step 13 graph and the Jira gate. No question pending for the user.
