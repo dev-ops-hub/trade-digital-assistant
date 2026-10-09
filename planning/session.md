@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 00:52 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 01:05 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-plan  **Step:** 13 complete (sprintkit-graph handoff done — Sprint 3 spec PASS)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
@@ -20,7 +20,8 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - S3-F7: one-line `app.include_router(portfolio_router)` in `app/main.py` allowed as the sole exception to Sprint 2 ownership; plan Touches amended — logged US-6-3.
 
 ## Open questions / blockers
-- None. Two AUTHOR-owned wording residuals (F1 P2, F2 P3) carry into implementation; F1's strict reading (JSON numbers only) needs no user input.
+- Pending user reply: apply product-auditor speed-ups (1 spec per dispatch in parallel; trim plan/PRD inputs to cited sections; skip full speckit-* skills; round 2+ re-audit changed sections only) to .claude/skills/sprintkit-plan/SKILL.md and .claude/agents/product-auditor.md? Nothing edited yet. Not a blocker for the plan.
+- None otherwise. Two AUTHOR-owned wording residuals (F1 P2, F2 P3) carry into implementation; F1's strict reading (JSON numbers only) needs no user input.
 
 ## History
 - 2026-10-09 alex: sprintkit-plan Step 10: dispatched technical-product-manager for Sprint 3 spec.
