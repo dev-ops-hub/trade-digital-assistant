@@ -14,8 +14,9 @@
 - User confirmed the 10-sprint plan shape. Jira gate run: both Jira and Confluence disabled, local files only written (jira-export.md, jira-comments.md, jira-mapping.json).
 - Sprint 1 spec written (planning/specs/sprint-1.md), checker OK, 13 FR+3 NFR/22 AC/8 EC/23 TC, Status already "ready" (no open Q/C). Sprint 4 spec written (planning/specs/sprint-4.md), checker OK, 14 FR/10 AC/9 EC/16 TC, 2 USER questions + 5 agent assumptions.
 - Batched all open items to user in one message: Q1 (add-time Massive rate-limit → same 400 as unresolvable, confirmed), Q2 (invalid Massive key → fail startup, confirmed), Sprint 1's A1/A3 assumptions (accepted as-is). All resolved.
-- Dispatched technical-product-manager Revise mode for Sprint 4 to fold in Q1/Q2 answers (backed up to spec-backup/sprint-4.md.1.md first). Sprint 1 needed no revision (assumptions accepted as-is, already Status ready).
-- Waiting on: Sprint 4 revise dispatch. Once returned, run Step 11 checker on sprint-4 + Coverage mode for the whole plan, then Step 12 product-auditor Spec mode audit for both sprint-1.md and sprint-4.md.
+- Sprint 4 revised: Status draft→ready, 16 FR/12 AC/10 EC/17 TC, checker OK. Both sprint-1.md and sprint-4.md checker-verified OK independently.
+- Dispatched (parallel): technical-product-manager Coverage mode for whole plan, and product-auditor Spec mode round 1 for both specs.
+- Waiting on: both dispatches above.
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
