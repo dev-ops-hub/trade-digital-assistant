@@ -1,9 +1,15 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-09 17:30 +08  **By:** alex  **Branch:** refactor/skills-efficiency
-**Active skill:** sprintkit-plan  **Step:** sprint 7 (Step 7: building stories/AC per sprint)
+**Updated:** 2026-10-09 17:45 +08  **By:** alex  **Branch:** refactor/skills-efficiency
+**Active skill:** sprintkit-plan  **Step:** 9 (confirm plan, then Jira gate, then Step 10 specs)
 **Resume with:** `/sprintkit-plan track:default`
+
+## Where things stand (sprint-plan)
+`planning/sprint.md` written: 10 sprints, critical path 1→2→3→5→6→8→9→10 (8 sprints, ~20 days), serial total 10 sprints (~25 days), max 2-way parallelism ({2,4} and {5,7}). All FR/NFR tables filled by technical-product-manager. `planning/scratchpad/jira-comments.md` written with 6 Decisions blocks from this session. Jira gate (`sprintkit-jira`) and specs (Step 10) not yet run — waiting on user confirmation of the plan shape presented in chat.
+
+## In progress (current)
+- Waiting on: user confirmation of the 10-sprint plan (presented in chat this turn) before running the Jira gate and starting Step 10 (specs).
 
 ## In progress
 - Sprints 1-4 story drafts all returned from product-manager. 4 cross-sprint gaps resolved by direct user answers (grouped, asked once): (1) Sprint 1 gets a 5th story for the Next.js frontend skeleton (ADR-002, output:'export', no components yet) — not yet written into the Sprint file text, needs folding in; (2) Sprint 2's GBM correlation uses simple sector grouping + soft correlation (tech: AAPL/GOOGL/MSFT/AMZN/META/NVDA; finance: JPM/V; auto: TSLA; media: NFLX) rather than a precise statistical target; (3) Sprint 4's Massive rate-limit handling (EC-9) is skip-the-cycle-retry-next-poll, no error surfaced; (4) Sprint 3's US-10 stays narrowed to DB-commit durability only, full container-restart E2E test deferred to Sprint 9/10 (confirmed, not changed).
