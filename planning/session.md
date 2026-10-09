@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 13:25 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Updated:** 2026-10-10 14:05 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
 **Active skill:** sprintkit-jira (gate after sprintkit-plan)  **Step:** 5 (user approved the dry run 2026-10-10: Confluence create 2/update 4 and Jira story edits running in parallel workers; spec links and decision comments next)
 **Resume with:** reply to the Jira dry-run question, then `/sprintkit-jira track:default scope:stories,docs,speclinks,comments`; next specs: `/sprintkit-plan track:default specs:next` (Sprints 6 and 8 unblock next)
 
@@ -113,3 +113,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: Step 13 done. Graph regenerated after cleaning Touches lines. 10 key decisions appended to jira-comments.md (not posted). Awaiting user approval of the Jira dry run.
 
 - 2026-10-10 alex: user approved the Jira/Confluence update. Dispatched workers: create Sprint 5 and Sprint 7 spec pages; update Sprint 3 spec, Sprint 4 spec, plan, graph pages; edit 8 Jira story descriptions. Next: spec links for TS-22, TS-23, TS-30..34 (needs the new page URLs), 10 decision comments, mapping update. No question pending for the user.
+
+- 2026-10-10 alex: the first 7 parallel workers hit the usage limit (429) before writing anything (verified: no Sprint 5/7 pages, Sprint 3 page still v2). Re-running in smaller batches: wave A = create Sprint 5 page, create Sprint 7 page, edit 8 Jira stories; wave B = update Sprint 3 page, Sprint 4 page, plan page, graph page; then spec links (TS-22, TS-23, TS-30..34), 10 decision comments, mapping. User approved all of it. No question pending.
