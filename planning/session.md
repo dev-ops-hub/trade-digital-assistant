@@ -1,8 +1,8 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-10 06:05 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan  **Step:** 10 (Sprint 5 spec drafted; waiting for Sprint 7 spec writer, then batch Gaps to the user)
+**Updated:** 2026-10-10 06:20 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
+**Active skill:** sprintkit-plan  **Step:** 12 (Sprint 5 audit round 1 = REVISE; waiting for Sprint 7 writer, then ask USER questions in one message)
 **Resume with:** `/sprintkit-plan track:default specs:next`
 
 ## Where things stand
@@ -10,6 +10,7 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 
 ## In progress
 - Sprint 5 spec drafted: planning/specs/sprint-5.md, Status draft, checker OK, 15 FR / 5 NFR / 12 AC / 16 EC / 24 TC, 5 decisions. Open for the USER (to ask in ONE message with Sprint 7's gaps): C1 allow frontend/package.json + vitest config (test tooling) in Sprint 5 Touches? C2 allow minimal edit to frontend/app/page.tsx to wire the provider/header/watchlist? Q3 are watchlist add/remove controls in Sprint 5 (Sprint 4 section 8 says yes, US-11/US-16 do not)? Q2 what is "daily change %" measured against (first price since page load / previous tick / new backend field)? Q1 when is the connection dot red (only on EventSource CLOSED / after N seconds)? A2 header polls /api/portfolio every 2s ok? A5 (PM) panel lists all streamed tickers vs Sprint 2 watchlist-only vs Sprint 4 FR-4.12 position tickers: reconcile. Low-impact PM assumptions A1,A3,A4,A6,A7,A8.
+- Sprint 5 audit round 1: REVISE (no P0). USER items: S5-F1 (P1) panel shows only watchlist tickers vs position-only tickers staying after removal; GET /api/watchlist from idea.md section 8 has no owner sprint. S5-F6 (P1) dot red only on EventSource CLOSED (never on a real network drop) vs red after N seconds (name N). S5-F7 (P1) no sprint owns a manual watchlist add/remove UI (Sprint 4 section 8 says Sprint 5; US-11/US-16 and Sprints 6/8 do not). Also C1/C2/Q2/A2 from the spec. AUTHOR items for Revise: S5-F2 (P1) page.tsx is in no sprint's Touches, restate C2; S5-F3 (P2) add Sprint 10 US-31 overlap to C1; S5-F4 (P1) Sprint 10 US-32 has no tablet-layout test, so layout is manual-only; S5-F5 (P2) name PORTFOLIO_POLL_MS=2000 and test 1999/2000ms; S5-F8 (P3) wording fixes in TC-5.7/5.8/5.10/5.11, section 1 vs success criteria, TC numbering, EC-5.16.
 - Sprint 7 spec writer still running (agent on Sonnet).
 - First dispatch of both spec writers failed (default subagent model deepseek/deepseek-v4-flash not found; agent definitions set no model; no spec file written). Re-dispatched both with model override sonnet. No question pending for the user. Original plan: specs:next resolved to Sprints 5 and 7 (deps 2,3 and 3,4 all have approved specs; Sprints 6, 8, 9, 10 wait for these specs). technical-product-manager dispatched in Spec mode for planning/specs/sprint-5.md and sprint-7.md. Next: collect Gaps in one message, Revise, checker, audit (Step 12), graph hand-off, Jira gate (scope docs,speclinks,comments).
 - Nothing pending. User asked "have u done": confirmed persona rename finished in local files, 29 Jira stories and 6 Confluence pages. Not read back: PRD, sprint plan, Sprint 2/3 Confluence pages (edits returned v2 only). Nothing committed to git.
