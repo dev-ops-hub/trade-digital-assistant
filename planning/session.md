@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Updated:** 2026-10-10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan (finished)  **Step:** done: specs 1-10 all PASS and ready; graph regenerated
+**Active skill:** sprintkit-graph (finished)  **Step:** done: graph regenerated (36h on 4 runners, 1.11x); specs 1-10 all PASS and ready
 **Resume with:** Everything is published (Jira/Confluence complete for Sprints 1-10 as of 2026-10-10). Next: implementation (`/sprintkit-implement` or autopilot) and optional follow-ups (Sprint 2 SSE registration check, stale Sprint 1 TC-1.3).
 **Resume with:** reply to the Jira dry-run question, then `/sprintkit-jira track:default scope:stories,docs,speclinks,comments`; next specs: `/sprintkit-plan track:default specs:next` (Sprints 6 and 8 unblock next)
 
@@ -118,3 +118,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 
 - 2026-10-10 alex: delegated workers kept stalling (rate limit, then 600s API stalls), so I am doing the writes myself. DONE: 8 Jira story descriptions (TS-16,20,21,22,23,32,35,38); Confluence sprint graph page v2. DONE: Sprint 3 + Sprint 4 spec pages updated (v3). DONE: Sprint 5 spec page 1998941, Sprint 7 spec page 1998959 (created). DONE: sprint plan page (v3). DONE: 7 spec links (linkIds 10044-10050, in mapping). DONE: 10 decision comments (ids 10090-10099) and mapping. Everything in the approved Jira/Confluence update is complete. No question pending.
 - 2026-10-10 alex: sprintkit-plan Step 13 now auto-hands off to sprintkit-design (graph stays optional).
+
+- 2026-10-10 alex: sprintkit-graph re-run — planning/sprint-graph.md: 10 sprints, 40h serial -> 36h on 4 runners (1.11x, 28% utilisation); only Sprint 3<->4 file-overlap flagged.
