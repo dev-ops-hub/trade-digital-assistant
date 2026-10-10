@@ -1,6 +1,6 @@
 # Feedback & Status Components
 
-Communicate system status, progress, and outcomes. Status changes must reach assistive tech via live regions (`accessibility/aria-patterns.md`). Render via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md).
+Communicate system status, progress, and outcomes. Status changes must reach assistive tech via live regions (`accessibility/aria-patterns.md`). Render via the Framework Adapter Protocol.
 
 ---
 

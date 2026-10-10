@@ -1,6 +1,6 @@
 # Data-Visualization Components
 
-Charts and graphs. Color comes from `tokens/data-viz.json` (color-blind-aware categorical + sequential/diverging scales), never the brand palette directly. Charts are **graphical objects** — UI/contrast rules apply (3:1 for meaningful strokes) and **information must never depend on color alone**. Render via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md).
+Charts and graphs. Color comes from `tokens/data-viz.json` (color-blind-aware categorical + sequential/diverging scales), never the brand palette directly. Charts are **graphical objects** — UI/contrast rules apply (3:1 for meaningful strokes) and **information must never depend on color alone**. Render via the Framework Adapter Protocol.
 
 ---
 

@@ -1,6 +1,6 @@
 # Overlay & Utility Components
 
-Floating surfaces and structural utilities. Overlays require focus management and dismissal patterns (`accessibility/aria-patterns.md`). Render via the [Framework Adapter Protocol](../frameworks/adapter-protocol.md).
+Floating surfaces and structural utilities. Overlays require focus management and dismissal patterns (`accessibility/aria-patterns.md`). Render via the Framework Adapter Protocol.
 
 ---
 

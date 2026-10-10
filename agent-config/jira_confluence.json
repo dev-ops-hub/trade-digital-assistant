@@ -9,10 +9,10 @@
     "enabled": true,
 
     "_project-prefix": "Must equal the Jira project key. Jira builds issue keys from it (TDA gives TDA-12). It cannot be changed here without changing the Jira project.",
-    "project-prefix": "DP",
+    "project-prefix": "TS",
 
     "_board-id": "The board that holds the sprints. Find it in the board URL (.../boards/42).",
-    "board-id": 35,
+    "board-id": 36,
 
     "_levels": "What to export, in creation order: epics, stories, sprints, subtasks, comments. Remove any you do not want. comments posts the agents' recorded decisions, one comment per decision, append-only.",
     "levels": ["epics", "stories", "sprints", "subtasks", "comments"]
@@ -23,7 +23,7 @@
     "enabled": true,
 
     "_space-key": "Key of an existing Confluence space (the short code in .../wiki/spaces/<KEY>/...). Preflight stops if it does not exist.",
-    "space-key": "DP",
+    "space-key": "TS",
 
     "_parent-page": "Title of the page every document is created under. Created in the space if missing.",
     "parent-page": "Trade Digital Assistant",

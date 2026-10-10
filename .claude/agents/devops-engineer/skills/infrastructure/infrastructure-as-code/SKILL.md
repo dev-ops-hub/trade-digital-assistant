@@ -7,7 +7,7 @@ description: Use when provisioning cloud or platform infrastructure declarativel
 
 ## Overview
 
-Provider-neutral principles for declarative infrastructure provisioning, with Terraform/OpenTofu as the primary tool (match whatever the project already uses — see `references/terraform.md`). Alternative tools are covered in their own reference file for when the project is already committed to one.
+Provider-neutral principles for declarative infrastructure provisioning, with Terraform/OpenTofu as the primary tool (match whatever the project already uses — see `README.md`, `EXAMPLES.md`, and `references/terraform.md`). Alternative tools are covered in their own reference file for when the project is already committed to one.
 
 ## When to Use
 
@@ -40,6 +40,8 @@ Before any apply affecting a shared or production environment: identify every re
 
 ## References
 
+- `README.md` — Terraform/OpenTofu operating model and command workflow
+- `EXAMPLES.md` — practical Terraform patterns for AWS/Azure/GCP and shared module/state layouts
 - `references/terraform.md` — Terraform/OpenTofu specifics: provider config, module structure, workspaces, `for_each` vs `count`, import, state surgery
 - `references/bicep.md` — Azure Bicep specifics
 - `references/cloudformation.md` — AWS CloudFormation specifics

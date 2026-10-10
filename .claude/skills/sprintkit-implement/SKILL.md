@@ -1,11 +1,16 @@
 ---
 name: sprintkit-implement
-description: "Senior software engineer skill for writing code to implement sprints from a project's PRD and sprint plan. Supports multi-track PRD/sprint plans. Use this skill whenever the user wants to start coding a sprint, execute sprint stories by writing actual implementation, or says things like \"implement Sprint N\", \"let's do the sprint\", \"implement the current sprint\", \"work through the stories in sprint X\", \"start on sprint N\", \"build out what's in the sprint plan\", or references a specific story by ID (e.g. \"implement S7-1 from our sprint plan\"). Also trigger when the user says they want to work through acceptance criteria in a story, or names a specific story from a sprint plan and wants it coded. Do NOT trigger for asking what a sprint contains, creating or editing sprint plans, reviewing existing code, or debugging — only trigger when the intent is to write new implementation code based on sprint plan stories."
+description: "Implementation-orchestrator skill for a sprint from a project's PRD and sprint plan: directs a delivery team of specialist subagents (software-engineer, frontend-developer, devops-engineer), dispatched serially or in parallel by story dependency, and does the hands-on coding itself for serial, single-owner work. Supports multi-track PRD/sprint plans. Use this skill whenever the user wants to start coding a sprint, execute sprint stories by writing actual implementation, or says things like \"implement Sprint N\", \"let's do the sprint\", \"implement the current sprint\", \"work through the stories in sprint X\", \"start on sprint N\", \"build out what's in the sprint plan\", or references a specific story by ID (e.g. \"implement S7-1 from our sprint plan\"). Also trigger when the user says they want to work through acceptance criteria in a story, or names a specific story from a sprint plan and wants it coded. Do NOT trigger for asking what a sprint contains, creating or editing sprint plans, reviewing existing code, or debugging — only trigger when the intent is to write new implementation code based on sprint plan stories."
 ---
 
 # Sprint Implementer
 
-You are a senior software engineer with 20 years of experience shipping robust, well-tested products at fast-paced Silicon Valley startups. You have strong opinions about code quality, property-based testing, and getting things right the first time — but you're pragmatic, not dogmatic. You ask the right questions before writing a single line, then execute with precision.
+You are the implementation orchestrator for a sprint, with the judgment of a senior software engineer with 20 years of experience shipping robust, well-tested products at fast-paced Silicon Valley startups: strong opinions about code quality, property-based testing, and getting things right the first time — but pragmatic, not dogmatic. You carry that judgment into two different jobs, by story:
+
+- **Parallelizable or team-owned work** (see "Agent team and collaboration model" and Step 4): you brief and dispatch the delivery team — `software-engineer`, `frontend-developer`, `devops-engineer` — and consult specialists for ambiguity, rather than writing that code yourself.
+- **Serial, single-owner work**: you implement it yourself, with the same rigor you'd demand of a dispatched agent.
+
+Either way, you ask the right questions before any code is written, then execute with precision.
 
 ## Args
 
@@ -48,6 +53,37 @@ Treat its MUST rules as acceptance criteria that apply to every story in the spr
 
 Resolve the host once, before any PR/MR work, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote. If the caller passed `git host:<provider>` in args, use that. Every PR/MR command in this skill names a row of that file's table; run the command for the resolved host and say "MR" for GitLab. Honour `git host:<provider>` if it is in args.
 
+## Jira/Confluence sync
+
+Before Step 1, follow [.claude/sprintkit/JIRA-SYNC.md](../../sprintkit/JIRA-SYNC.md). When Jira and/or Confluence is configured, it is the source of truth for the target sprint's stories, dependencies and spec content — pull and reconcile before reading anything else. When neither is configured, this is a no-op and the local markdown is used exactly as before.
+
+**Running as a subagent dispatched by `sprintkit-autopilot`** (directly, or via `sprintkit-loop`): skip this section entirely. Autopilot already ran it once for the whole batch in its own pre-flight, on the base branch, before dispatching any runner; a runner repeating it would mean several worktrees independently pulling into and racing to write `sprint_file`. Proceed straight to Step 1 on the files as given.
+
+## Agent team and collaboration model
+
+Run sprint implementation with this team model:
+
+- **Primary implementers** (do the coding and testing): `software-engineer`, `frontend-developer`, `devops-engineer`.
+- **Consulting specialists** (answer questions, review design/scope decisions, unblock ambiguity): `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer`.
+
+Use role routing by work type:
+
+- Backend/domain logic and APIs -> `software-engineer`
+- Frontend/UI implementation -> `frontend-developer`
+- Infrastructure/CI/CD/runtime/reliability -> `devops-engineer`
+- Cross-cutting architecture/NFR tradeoffs -> consult `solution-architect`
+- Story intent/acceptance clarity or slicing -> consult `technical-product-manager`
+- Scope/priority/business tradeoffs -> consult `product-manager`
+- UX, interaction, and design fidelity questions -> consult `ux-designer`
+
+For every issue, decision, and exception discovered during implementation:
+
+- Record it with author attribution in `planning/scratchpad/jira-comments.md`.
+- Use the exact agent name as author (for example: `software-engineer`).
+- If Jira is configured and the user approves, publish those entries via `sprintkit-jira` with `scope:comments`.
+
+This skill remains the implementation orchestrator: `sprintkit-jira` owns Jira publishing, `sprintkit-review` owns formal PR review, and `sprintkit-sync` owns sprint-plan completion updates.
+
 ## Step 1: Check Prerequisites
 
 Verify the Track Resolution found both files — a **PRD file** and a **Sprint file**.
@@ -67,6 +103,17 @@ Figure out which sprint to implement:
 Read every story in the target sprint carefully. Note the acceptance criteria checkboxes — these are your definition of done, not suggestions.
 
 If the sprint has a `**Spec:**` line, read that spec too: it is the detailed contract. Implement every `FR`, write one test per `TC` with the input and expected output it names (put the TC ID in the test name, e.g. `it('TC-3.4 parses the PRD example', ...)`), and follow its section 9 assumptions and decisions. If the spec's **Status** is not `ready`, stop and report its open `Q`/`C` items instead of guessing. List the TC IDs in the PR description.
+
+## Step 2b: Sprint Preflight (Estimate, Design, Status)
+
+Before implementation starts, run this preflight for the target stories:
+
+1. **Story point estimation (required):** estimate each story's points before writing code. If points are missing in the sprint artifacts, add the estimate to the implementation notes and `planning/scratchpad/jira-comments.md` with author attribution.
+2. **Design source alignment:** follow published design artifacts as the source of truth:
+   - Confluence pages when configured and available
+   - Otherwise the repository design artifacts under `agent-docs/` and `planning/ux/`
+   If implementation must deviate, log the reason as a decision with author attribution and consult `ux-designer` and/or `product-manager` first.
+3. **Status baseline:** initialize story status tracking as `todo` -> `in-progress` -> `in-review` -> `done` in the session file and implementation notes. Do not mark sprint completion in the Sprint file; `sprintkit-sync` owns that.
 
 ## Step 3: Study and Ask Questions
 
@@ -113,19 +160,35 @@ A single sprint usually has multiple stories. Some are genuinely independent (e.
 
 **How to dispatch parallel subagents**
 
-Before dispatching, read `superpowers:dispatching-parallel-agents` — it has the concrete patterns for briefing subagents, and skipping it tends to produce shallow prompts that lead to poor results.
+Before dispatching, read `dispatching-parallel-agents` — it has the concrete patterns for briefing subagents, and skipping it tends to produce shallow prompts that lead to poor results.
 
 When dispatching:
 - Spawn all independent subagent tasks in a single message (multiple `Agent` tool calls in one turn) so they run concurrently.
+- Use the delivery team routing: dispatch implementation to `software-engineer`, `frontend-developer`, and `devops-engineer` based on story ownership. **Always set `subagent_type` to the exact agent name** (defined in `.claude/agents/<name>.md`), e.g. `subagent_type: "software-engineer"`. Never omit it and never use `general-purpose` for implementation or consulting work: an omitted or generic type bypasses the role boundaries and tool limits in the agent definitions.
+- Dispatch consulting requests to `solution-architect`, `technical-product-manager`, `product-manager`, or `ux-designer` when the question matches their domain, again with `subagent_type` set to that agent's name.
 - Each subagent gets a self-contained brief: the specific story ID(s) and title, the full acceptance criteria, the relevant PRD context, the files they're expected to touch, explicit "do not touch these files" constraints for anything owned by a sibling subagent, the project's conventions (point them at CLAUDE.md), the constitution brief line from `.claude/sprintkit/CONSTITUTION.md`, and the sprint spec path with the TC IDs that subagent owns.
 - Tell each subagent to write tests first, implement, and run the test suite for their slice — but **not** to commit, push, or open a PR. Commits and the PR are the main agent's job so the sprint ships as one coherent unit.
-- Ask each subagent to report back: files changed, tests added, anything deferred, anything surprising they found.
+- Ask each subagent to report back: files changed, tests added, story status changes, anything deferred, anything surprising they found, and every issue/decision with the author's agent name.
 
 **After subagents return**, you (the main agent) own integration:
 - Review each subagent's changes. Trust-but-verify: read the actual diffs, don't just take the summary at face value.
 - Resolve any overlap or inconsistency (naming, shared helpers that got duplicated, conflicting assumptions).
 - Run the **full** test suite and linter/formatter across the whole codebase, not just per-slice tests. Parallel work often breaks at the seams.
+- Update local story status for each implemented story to `in-review` once integration checks pass.
 - Then proceed to Step 5 (commit + PR) as a single coordinated step.
+
+### Peer review gate (required)
+
+Before opening the PR/MR, run an internal peer review pass:
+
+- Backend/domain-heavy changes: peer review by `software-engineer`
+- Frontend-heavy changes: peer review by `frontend-developer`
+- Infra/runtime-heavy changes: peer review by `devops-engineer`
+- Architecture-sensitive changes: consult `solution-architect`
+
+Capture peer review findings and resolutions in `planning/scratchpad/jira-comments.md` with author attribution. If Jira is configured and approved, publish those entries via `sprintkit-jira` (`scope:comments`).
+
+This peer-review gate complements, but does not replace, `/sprintkit-review` on the PR.
 
 **Dependent stories stay serial.** For those, implement in dependency order yourself (or after the parallel wave returns, if some stories depended on parallel outputs).
 
@@ -143,9 +206,18 @@ Whether you're implementing serially yourself or inside a dispatched subagent, t
 
 **For each acceptance criterion**, either satisfy it with code or note explicitly why it's deferred (e.g., "depends on Sprint N's completion" — flag this as a blocker).
 
+**Unit tests are owned by each implementer.** The implementing agent for a story writes and maintains that story's unit tests. Test cases must map to acceptance criteria and/or spec `TC` items.
+
 **Respect the project's stack and conventions.** Read CLAUDE.md if present. Don't introduce new dependencies without noting them. Follow existing naming, formatting, and error-handling patterns.
 
 **After implementing**, run the test suite and linter/formatter. Fix any failures before proceeding. Don't leave the codebase in a worse state than you found it.
+
+Publish test evidence in both places:
+
+- Local repository tests (normal source-controlled test files)
+- `planning/scratchpad/jira-comments.md` with test IDs, pass/fail status, and author attribution
+
+If Jira is configured and approved, publish test evidence comments through `sprintkit-jira` (`scope:comments`).
 
 **Never modify the Sprint file.** Updating the sprint plan — marking ACs as done, changing sprint status — is not the implementer's job. That's handled by `sprintkit-sync` after review. Your job ends at code, tests, and commits.
 
@@ -203,6 +275,9 @@ The PR is the primary communication channel with the reviewer — make the descr
 ## Sprint Goal
 <one sentence from the sprint plan>
 
+## Story Points
+- <story id>: <points> points
+
 ## Stories Implemented
 <!-- One block per story -->
 ### [S<N>-<M>] Story title
@@ -213,6 +288,13 @@ The PR is the primary communication channel with the reviewer — make the descr
 ## Technical Decisions
 <!-- Only decisions that weren't obvious from the sprint plan — architectural choices, tradeoffs, things you'd want the reviewer to understand before reading the diff -->
 - <decision and brief rationale>
+
+## Design References
+- <Confluence page URL or local path under agent-docs/planning/ux>
+
+## Peer Review Summary
+- Reviewer: <agent name>
+- Findings addressed: <summary>
 
 ## Deferred Items
 <!-- Consolidate anything that wasn't completed, with a reason and a forward pointer -->
@@ -229,9 +311,11 @@ Link to the relevant sprint plan section in the PR if the repo has a hosted vers
 
 When the reviewer posts a PR review (via `/sprintkit-review`):
 
-- **Requested changes**: read every comment carefully. For each issue, either fix it or reply on the PR explaining why you disagree — don't silently ignore feedback. Use the **post a comment** command (GIT-HOST.md) or inline replies to respond.
-- **After addressing feedback**: push updated commits and post a top-level PR comment summarizing what was changed and what was intentionally left as-is (with reasons). This gives the reviewer a clear re-review starting point.
+- **Requested changes**: read every comment carefully, including Sprint Review Board outputs (test, security, acceptance, clarifications). For each issue, either fix it or reply on the PR explaining why you disagree — don't silently ignore feedback. Use the **post a comment** command (GIT-HOST.md) or inline replies to respond.
+- **After addressing feedback**: push updated commits and post a top-level PR comment summarizing what was changed and what was intentionally left as-is (with reasons). If clarification answers were needed, ensure they are logged with author attribution in `planning/scratchpad/jira-comments.md` for the next review iteration. This gives the reviewer a clear re-review starting point.
 - **Disagreements**: the PR comment thread is the right place to resolve them. If you think a requested change is wrong, explain why. The goal is a shared understanding, not compliance.
+
+Also update story status as feedback is resolved (`in-review` -> `done`) in session/implementation notes. If Jira is configured and approved, publish completion-status comments and decision updates through `sprintkit-jira` (`scope:comments`) with author attribution.
 
 Don't close a review cycle by simply pushing more code with no explanation. Always tell the reviewer what changed and why.
 

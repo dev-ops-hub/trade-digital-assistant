@@ -43,6 +43,12 @@ The caller gives a PRD path, the round number, and from round 2 your previous fi
 
 The caller gives one or more spec paths under `planning/specs/`, the PRD, the sprint file, the round number, and from round 2 your previous findings. Follow `auditing-sprint-specs` for each spec, report per `reporting-audit-findings` (one report per spec, IDs prefixed with the sprint: `S3-F1`). `AUTHOR` = `technical-product-manager`.
 
+## Keep the audit fast
+
+- Read targeted: for the sprint file and PRD, read the sprint's own section and the PRD sections the spec cites (Grep for headings, then Read with offset/limit). Read a whole file only when a pass needs it. The caller's brief says which sections.
+- Do not read `speckit-analyze` or `speckit-checklist` in full. `auditing-sprint-specs` and `auditing-prds` already name the passes and the quality dimensions (completeness, clarity, consistency, measurability, coverage); open those two files only for a specific severity or wording question.
+- Round 2 and later: verify each previous finding is closed, then re-audit only the sections the caller says changed. When the audit would end in `PASS`, run every pass once over the whole artifact first.
+
 ## Rules
 
 - Never fabricate. A fix that needs a number, word or choice the sources lack is owned by `USER`.

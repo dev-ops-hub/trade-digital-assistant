@@ -1,1445 +1,1069 @@
-## EP-3-1 | EP-3 | product-manager | 2026-10-04
-Decision: A confirmed AI trade fills at the confirmation-time price; the UI shows the estimate and the actual fill.
-Reason: The proposal price can be stale, and filling at it would misstate the learner's P&L.
-Rejected: Fill at the proposal price; re-propose on any price move.
+## US-16-1 | US-16 | technical-product-manager | 2026-10-09
+Title: Add Sprint 3 as a dependency for the header's portfolio data
 Decided by: agent
-Posted: 10000
+Supersedes: none
+Posted: 10089 on TS-3 (2026-10-10)
 
-## EP-3-2 | EP-3 | product-manager | 2026-10-04
-Decision: Only the on-screen Confirm control executes a proposal, never chat text such as "yes".
-Reason: "Requires confirmation" must be an explicit action a model cannot imitate.
-Rejected: Let the LLM interpret "yes" as confirmation.
+Context
+US-16's header must show live total portfolio value and cash balance (FR-21), but that data only exists via `GET /api/portfolio` (FR-12), built in Sprint 3 (EP-2), not Sprint 2.
+
+Decision
+Sprint 5 now formally depends on Sprint 3 in addition to Sprint 2.
+
+Example
+Header renders `totalValue` and `cashBalance` fields returned by `GET /api/portfolio`; without Sprint 3's endpoint this data has no source.
+
+Why
+FR-21's "live total portfolio value, cash balance" cannot be satisfied without FR-12's response shape.
+
+Rejected
+Treating Sprint 2's price-stream data alone as sufficient — rejected because cash balance and aggregate portfolio value are portfolio-engine outputs, not price-stream outputs.
+
+Impact
+US-16, Sprint 5 dependency line.
+
+Dependencies
+Sprint 3 (`GET /api/portfolio`).
+
+---
+
+## S7-2-1 | S7-2 | technical-product-manager | 2026-10-09
+Title: Correct watchlist-reuse dependency from Sprint 3 to Sprint 4
 Decided by: agent
-Posted: 10001
+Supersedes: none
+Posted: not posted (not key)
 
-## EP-3-3 | EP-3 | product-manager | 2026-10-04
-Decision: AI watchlist changes apply without confirmation (Q-3, assumption). The constitution's consent rule covers trades only.
-Reason: The user's rule covers trades; watchlist changes involve no money.
-Rejected: Confirm all AI actions.
+Context
+S7-2 AC-4 requires AI-proposed watchlist changes to reuse the identical watchlist validation path used by the manual endpoints (FR-5, FR-34). An earlier draft cited Sprint 3 as the source of that implementation.
+
+Decision
+The watchlist validation/execution logic was actually built in Sprint 4, not Sprint 3; Sprint 7's dependency list and FR-7.6's Source are corrected to Sprint 4.
+
+Example
+`watchlist_changes` entries in the LLM's structured output call the same `add_to_watchlist()`/`remove_from_watchlist()` functions Sprint 4 implemented, including duplicate-add idempotency.
+
+Why
+Misattributing this to Sprint 3 would make Sprint 7 appear ready to start before its real dependency (Sprint 4) ships.
+
+Rejected
+Leaving the Sprint 3 citation uncorrected — rejected because it misstates the dependency graph.
+
+Impact
+S7-2, FR-7.6, Sprint 7 dependency line (critical path implication: Sprint 7 now needs Sprint 4, not just Sprint 3).
+
+Dependencies
+Sprint 3 (trade reuse, FR-7), Sprint 4 (watchlist reuse, FR-5/FR-34).
+
+---
+
+## US-16c-1 | US-16c | technical-product-manager | 2026-10-09
+Title: New story added to cover orphaned FR-18
 Decided by: agent
-Posted: 10002
-
-## EP-1-1 | EP-1 | product-manager | 2026-10-04
-Decision: On real-data provider failure, show stale prices with a marker and do not silently fall back to the simulator (Q-5); trades are blocked while the price is stale.
-Reason: A silent switch would mislead a learner about what is real.
-Rejected: Automatic fallback to the simulator; trading at stale prices with a warning.
-Decided by: user-confirmed
-Posted: 10004
-
-## EP-5-1 | EP-5 | product-manager | 2026-10-04
-Decision: Publish the container port on loopback only (127.0.0.1:8000).
-Reason: v1 has no auth and the user limited access to people on the machine.
-Rejected: idea.md `-p 8000:8000` (all interfaces).
-Decided by: user-confirmed
-Posted: 10005
-
-## EP-3-4 | EP-3 | product-auditor | 2026-10-04
-Decision: The 5-minute proposal expiry keeps running during a stale-price block; the 2% price-move warning shows on the proposal card with a single-click Confirm (Q-24).
-Reason: Keeps Confirm quick while still showing the price move.
-Rejected: Pausing the expiry clock; a second confirmation click.
-Decided by: user-confirmed
-Posted: 10003
-
-## EP-5-2 | EP-5 | product-auditor | 2026-10-04
-Decision: No Origin/CSRF check on mutating endpoints in v1; R-15 is accepted.
-Reason: The portfolio is simulated and access is local only.
-Rejected: An Origin check on confirm and other mutating endpoints.
-Decided by: user-confirmed
-Posted: 10006
-
-## EP-3-5 | EP-3 | product-auditor | 2026-10-04
-Decision: Restates EP-3-4 in a structured format (context, decision, example, why, rejected, impact); no change to the decision.
-Reason: The original comment lacked context for readers who had not followed the interview.
-Rejected: Editing EP-3-4 in place (the log is append-only).
-Decided by: user-confirmed
-Supersedes: EP-3-4
-Posted: 10007
-
-## EP-3-6 | EP-3 | product-manager | 2026-10-04
-Title: Price used when an AI trade is confirmed
-Decided by: agent
-Supersedes: EP-3-1
-Posted: 10008
-Note: restates EP-3-1 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-3-7 | EP-3 | product-manager | 2026-10-04
-Title: Only the Confirm button executes a trade
-Decided by: agent
-Supersedes: EP-3-2
-Posted: 10009
-Note: restates EP-3-2 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-3-8 | EP-3 | product-manager | 2026-10-04
-Title: AI watchlist changes need no confirmation
-Decided by: agent
-Supersedes: EP-3-3
-Posted: 10010
-Note: restates EP-3-3 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-1-2 | EP-1 | product-manager | 2026-10-04
-Title: Stale prices: mark them, block trades, no silent fallback
-Decided by: agent (stale-price block user-confirmed)
-Supersedes: EP-1-1
-Posted: 10011
-Note: restates EP-1-1 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-5-3 | EP-5 | product-manager | 2026-10-04
-Title: Port published on this machine only
-Decided by: user-confirmed
-Supersedes: EP-5-1
-Posted: 10012
-Note: restates EP-5-1 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-5-4 | EP-5 | product-auditor | 2026-10-04
-Title: No origin check in v1
-Decided by: user-confirmed
-Supersedes: EP-5-2
-Posted: 10013
-Note: restates EP-5-2 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## EP-3-9 | EP-3 | product-auditor | 2026-10-04
-Title: Dependencies for EP-3-5
-Decided by: user-confirmed
-Supersedes: EP-3-5
-Posted: 10014
-Note: restates EP-3-5 in the seven-section template (Context, Decision, Example, Why, Rejected, Impact, Dependencies); full text is in the Jira comment.
-
-## Housekeeping | 2026-10-04
-Marked as superseded in Jira (original text kept, edited in place to prepend a SUPERSEDED line): EP-3-1 (10000) by EP-3-6; EP-3-2 (10001) by EP-3-7; EP-3-3 (10002) by EP-3-8; EP-3-4 (10003) by EP-3-5; EP-1-1 (10004) by EP-1-2; EP-5-1 (10005) by EP-5-3; EP-5-2 (10006) by EP-5-4.
-EP-3-5 (10007) edited in place to carry the header line and the Dependencies section; EP-3-9 (10014) marked redundant.
-
-## Sprint planning decisions | 2026-10-04
-Recorded from the Decisions blocks of the eight story-drafting runs. Each entry uses the seven-section template; all are agent decisions unless stated.
-
-## S1-US23-1 | US-23+US-26 | product-manager | 2026-10-04
-Title: Sprint 1 merges two pairs of small stories
-Decided by: agent, assumption not yet confirmed
-Posted: 10015
+Supersedes: none
+Posted: 10088 on TS-3 (2026-10-10)
 
 Context
-EP-5 has five small stories and the sprint is about 7.5 hours.
+FR-18 (P&L chart plotting total portfolio value over time from `GET /api/portfolio/history`) was part of EP-3's FR range but had no story assigned to any sprint in the original dispatch.
 
 Decision
-US-26 (loopback) is built inside US-23 (start and stop scripts), and US-29 (health) inside US-24 (env settings). All four IDs stay on the stories and in Jira labels.
+Add US-16c "P&L History Chart" to Sprint 6 to own FR-18.
 
 Example
-AC-4 (port shows 127.0.0.1:8000) is labelled US-26 and AC-6 (second start creates no second container) is labelled US-23, in one story.
+A line chart below/near the heatmap plotting `portfolio_snapshots.total_value` over time, refreshed as new snapshots are written every 30s.
 
 Why
-Each piece alone is 20 to 40 minutes, so separate stories add hand-off overhead without delivering more.
+Every PRD FR must trace to exactly one sprint story; leaving FR-18 unassigned would leave it unbuilt without anyone noticing until QA.
 
 Rejected
-Five separate stories (too small). One single EP-5 story (too big to estimate or review).
+Assigning FR-18 to Sprint 8 (AI chat frontend) — rejected because it has nothing to do with chat.
 
 Impact
-US-23, US-24, US-25, US-26, US-29; FR-44 to FR-50.
+Sprint 6 gains a sixth story (US-16c); FR-18 now covered.
 
 Dependencies
-US-30 first, then US-25. The two merged stories build in parallel.
+Sprint 3 (`GET /api/portfolio/history`, FR-13).
 
-## S1-US30-1 | US-30 | product-manager | 2026-10-04
-Title: Add a new story for the money-representation decision
-Decided by: agent, assumption not yet confirmed
-Posted: 10016
+---
+
+## US-26-1 | US-26 (Sprint 10) | orchestrator | 2026-10-09
+Title: Renumber Sprint 10's stories to resolve ID collision with Sprint 4's US-26
+Decided by: user-confirmed, via orchestrator fix during sprint-plan drafting
+Supersedes: none
+Posted: 10081 on TS-1 (2026-10-10)
 
 Context
-The constitution has an open TODO on money representation (integer cents or Decimal) and the PRD has no story for it, yet the database must store cash in Sprint 1.
+Sprint 4's watchlist-removal story and Sprint 10's backend-pytest story were both independently assigned the ID US-26 by different drafting dispatches.
 
 Decision
-Add US-30 under EP-5 with testable criteria: the ADR names the choice, the SQLite type, the API wire format, the rounding rule and the constitution text to amend. It is built first.
+Sprint 10's four stories renumbered: US-26→US-30 (backend pytest), US-27→US-31 (frontend component tests), US-28→US-32 (full Playwright E2E), US-29→US-33 (container-restart durability). Sprint 4 keeps US-26 (watchlist removal).
 
 Example
-If the ADR picks integer cents, $10,000.00 is stored as 1000000, and 0.3333 shares at $100.01 rounds half-up to 3333 cents.
+Sprint 10's spec file references US-30 through US-33, not US-26 through US-29.
 
 Why
-The cash column type has to be settled before the schema is written, or the decision would be made implicitly in code.
+Sprint 4's US-26 was assigned first (within the epic's own US-n sequence, EP-1); Sprint 10's quality-gate stories have no epic-level ID claim and were free to renumber.
 
 Rejected
-Leave it inside US-25 (no review point). Defer to EP-2 (needs a migration).
+Renumbering Sprint 4's story instead — rejected because EP-1's story IDs (US-1 through US-5, plus the add-on US-26 for watchlist removal) are closer to the PRD's own epic-level numbering convention.
 
 Impact
-US-25 (schema), EP-2 stories US-8 to US-12, FR-15, FR-22, NFR-3, R-10, constitution principle IV.
+Sprint 10's story IDs (US-30-33), its spec file, and any cross-references in Sprint file text.
 
 Dependencies
-Blocks US-25. Feeds the constitution amendment, which the user approves.
+None introduced.
 
-## S1-US25-1 | US-25 | product-manager | 2026-10-04
-Title: Sprint 1 checks the seed at database level
-Decided by: agent, assumption not yet confirmed
-Posted: 10017
+---
+
+## US-4-1 | US-4 | product-manager | 2026-10-09
+Title: Duplicate watchlist add stays idempotent 200, skips Massive validation
+Decided by: user-confirmed (2026-10-09, PRD interview)
+Supersedes: none
+Posted: 10076 on TS-1 (2026-10-10)
 
 Context
-FR-1 and FR-13 pass criteria mention what the first start shows, but the screens and endpoints that show it come in later sprints.
+FR-5's duplicate-watchlist-add behavior and whether Massive validation runs on a duplicate were both open PRD questions.
 
 Decision
-For Sprint 1, seeded and persisted are checked by querying the SQLite file and by an automated init test. The screen-level check moves to the sprints that add the read endpoints.
+Adding a ticker already on the watchlist returns 200 as an idempotent no-op, and the Massive lookup/validation call is skipped entirely in that case.
 
 Example
-After first start, a query for tickers returns the 10 default ones; after a stop and start it returns the same 10.
+Adding "AAPL" twice in Massive mode returns 200 both times, with only one Massive API call made (on the first add).
 
 Why
-It tests the real persistence path without pulling API and UI work into a skeleton sprint.
+Avoids a redundant/wasteful API call and a confusing error for a ticker that's already successfully tracked.
 
 Rejected
-A temporary read endpoint (throw-away code). Skipping the check until EP-1 (leaves FR-1 and FR-24 unverified for several sprints).
+Always validating via Massive even for existing tickers — rejected as unnecessary API usage with no user benefit.
 
 Impact
-US-25 AC-1 to AC-4 and AC-9; FR-1, FR-13, FR-24. Screen-level checks follow in US-1 and US-11.
+FR-5, FR-4.7/4.8 (Sprint 4), EC-6.
 
 Dependencies
-US-1 (Sprint 2) and US-11 (Sprint 3) complete the criteria.
+None.
 
-## S1-US25-2 | US-25 | product-manager | 2026-10-04
-Title: An empty database means no schema or seed marker
-Decided by: agent, assumption not yet confirmed
-Posted: 10018
+---
+
+## US-3-1 | US-3 | product-manager | 2026-10-09
+Title: Massive rate-limit handling resolved as skip-cycle-retry-next-poll (scheduled polls only)
+Decided by: user-confirmed (2026-10-09; narrowed 2026-10-09 after product-auditor round 1 flagged the wording as ambiguous against add-time behavior)
+Supersedes: none (narrows this entry's own original wording — see below)
+Posted: 10077 on TS-1 (2026-10-10)
 
 Context
-FR-1 seeds on an empty DB, but the PRD does not say whether a database with an empty watchlist or a zero-byte file counts as empty.
+EC-9 (Massive/Polygon rate-limit handling) was an open PRD question with no specified behavior. This entry originally said "poll/lookup," which the product-auditor's round-1 spec audit correctly flagged as contradicting Sprint 4's separately-resolved add-time behavior (see US-4-2 below). The split is confirmed intentional, not a conflict: this entry is narrowed to scheduled polls only.
 
 Decision
-Seed only when the schema or seed marker is missing. A zero-byte file counts as new and is seeded. Seeding runs in one transaction.
+For a **scheduled background poll** specifically, if the Massive call is rate-limited, the system skips that cycle and retries on the next scheduled poll, with no error surfaced to the user. (An add-time lookup during `POST /api/watchlist` is a separate case — see US-4-2: it returns an immediate 400, not a silent skip.)
 
 Example
-A learner removes all 10 tickers and restarts: nothing is re-added and cash is untouched. Deleting the DB file reseeds $10,000.00 and 10 tickers.
+A rate-limited scheduled poll at t=15s simply doesn't update the cache; the next poll at t=30s (or per-tier interval) proceeds normally. This does NOT apply to a user clicking "add ticker" and hitting a rate limit on that specific lookup call — that case returns 400 (US-4-2).
 
 Why
-Reseeding because a table is empty would undo the learner's own choices and could overwrite cash.
+Background polling is invisible to the user, so silently waiting for the next cycle is harmless; an explicit user action (adding a ticker) deserves immediate feedback if it can't be validated right now, so it gets a 400 instead.
 
 Rejected
-Reseed when the watchlist is empty (overrides the learner). Fail on a zero-byte file (needlessly hostile).
+Surfacing a degraded-state error for scheduled polls — rejected as unnecessary complexity for a transient, self-resolving condition the user never directly observes.
 
 Impact
-US-25 AC-3, AC-4, AC-7; FR-1, FR-13, FR-24, FR-46.
+FR-4.5 (Sprint 4, scheduled polls only — now explicitly scoped), EC-9.
 
 Dependencies
-Relies on US-30. Affects US-2 (removing every ticker must stay valid).
+US-4-2 (add-time lookup rate-limit behavior — the two decisions are intentionally different, not contradictory).
 
-## S2-US1-1 | US-1..US-5 | product-manager | 2026-10-04
-Title: Sprint 2 keeps five small stories
-Decided by: agent, assumption not yet confirmed
-Posted: 10019
+---
+
+## S4-FR-4.16-1 | S4 | technical-product-manager / product-auditor round 2 (via Sprint 2's audit) | 2026-10-09
+Title: Factory wires Massive branch to real MassiveMarketDataProvider construction
+Decided by: user-confirmed (2026-10-09)
+Supersedes: none
+Posted: 10078 on TS-1 (2026-10-10)
 
 Context
-The brief asked for 2 to 4 stories and EP-1 has five in scope. Two (label, connection indicator) take about an hour each.
+Sprint 1's factory placeholder on the Massive branch (backend/market_data/factory.py) said "implemented in Sprint 4" but Sprint 4's original spec never claimed that file or that call site; Sprint 2 (PASSED) wired only the no-key/simulator branch and explicitly left the Massive branch as "unchanged — Sprint 4's branch." This gap was discovered during Sprint 2's round-2 audit.
 
 Decision
-Keep US-1 to US-5 as separate stories, with US-1 and US-2 the substantial ones. No merged IDs.
+Sprint 4 owns writing the Massive branch's real construction call in get_market_data_provider(cache), using the exact cache: PriceCache signature Sprint 2 already established.
 
 Example
-US-3 about 1 hour, US-5 about 1.5 hours, US-4 about 1.5 hours, US-1 about 3 hours, US-2 about 2.5 hours, about 9.5 hours at the upper end, so US-3 and US-5 move to Sprint 3 first if time runs short.
+`if key: return MassiveMarketDataProvider(api_key=key, tier=tier, cache=cache)` replaces the Sprint 1 placeholder comment; the no-key branch (`return SimulatorMarketDataProvider(cache=cache)`) is untouched.
 
 Why
-Merging would break the PRD-to-Jira ID mapping, and the two small stories are cheap to defer.
+Avoids a cross-sprint gap where no spec ever specified the Massive branch's actual construction call, despite Sprint 1's comment implying Sprint 4 would write it.
 
 Rejected
-Merge US-3 into US-4 (hides the label). Merge US-5 into US-1 (makes US-1 too large). Drop US-5 now (stale marking is needed before trade blocking).
+Leaving it implicit/unspecified (the original state) — rejected because it left a load-bearing call site with no owning spec, discovered only during Sprint 2's round-2 audit. Also rejected: assigning it to Sprint 2 instead (keeps factory.py edits split by logical branch rather than by file, and Sprint 2 would have needed Massive's constructor shape it has no other reason to know).
 
 Impact
-US-1 to US-5, EP-1. The sprint may overrun its 7.5 hours.
+Sprint 4's Touches now includes backend/market_data/factory.py (Massive branch only); new FR-4.16, AC-4.12, TC-4.21 added to sprint-4.md. No change to Sprint 2's spec (already PASSED) or to the factory's public signature. planning/sprint.md's Sprint 4 Touches line updated to match.
 
 Dependencies
-Sprint 3 and 4 trade-blocking stories need US-5's stale state.
+Sprint 2 §3.6 (factory signature get_market_data_provider(cache: PriceCache)); Sprint 1 (original placeholder, now superseded).
 
-## S2-US3-1 | US-3 | product-manager | 2026-10-04
-Title: Sprint 2 shows only 'Simulated prices'
-Decided by: agent, assumption not yet confirmed
-Posted: 10020
+---
+
+## US-4-2 | US-4 | technical-product-manager / product-auditor round 1 | 2026-10-09
+Title: Add-time Massive lookup rate-limit returns 400, distinct from scheduled-poll behavior
+Decided by: user-confirmed (2026-10-09, resolving product-auditor round-1 finding F3)
+Supersedes: none
+Posted: 10079 on TS-1 (2026-10-10)
 
 Context
-A non-empty MASSIVE_API_KEY means real data, but real mode is built in Sprint 4. Until then a user could set the key and expect real prices.
+Sprint 4's spec (FR-4.9a) gave an add-time Massive lookup rate-limit the same 400 "unresolved" treatment as an unresolvable ticker, which appeared to contradict US-3-1's "poll/lookup... skip and retry silently" wording. The product-auditor's round-1 audit (finding F3) flagged this as an unreconciled conflict between two written sources.
 
 Decision
-Until Sprint 4 the backend always runs the simulator and the label always reads 'Simulated prices', even with the key set. The label comes from the backend's reported mode.
+A rate-limited add-time Massive lookup call (during `POST /api/watchlist`) returns the same 400 `{"error": ...}` as an unresolvable ticker — not a silent skip/retry. This is confirmed as intentionally different from the scheduled-poll case (US-3-1).
 
 Example
-With MASSIVE_API_KEY=abc123 set, prices still come from the simulator and the UI shows 'Simulated prices' and 'Change since start'.
+A user adds "XYZ" and the Massive lookup call for it is rate-limited at that exact moment: the endpoint returns 400, same shape as if "XYZ" simply didn't resolve. The user can retry the add.
 
 Why
-Constitution principle III forbids presenting simulated data as real.
+An explicit user-initiated action should get immediate, honest feedback rather than appearing to hang or silently fail with no visible outcome.
 
 Rejected
-Show 'Real market data' when the key is set (a lie while the simulator runs). Fail start-up when the key is set (keys must stay optional).
+Treating it identically to the scheduled-poll case (silent skip, no error) — rejected because the user is actively waiting for a response to their add action, unlike a background poll they never see.
 
 Impact
-US-3 AC-1 to AC-3; FR-3 and the real half of FR-8 complete in Sprint 4.
+FR-4.9a, EC-4.1a (Sprint 4 spec, already written). US-3-1 narrowed to scheduled-polls-only to remove the apparent contradiction.
 
 Dependencies
-US-1 (mode field), US-7 in Sprint 4.
+US-3-1 (the scheduled-poll counterpart this decision is distinguished from).
 
-## S2-US5-1 | US-5 | product-manager | 2026-10-04
-Title: Simulator staleness is tied to a dropped stream
-Decided by: agent, covered by PRD approval
-Posted: 10021
+---
+
+## US-1-1 | US-1 | product-manager | 2026-10-09
+Title: GBM correlation resolved as simple sector grouping
+Decided by: user-confirmed (2026-10-09)
+Supersedes: none
+Posted: 10080 on TS-1 (2026-10-10)
 
 Context
-FR-7 says a price is stale in either mode when the stream is disconnected, and the simulator is otherwise never stale.
+FR-2's "correlated moves across related tickers" had no defined ticker grouping or correlation strength anywhere in the PRD or idea doc.
 
 Decision
-In Sprint 2 the UI marks all prices stale (text marker, not colour alone) while the stream is disconnected, keeps last known prices and clears the markers on reconnect. No other staleness rule exists this sprint.
+Group the ten seed tickers into informal sectors with soft correlation: tech (AAPL, GOOGL, MSFT, AMZN, META, NVDA), finance (JPM, V), auto (TSLA, singleton), media (NFLX, singleton). Same-sector moves are biased to share direction more often than chance — a best-effort AC, not a precise statistical target.
 
 Example
-The backend stops for 20 seconds: the dot turns red 'Disconnected' and AAPL still shows 189.40 with 'stale'. After restart the dot turns green and 'stale' disappears.
+On a given update cycle, if AAPL moves up, GOOGL/MSFT/AMZN/META/NVDA are more likely (not certain) to also move up that cycle.
 
 Why
-It follows FR-7 and principle III: stale prices are marked, never zeroed.
+Satisfies FR-2's "correlated" requirement without inventing an unfounded precise correlation coefficient.
 
 Rejected
-Blank prices on disconnect (loses information, risks a 0). Never marking stale in the simulator (contradicts FR-7).
+Dropping the correlation requirement for v1 (fully independent GBM) — rejected since FR-2 explicitly requires it; the sector-grouping approach satisfies it without overengineering.
 
 Impact
-US-5 AC-5 to AC-7; later trade-blocking stories reuse the same state.
+FR-2.2 (Sprint 2, US-1).
 
 Dependencies
-US-1 (stream), US-4 (price cell), Sprint 3 and 4 trade stories.
+None.
 
-## S2-US2-1 | US-2 | product-manager | 2026-10-04
-Title: Held-ticker streaming is tested with a fixture position
-Decided by: agent, assumption not yet confirmed
-Posted: 10022
+---
+
+## US-6-1 | US-6 | technical-product-manager | 2026-10-09
+Title: Successful trade response returns the executed-trade record
+Decided by: user-confirmed, confirmed by the user on 2026-10-09
+Supersedes: none
+Posted: 10082 on TS-2 (2026-10-10)
 
 Context
-FR-4 needs an unwatched ticker with an open position, but positions are created by trading in Sprint 3.
+PRD FR-6 specifies that `POST /api/portfolio/trade` executes `{ticker, quantity, side}` market orders but names no success response body. The trade bar (Sprint 6) needs the fill price to confirm the trade, and Sprint 7 reuses the same trade action for AI-issued trades.
 
 Decision
-Sprint 2 builds the rule that prices continue for tickers with open positions and tests it by inserting a position row directly. No trade endpoint is built here.
+A successful trade returns HTTP 200 with the executed-trade record `{ticker, side, quantity, price, executed_at}`, mirroring idea.md §9's `trades_executed` element shape plus `executed_at`.
 
 Example
-A test inserts a TSLA position (5 at average cost 200), unwatches TSLA and checks that price events continue and the position is unchanged.
+Buying 10 AAPL filled at $190.00 returns `{"ticker":"AAPL","side":"buy","quantity":10.0,"price":190.0,"executed_at":"2026-10-09T12:00:00.000Z"}`.
 
 Why
-It keeps the stream rule in the sprint where the stream lives, without pulling EP-2 forward.
+idea.md §9's `trades_executed` element is the only in-source executed-trade shape; reusing it keeps manual and AI trade confirmations visually identical.
 
 Rejected
-Defer FR-4 to Sprint 3 (the stream rule would need rework). Build a trade endpoint now (scope creep).
+Returning the full updated portfolio (heavier — Sprint 6 refetches `GET /api/portfolio` anyway); returning an empty 200/204 (loses the fill price the trade bar needs).
 
 Impact
-US-2 AC-7; FR-4, FR-26. Sprint 3 re-tests through real trades.
+FR-3.1, FR-3.2, AC-3.1, TC-3.9.
 
 Dependencies
-US-1, and Sprint 3 stories US-8 and US-12.
+A4 (portfolio shape); Sprint 6 US-15; Sprint 7 S7-2.
 
-## S2-US2-2 | US-2 | product-manager | 2026-10-04
-Title: How the ticker format rule is read
-Decided by: agent, covered by PRD approval
-Posted: 10023
+---
+
+## US-8-1 | US-8 | technical-product-manager | 2026-10-09
+Title: Uniform error-message text pinned in the one shared validation module
+Decided by: user-confirmed, confirmed by the user on 2026-10-09
+Supersedes: none
+Posted: 10083 on TS-2 (2026-10-10)
 
 Context
-FR-5 says 1 to 5 letters A-Z with at most one hyphen between letters; the user answered '1 to 5 letters with -'.
+PRD FR-35 requires one `{"error": ...}` body with identical text between the trade bar and AI responses; idea.md gives one exemplar (`"Insufficient cash: requires $12,500.00, have $3,200.00"`) but no text for the other rejection cases.
 
 Decision
-After trimming and upper-casing, a ticker has 1 to 5 letters in total and either no hyphen or exactly one hyphen with a letter on each side. Anything else returns 400.
+Five literal error strings exist as constants only inside `backend/trading/validation.py`: side, quantity, unknown ticker, insufficient cash (money as `$#,###.##`), insufficient shares (quantities as `str(float)`).
 
 Example
-BRK-B is accepted. ABCDE-F (6 letters), A-B-C, -A and A- are rejected.
+Selling 15 AAPL while holding 10 returns `{"error":"Insufficient shares: cannot sell 15.0 of AAPL, only 10.0 held"}`; an AI-proposed identical sell in Sprint 7 returns the exact same string.
 
 Why
-It matches the user's answer literally and makes the boundaries testable. The reading is the author's interpretation, flagged in the PRD.
+FR-35 demands byte-identical reuse across paths; pinning the text makes Sprint 7's reuse mechanical and the trade bar's error display deterministic.
 
 Rejected
-Counting the hyphen toward the 5 (rejects ABCD-E). Allowing digits or dots (not what the user said).
+Free-form per-endpoint error text (violates FR-35); putting the strings in the route layer (duplicates the rules, violating Constitution Principle II).
 
 Impact
-US-2 AC-4; FR-5.
+FR-3.6, FR-3.7, FR-3.13, FR-3.15, AC-3.8, AC-3.10, TC-3.1..3.3, TC-3.15..3.17, EC-3.6..3.9.
 
 Dependencies
-Sprint 4 (real-data validation) is separate.
+US-8 shared validation module; Sprint 7 S7-2.
 
-## S3-US8-1 | US-8 | product-manager | 2026-10-04
-Title: Order of validation checks on a trade
-Decided by: agent, assumption not yet confirmed
-Posted: 10024
+---
+
+## US-8-2 | US-8 | technical-product-manager | 2026-10-09
+Title: Invalid side / non-positive quantity rejected with 400
+Decided by: user-confirmed, confirmed by the user on 2026-10-09
+Supersedes: none
+Posted: 10084 on TS-2 (2026-10-10)
 
 Context
-A trade request can break several rules at once, and the PRD does not say which error comes first.
+FR-6 defines the input contract `{ticker, quantity, side}`; Sprint 1's schema has `CHECK (side IN ('buy','sell'))` and REAL quantities, but no source states how the endpoint treats `side="hold"` or `quantity` 0 or negative.
 
 Decision
-Checks run in this order: input format, quantity rules, price usable, then holdings or cash. The first failure is returned and nothing changes.
+The endpoint rejects such requests with 400 and the pinned messages (`"Side must be 'buy' or 'sell'"`, `"Quantity must be greater than 0"`), with no state change.
 
 Example
-A buy of -1 AAPL while AAPL has no price and cash is $0.00 returns the quantity error, not 'price is stale' or 'insufficient cash'.
+`POST /api/portfolio/trade` `{"ticker":"AAPL","quantity":0,"side":"buy"}` returns 400 `{"error":"Quantity must be greater than 0"}`.
 
 Why
-Cheap input checks come first and the price check comes before any balance check, matching the confirm-time order in the proposal rules, so manual and AI trades behave the same.
+Safe default consistent with PRD FR-14 (reject invalid trades visibly with no partial change); prevents the schema CHECK from surfacing as a raw, non-uniform DB error.
 
 Rejected
-Return all errors at once (the PRD defines one error shape). Check cash first (it would use an unreliable price).
+Silently ignoring the invalid field (hides user error); letting the DB CHECK raise (non-uniform error shape, crashes the request path).
 
 Impact
-US-8, US-9 (AC-10), FR-15 to FR-17, FR-19, FR-31; a test fixes the order.
+FR-3.15, EC-3.6, EC-3.7, TC-3.5, TC-3.6.
 
 Dependencies
-Sprint 4 adds the stale check inside the same step; Sprint 5 confirm reuses it.
+A3 (message text); Sprint 1 schema CHECK.
 
-## S3-US8-2 | US-8 | orchestrator (sprint planning brief) | 2026-10-04
-Title: One 'is the price usable' check in the trade path
-Decided by: agent, assumption not yet confirmed; the drafting agent labelled this 'user-confirmed' in error, the user never confirmed it
-Posted: 10025
+---
+
+## US-9-1 | US-9 | technical-product-manager | 2026-10-09
+Title: Portfolio and history response shapes pinned
+Decided by: user-confirmed, confirmed by the user on 2026-10-09
+Supersedes: none
+Posted: 10085 on TS-2 (2026-10-10)
 
 Context
-The stale-price block (FR-7) belongs to Sprint 4, but Sprint 3 builds the trade path first.
+PRD FR-12/FR-13 define the content of `GET /api/portfolio` and `GET /api/portfolio/history` but not the JSON keys or ordering; five later sprints consume these shapes.
 
 Decision
-The trade path calls one function, is_price_usable(ticker), once before any state change. In Sprint 3 it returns false only when no price exists, with the error 400 'price is stale'.
+Shapes pinned in spec §3.2/§3.3: snake_case keys mirroring the schema columns; positions sorted alphabetically by ticker; history as `[{total_value, recorded_at}, ...]` ascending by `recorded_at`.
 
 Example
-In Sprint 4 a provider failure makes is_price_usable('AAPL') false, so a buy returns 400 with no change to the trade code.
+After buying 10 AAPL at $190, `GET /api/portfolio` returns `{"cash_balance":8100.0,"total_value":10000.0,"positions":[{"ticker":"AAPL","quantity":10.0,"avg_cost":190.0,"current_price":190.0,"unrealized_pnl":0.0}]}`.
 
 Why
-It avoids reworking the trade path later and keeps one place that decides whether a price can be traded on.
+A stable contract stops Sprint 5 (header), Sprint 6 (positions table, P&L chart) and Sprint 7 (context assembly) from each inventing their own keys and ordering.
 
 Rejected
-Inline stale checks in each endpoint (they would drift apart). Building the stale logic now (needs Sprint 4's provider state).
+camelCase keys (no source uses them; the schema is snake_case); unsorted positions (order-dependent rendering); descending history (breaks the natural chart x-axis).
 
 Impact
-US-8 AC-6, US-9 AC-8; FR-7, FR-19, FR-31, FR-53.
+FR-3.1b, FR-3.8, AC-3.4, AC-3.13, TC-3.13/3.14/3.25, EC-3.15, EC-3.16.
 
 Dependencies
-Sprint 4 (FR-7); Sprint 5 confirm uses the same function.
+A5 (trade body); Sprints 5, 6, 7.
 
-## S3-US8-3 | US-8 | product-manager | 2026-10-04
-Title: The server sets the trade origin
-Decided by: agent, assumption not yet confirmed
-Posted: 10026
+---
+
+## US-10-1 | US-10 | technical-product-manager | 2026-10-09
+Title: No epsilon in the cash-eligibility comparison
+Decided by: agent (internal engineering — D7)
+Supersedes: none
+Posted: not posted (not key)
 
 Context
-FR-14 requires each trade record to carry an origin (manual or ai_confirmed). A client that could set it could fake 'ai_confirmed' and corrupt the confirm-rate readout.
+PRD EC-2 says a buy with exactly enough cash succeeds with `cash_balance = 0.0`; float math could make an "exactly enough" buy fail or leave a residue if an epsilon or rounding is introduced.
 
 Decision
-The execute function takes origin as an internal argument. The manual endpoint always passes 'manual' and ignores any client-sent value. 'ai_confirmed' is passed only by the confirm path in EP-3.
+The cash check is raw `cost > cash_balance` rejects / `cost == cash_balance` passes, with no epsilon anywhere in eligibility; tests use exactly-representable values so `cash_balance == 0.0` is literal.
 
 Example
-A POST to the manual trade endpoint with origin 'ai_confirmed' stores a trade with origin 'manual'.
+Buying 50 V at $200.00 with $10,000.00: `50.0 × 200.0 == 10000.0` exactly, trade succeeds, cash ends at 0.0.
 
 Why
-It protects the count of AI trades and keeps manual and AI trades distinguishable.
+Matches PRD EC-2's literal wording; an epsilon would make "exactly 0.0" un-testable and could silently accept near-overdrafts.
 
 Rejected
-Accept origin from the request body (spoofable). Add the field only in EP-3 (old trades would need migration).
+An epsilon tolerance (e.g. `|cost - cash| < 1e-9`) — obscures the EC-2 guarantee; rounding cost to cents before comparing (invents a money rule no source states).
 
 Impact
-US-8 AC-1, AC-8; FR-14, FR-31, FR-43; goal G-2; constitution principle I.
+FR-3.11, AC-3.2, TC-3.4, TC-3.19, EC-3.3.
 
 Dependencies
-Sprint 5 confirm, Sprint 7 trend readout.
+PRD EC-2; D3 (single-transaction isolation under `BEGIN IMMEDIATE`).
 
-## S3-US10-1 | US-10 | product-manager | 2026-10-04
-Title: Position values are rounded once for the totals
-Decided by: agent, assumption not yet confirmed
-Posted: 10027
+---
+
+## S3-REV-1 | sprint-3-spec-revise | technical-product-manager | 2026-10-09
+Title: Resolve auditor findings S3-F1..S3-F6
+Decided by: agent (revise round, ordered by product-auditor FAIL; A3–A6 user-confirmed, untouched)
+Supersedes: none
+Posted: not posted (not key)
 
 Context
-FR-22 says totals reconcile to the cent but not where rounding happens when quantity has 4 decimals and prices have cents.
+Round-1 audit of the Sprint 3 spec returned FAIL with six findings (S3-F1 P1, F2–F4 P2, F5–F6 P3), all owned by technical-product-manager. Revise mode applied each verbatim without reopening user-confirmed decisions.
 
 Decision
-Each position value (quantity times price) is rounded half-up to the cent once, then added to cash. Average cost keeps full precision.
+All six findings folded into planning/specs/sprint-3.md via targeted edits. D8 (new §9 decision) formalizes the unconstrained parse layer; TC-3.29/TC-3.30 make 400-not-422 and unchanged-state observable at the HTTP layer.
 
 Example
-0.3333 shares at $10.01 is $3.336333, shown as $3.34. With $9,996.66 cash the total is $10,000.00 and the displayed rows add up to it.
+A fresh-seed client sends `POST /api/portfolio/trade {"ticker":"AAPL","quantity":1.0,"side":"hold"}` → route returns 400 `{"error": "Side must be 'buy' or 'sell'"}` (pinned A6) with cash 10000.0, 0 positions/trades/snapshots — identical to what the future AI executor gets in Sprint 7.
 
 Why
-Displayed rows then add up to the displayed total, which is what reconciling to the cent means to a learner.
+Constitution Principle II (one shared validation path): a strict request schema would split rejection between FastAPI 422 and validate_trade 400 and let the pinned A6 messages diverge.
 
 Rejected
-Round only the grand total (rows would not add up). Truncate (conflicts with half-up in FR-15).
+Pydantic `Literal`/`Field(gt=0)` on the request model; router-level startup/shutdown event handlers; TC-3.8 scanning test files; letting Sprint 3's zero-quote guard masquerade as the durable Sprint 4 policy; silently inheriting ticker-case conventions into Sprint 6.
 
 Impact
-US-10 AC-5, AC-6; FR-15, FR-22, NFR-3, R-10; constitution principle IV.
+Engineer builds a schema-free route deferring all semantic validation to validate_trade; QA can assert route-level 400 bodies; Sprint 6 (UI) and Sprint 4 (watchlist normalization / EC-11 policy) carry forward the noted decisions.
 
 Dependencies
-The money ADR (US-30); US-8 uses the same rounding.
+Sprint 1 schema (users_profile.id='default'), Sprint 2 app wiring, Sprint 4 backend/watchlist/**, Sprint 6 frontend, Sprint 7 AI executor.
 
-## S3-US11-1 | US-11+US-12 | product-manager | 2026-10-04
-Title: US-11 and US-12 are built as one work package
-Decided by: agent, assumption not yet confirmed
-Posted: 10028
+Addressing
+S3-F1..S3-F6.
+
+---
+
+## US-6-2 | US-6 | technical-product-manager | 2026-10-09
+Title: Non-numeric or missing `quantity` rejects with the pinned 400 message, not a 422
+Decided by: user-confirmed (2026-10-09, S3-F10)
+Supersedes: none
+Posted: 10086 on TS-2 (2026-10-10)
 
 Context
-The brief asks for 2 to 4 stories and EP-2 has five. US-11 and US-12 are each small.
+The auditor's S3-F10 asked what happens when a trade request's `quantity` is missing (field absent) or non-numeric (`"abc"`). The D8 choice removes strict Pydantic constraints so FastAPI does not 422; the rejection has to come from the shared validation path.
 
 Decision
-Keep both IDs as separate stories (own criteria, own Jira item) but schedule them together as one package of about 1.5 hours.
+`POST /api/portfolio/trade` returns HTTP 400 `{"error": "Quantity must be greater than 0"}` — the pinned A6 constant imported from `backend.trading.validation` and compared programmatically — for a missing or non-numeric `quantity`, and NOT a framework 422. No new pinned string is added. The uniform 400 `{"error"}` body remains the ONLY rejection shape for any invalid input. Mechanically, the unconstrained parse maps an unparseable/missing quantity to a non-positive value before `validate_trade`, so the single `quantity <= 0` rule emits the pinned message and no parallel rule exists.
 
 Example
-One test stops and restarts the container with TSLA held and unwatched, covering US-11 AC-1 and US-12 AC-7 together.
+`POST /api/portfolio/trade` with `{ticker:"AAPL", side:"buy"}` (no `quantity`) and with `{ticker:"AAPL", quantity:"abc", side:"buy"}` each return `400 {"error": "Quantity must be greater than 0"}`; cash stays 10000.0 and 0 positions, 0 trades, 0 snapshots are written.
 
 Why
-It keeps the PRD's IDs and fits the 7.5-hour sprint.
+Keeps the single-shared-validation-path principle (Constitution II) intact for parse-level bad input, keeps error text byte-identical between manual and future AI-originated trades, and preserves the uniform `{"error"}` body as the only rejection shape (FR-3.5, FR-3.6).
 
 Rejected
-Merge them into one ID (breaks the PRD mapping). Give each its own sprint (too little work).
+Letting FastAPI/Pydantic emit 422 `{"detail": ...}` for parse failures (bypasses the shared path and the pinned messages); adding a new pinned string such as "Quantity must be a number" (scope — the A6 constant already covers non-positive, and no new constant was authorized).
 
 Impact
-US-11, US-12; FR-4, FR-24, FR-25, FR-26.
+FR-3.15, FR-3.5, FR-3.6, EC-3.17, AC-3.10, TC-3.31, §3.1; extends A6 and D8; §7 row VI coverage text.
 
 Dependencies
-US-8 and US-10 first; Sprint 2 supplies the watchlist.
+A3/A6 pinned messages, D8 unconstrained parse, S3-F4 programmatic-import convention, Sprint 7's reuse of `validate_trade`.
 
-## S4-US5-1 | US-5 | product-manager | 2026-10-04
-Title: A stale price means the whole provider poll failed
-Decided by: agent, assumption not yet confirmed
-Posted: 10029
+---
+
+## US-6-3 | US-6 | technical-product-manager | 2026-10-09
+Title: Router registration in `app/main.py` is a single include line
+Decided by: user-confirmed (2026-10-09, S3-F7)
+Supersedes: none
+Posted: 10087 on TS-2 (2026-10-10)
 
 Context
-FR-7 says a price is stale when the last provider poll failed, but not what happens when the provider answers and one ticker is missing.
+The spec previously stated `app/main.py` was Sprint 2's file and NOT edited this sprint. The orchestrator amended `planning/sprint.md`'s Sprint 3 Touches to add `app/main.py` (one-line `app.include_router(portfolio_router)` include) as the user-approved exception, so the spec had to name that registration mechanism.
 
 Decision
-A poll counts as failed only when the whole request fails (timeout, network error, HTTP 4xx or 5xx including 429, unparseable body). A failed poll marks every real-mode price stale. A poll that succeeds but omits a ticker leaves that ticker with its last value or 'no price'. The next successful poll clears the marks.
+`/api/portfolio/*` routes register via a SINGLE `app.include_router(portfolio_router)` call in `app/main.py` — exactly one line, nothing else in that file. The router itself is defined in `backend/portfolio/routes.py`. The exception is carried explicitly in the spec's Touches, §3.6, §3.7, §8 and D4.
 
 Example
-At 10:00:00 the provider returns 429: all 10 tickers show their old prices with 'stale', and a buy of AAPL returns 400 'price is stale'. At 10:00:15 the poll succeeds and the marks clear.
+The only change to `app/main.py` this sprint is one added line: `app.include_router(portfolio_router)`; every other line (app lifespan, existing routers) is untouched, and `backend/portfolio/routes.py` holds the three `/api/portfolio*` endpoint definitions and the lazily-started snapshot task.
 
 Why
-It matches the PRD wording literally, is testable with one fake-provider switch, and errs on the safe side by blocking trades when the provider is unhealthy.
+FastAPI mounts routers only at the app object; the user approved this exact one-line exception, so the snapshot loop can still be lazy-started from the first `/api/portfolio*` request (no router-level startup event exists) while keeping Sprint 2's ownership boundary otherwise intact.
 
 Rejected
-Per-ticker staleness by age (needs a threshold the PRD does not define). Per-ticker error tracking (more states for a 7.5-hour sprint).
+Registering routes without touching `app/main.py` (not possible for an `APIRouter` in this layout); moving the app-level lifespan into Sprint 3 (would break Sprint 2 ownership); any multi-line edit to `app/main.py`.
 
 Impact
-US-5 AC-1, AC-2, AC-7; US-7 edge case; FR-7; the stale-price test.
+Header Touches, §3.6, §3.7, §8 bullet, D4; Sprint 2 main.py ownership boundary; Sprint 4+ follow the same include pattern for `backend/watchlist/**`.
 
 Dependencies
-US-7 (poll loop), the Sprint 5 confirm story, and the real-data failure ADR.
+Sprint 2 `app/main.py` (lifespan/state wiring), Sprint 1 project layout, D4 (lazy snapshot task + task-handle cancel).
 
-## S4-US5-2 | US-5 | product-manager | 2026-10-04
-Title: The stale-price block lives in the shared trade path
-Decided by: agent, assumption not yet confirmed
-Posted: 10030
+---
+
+## US-8-3 | US-8 | technical-product-manager | 2026-10-10
+Title: Execute_trade signals a rejected trade with a typed TradeRejectedError
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10090 on TS-16 (2026-10-10)
 
 Context
-FR-7 requires manual trades and Confirm to be blocked, but Confirm belongs to EP-3, a later sprint.
+Sprint 7's chat executor must tell a rejected trade from an unexpected failure, but Sprint 3 only said the route returns 400.
 
 Decision
-The stale or missing price check is implemented once in the shared trade path and returns 400 'price is stale' with no state change. Sprint 4 tests it through the manual trade endpoint and by calling the path directly; the Confirm behaviour is tested in Sprint 5.
+`execute_trade` rolls back and raises `TradeRejectedError` (defined once in `backend/trading/validation.py`, `.message` = the exact `validate_trade` string); any other exception propagates unwrapped. The route returns 400 `{"error": exc.message}`.
 
 Example
-With the provider failing, a buy of 5 AAPL returns 400 and cash stays $10,000.00. Later, Confirm calls the same path and gets the same 400 while the proposal stays pending.
+Selling 15 AAPL while holding 10 raises `TradeRejectedError` with `Insufficient shares: cannot sell 15.0 of AAPL, only 10.0 held`; the route and the AI chat show the identical text.
 
 Why
-One copy of the rule, and manual and confirmed trades share one path.
+A caller branches on exception type instead of parsing text, and the single validation path (Constitution II) stays in one module.
 
 Rejected
-Build a Confirm stub now (pulls EP-3 in). Check staleness in the route handler only (Confirm would need its own copy).
+Returning an error string or tuple (sentinel checks); catching bare `Exception` in the route; defining the class in `service.py`.
 
 Impact
-US-5 AC-6, AC-11, AC-12; FR-7, FR-31, FR-34a; the future Confirm story.
+Sprint 3 FR-3.16, FR-3.17, AC-3.19 to AC-3.21, EC-3.18, TC-3.32 to TC-3.35, D9. HTTP behaviour of POST /api/portfolio/trade unchanged.
 
 Dependencies
-Sprint 3 trade path; Sprint 5 Confirm story; principle V.
+Sprint 7 imports `from backend.trading.validation import TradeRejectedError`.
 
-## S4-US3-1 | US-3 | product-manager | 2026-10-04
-Title: The mode label comes from the backend and is neutral until known
-Decided by: agent, assumption not yet confirmed
-Posted: 10031
+---
+
+## US-4-3 | US-4 | technical-product-manager | 2026-10-10
+Title: GET /api/watchlist added; watchlist router registered with one include line
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10091 on TS-20 (2026-10-10)
 
 Context
-A page that renders before the first response could briefly show the wrong mode, the very mistake the label exists to prevent.
+idea.md section 8 lists `GET /api/watchlist` but no sprint owned it, and Sprint 4's routes needed registering in `app/main.py`.
 
 Decision
-The backend exposes its mode in an API or stream field. The UI shows 'Loading' until it knows, and an unknown state if the backend is unreachable. It never defaults to 'Simulated prices'. In real mode the label stays 'Real market data' even when the provider fails.
+Sprint 4 adds `GET /api/watchlist` (array of `{ticker, price, previous_price, timestamp, change_direction}`, quote fields null when not cached, position-only tickers excluded) and exactly one line `app.include_router(watchlist_router)` in `app/main.py`.
 
 Example
-Real key set, backend slow: the header reads 'Loading', then 'Real market data' with 'Daily change'. The provider then fails and the label stays, while prices carry 'stale'.
+With MSFT, AAPL, GOOGL on the watchlist the response lists them in added order; a ticker with no cached quote shows null prices; a held-only ticker is absent.
 
 Why
-The label describes the source and the stale mark describes its health, so a failure never looks like a silent fallback.
+The frontend panel (Sprint 5) must list only watchlist tickers, which the SSE stream alone cannot tell it; the one-line include mirrors Sprint 3's approved exception.
 
 Rejected
-Default to 'Simulated prices' until known (wrong for real-mode users). Switch the label on provider failure (looks like a fallback, which FR-7 forbids).
+Panel shows every streamed ticker (position-only rows would linger after removal); leaving the routes unregistered.
 
 Impact
-US-3 AC-1, AC-5, AC-6; FR-8, NFR-7, R-2.
+Sprint 4 FR-4.17 to FR-4.20, AC-4.13 to AC-4.17, EC-4.10 to EC-4.13, TC-4.22 to TC-4.28. Sprints 3 and 4 now both touch `app/main.py`, so they run one after the other (about one extra sprint of wall-clock).
 
 Dependencies
-US-7 (mode), US-5 (stale mark), the Sprint 2 label component.
+US-11 (Sprint 5) reads this endpoint; Sprint 3 edits another line of the same file.
 
-## S4-US7-1 | US-7 | product-manager | 2026-10-04
-Title: One market-data interface, tested with a fake provider
-Decided by: agent, assumption not yet confirmed
-Posted: 10032
+---
+
+## US-26-2 | US-26 | technical-product-manager | 2026-10-10
+Title: The ticker-not-found text is defined once on WatchlistNotFoundError
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10092 on TS-21 (2026-10-10)
 
 Context
-The market-data code must sit behind one interface and tests may not need a real key.
+The 404 text lived only inside Sprint 4's route, so Sprint 7's chat would have kept its own copy (Constitution II).
 
 Decision
-The real provider and the simulator implement the same interface. Tests inject a fake provider that can succeed, fail, return 429, omit a ticker or return bad values. The price cache, stream and trade code contain no source-specific branches.
+`WatchlistNotFoundError(ticker)` carries `.message` built from the constant `NOT_FOUND_MESSAGE`; the DELETE route returns 404 `{"error": exc.message}` and the chat reuses `exc.message`.
 
 Example
-A test makes the fake provider fail one poll and asserts that all prices go stale, a buy returns 400 'price is stale' and no simulator price appears.
+`DELETE /api/watchlist/NOTONLIST` returns 404 `{"error": "Ticker 'NOTONLIST' not found on watchlist"}`, equal to `exc.message`.
 
 Why
-It keeps the one-interface rule testable and makes the stale-price test possible without a key.
+One definition means the manual route and the AI path cannot drift apart.
 
 Rejected
-Mocking HTTP only (does not prove the interface is shared). Testing against the live provider (flaky on the free tier and not allowed without a key).
+A literal in the route plus a second copy in the chat executor.
 
 Impact
-US-7, US-5; NFR-12, FR-53; principles II and VII.
+Sprint 4 FR-4.10, FR-4.21, AC-4.8, AC-4.18, TC-4.9, TC-4.29.
 
 Dependencies
-The real-data failure ADR and the Sprint 3 simulator.
+Sprint 7 FR-7.7 and TC-7.44 depend on it.
 
-## S5-US13-1 | US-13..US-18 | product-manager | 2026-10-04
-Title: Sprint 5 folds six stories into four
-Decided by: agent, assumption not yet confirmed
-Posted: 10033
+---
+
+## US-11-5 | US-11 | technical-product-manager | 2026-10-10
+Title: Watchlist panel lists only watchlist tickers and includes manual add and remove
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10093 on TS-22 (2026-10-10)
 
 Context
-The assistant backend has six stories plus the mock LLM, which is too many for a 7.5-hour sprint.
+Sprint 4's spec assigned the add/remove UI to Sprint 5 but US-11 and US-16 never mentioned it, and the SSE stream also carries position-only tickers.
 
 Decision
-US-18 (history) is built with chat in US-13, together with the mock LLM. US-16 (plain failure reasons) is built with confirm in US-15. IDs stay as labels.
+The panel reads its list from `GET /api/watchlist` (on mount and after each successful add or remove), merges live quotes from the stream and ignores quotes for unlisted tickers. An add control calls POST /api/watchlist (400 text shown verbatim, duplicate add silent) and each row has a remove control calling DELETE (404 shown as a failure notice).
 
 Example
-Building chat also saves each message, so after a restart the history returns the 2 earlier messages. A confirm with $1,000 cash and a $1,500 buy returns a plain error stating both amounts.
+The trader holds 10 TSLA that is not on the watchlist: no TSLA row appears. The trader removes MSFT while still holding it: the MSFT row disappears.
 
 Why
-US-18 and US-16 have no separate work apart from their parent, and the mock is a prerequisite for every test.
+Manual add/remove is v1 scope (idea.md section 2); using the Sprint 4 endpoints keeps validation in the shared backend path.
 
 Rejected
-Six separate stories (too small and coupled). Moving US-18 to Sprint 6 (the backend storage belongs here).
+Showing all streamed tickers; building add/remove in Sprint 6; client-side ticker validation.
 
 Impact
-US-13, US-15, US-16, US-18; FR-27, FR-34a, FR-37, FR-52.
+US-11 criteria (plan), Sprint 5 FR-5.4, FR-5.16 to FR-5.21, TC-5.25 to TC-5.35. Sprint 5 now depends on Sprint 4.
 
 Dependencies
-Sprint 6 delivers the screens; Sprint 3 supplies the trade path.
+Sprint 4 FR-4.17 to FR-4.21.
 
-## S5-US14-1 | US-14 | product-manager | 2026-10-04
-Title: The backend reports a '2% moved' flag
-Decided by: agent, assumption not yet confirmed
-Posted: 10034
+---
+
+## US-16-6 | US-16 | technical-product-manager | 2026-10-10
+Title: Connection dot turns red after 10 seconds of reconnecting; header polls every 2 seconds
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10096 on TS-23 (2026-10-10)
 
 Context
-The warning card is built in Sprint 6, but the price-move rule needs backend data.
+A native EventSource stays 'connecting' during a network drop and only reaches CLOSED when the browser gives up, so red would never show; the 'live' header refresh rate was unspecified.
 
 Decision
-A proposal read returns the current price, the current estimate and a flag that is true only when the price moved more than 2.00%. The warning wording and display are left to the UI.
+The dot is red when readyState is CLOSED or when an outage has lasted `RECONNECT_RED_MS = 10000` ms (timer starts once, at the first error); native reconnection continues and the next open returns it to green. The header re-fetches `GET /api/portfolio` every `PORTFOLIO_POLL_MS = 2000` ms.
 
 Example
-A proposal for 10 AAPL estimated at $200.00 is read at $204.20 (2.10%): the flag is true and the new estimate is $2,042.00. At $204.00 (exactly 2.00%) it is false.
+Error at t=0: yellow at 9999 ms, red at 10000 ms; open at 12 s: green.
 
 Why
-It keeps the rule testable now and stops the UI recomputing it.
+Gives a visible red state for a prolonged outage while honouring native reconnect (PRD NFR-7).
 
 Rejected
-Leave it all to the UI (untested rule). A server-side block (the user chose a single-click Confirm).
+Red only on CLOSED (unreachable in ordinary drops); a custom retry or re-created EventSource; refetching on every stream event.
 
 Impact
-US-14, US-15; FR-31, FR-34; the Sprint 6 cards. The endpoint paths are the agent's proposal for the architect.
+US-16 criteria (plan), Sprint 5 FR-5.10, FR-5.11, NFR-5.3, AC-5.8, TC-5.10, TC-5.15.
 
 Dependencies
-US-13 and the Sprint 4 price state.
+Sprint 2 SSE; Sprint 3 GET /api/portfolio.
 
-## S5-US17-1 | US-17 | product-manager | 2026-10-04
-Title: Confirm and reject work while the assistant is down
-Decided by: agent, assumption not yet confirmed
-Posted: 10035
+---
+
+## US-11-7 | US-11 | technical-product-manager | 2026-10-10
+Title: Daily change percent is measured against the first price since page load
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10094 on TS-22 (2026-10-10)
 
 Context
-FR-36 says chat degrades but not what happens to existing pending proposals when the assistant is down.
+PRD FR-15 asks for daily change %, but the stream carries no day-open or previous-close price.
 
 Decision
-Confirm and reject never call the LLM, so they keep working. Only the chat endpoint returns 503.
+Change % = (price - baseline) / baseline x 100, signed, two decimals, where the baseline is the first price received for that ticker since page load; a value that rounds to zero shows +0.00%.
 
 Example
-A proposal for 5 MSFT is pending, the key is removed and the app restarts. Confirm still returns 200 and creates one trade with origin ai_confirmed.
+AAPL arrives at 100.00, 101.00, 99.00: +0.00%, +1.00%, -1.00%.
 
 Why
-Principle II says only chat degrades, and a pending proposal is stored state.
+No backend change is needed and it matches the since-page-load sparkline.
 
 Rejected
-Block confirm while the assistant is down (contradicts principle II and goal G-3).
+The previous tick (always tiny); a new backend day-open field (Sprint 1-2 scope change).
 
 Impact
-US-15, US-17; FR-36, FR-34a, FR-53.
+Sprint 5 FR-5.7, TC-5.6, EC-5.9, EC-5.16.
 
 Dependencies
-US-15 and US-13.
+FR-5.8 (history since page load).
 
-## S6-US14-1 | US-14+US-15 | product-manager | 2026-10-04
-Title: The 2% warning compares the live price with the proposal estimate
-Decided by: agent, assumption not yet confirmed
-Posted: 10036
+---
+
+## US-11-8 | US-11 | technical-product-manager | 2026-10-10
+Title: Sprint 5 owns the page wiring and the component-test tooling
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10095 on TS-22 (2026-10-10)
 
 Context
-FR-31 says the card warns when the price moved more than 2% since the proposal, but not what is compared or when.
+`frontend/app/page.tsx`, `frontend/package.json` and the Vitest config were in no sprint's Touches, and no later sprint tests tablet layout.
 
 Decision
-The card compares the live price with the estimate saved on the proposal and shows the warning, with the new estimate, while the card is pending. Confirm stays one click. Non-pending cards never show it.
+Sprint 5 may edit `frontend/app/page.tsx` (wiring), `frontend/package.json` and `frontend/vitest.config.*` / `vitest.setup.*`; Sprint 10 US-31 extends the suite. Tablet layout is checked by a manual review (TC-5.23) plus an automated CSS-rule assertion (TC-5.28).
 
 Example
-A proposal for 10 AAPL at $200.00 and a live price of $205.00 shows 'Price moved +2.5% since proposal. New estimate $2,050.00'. At $203.90 (1.95%) there is no warning.
+After Sprint 5, `npm test` in `frontend/` runs the Vitest tests; Sprint 10 adds files under the same config.
 
 Why
-It follows the user's single-click choice and keeps the learner informed without a second step.
+Principle VI needs component tests per sprint and the components must be reachable from the page for the build check.
 
 Rejected
-An extra confirmation dialog (the user chose single click). Showing the warning only after the click (too late to help).
+Leaving the wiring to Sprint 6; tooling in Sprint 10; a Sprint 10 layout E2E that does not exist.
 
 Impact
-US-14, US-15 AC-5; FR-31.
+Sprint 5 Touches (plan), NFR-5.2, AC-5.5, AC-5.10, TC-5.21, TC-5.23, TC-5.28.
 
 Dependencies
-The Sprint 5 estimate and the Sprint 2 price stream.
+Sprint 10 US-31 and US-32; Sprint 1 static export.
 
-## S6-US13-1 | US-13+US-18+US-27 | product-manager | 2026-10-04
-Title: AI watchlist changes show as plain inline lines
-Decided by: agent, assumption not yet confirmed
-Posted: 10037
+---
+
+## S7-3-2 | S7-3 | technical-product-manager | 2026-10-10
+Title: A failed chat save after executed trades returns the envelope plus a persistence notice
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10097 on TS-32 (2026-10-10)
 
 Context
-FR-35 applies assistant watchlist changes without confirmation and shows them inline; the constitution covers cash, positions and trades only.
+Trades commit one by one before the conversation is saved, so a save failure could not return a success envelope without hiding real trades, and a bare 500 would hide them too.
 
 Decision
-The chat shows one plain line per change ('Added PLTR to watchlist') and the watchlist updates. There is no card and no Confirm. Unwatching never touches a position.
+If the `chat_messages` write fails, the response is HTTP 200 with the normal envelope plus one `errors[]` entry `{"type":"persistence","error":"Could not save the conversation"}`; the committed trades stay and nothing of the turn is stored. A provider failure stays 502 with nothing stored.
 
 Example
-The user asks 'watch PLTR': the reply shows 'Added PLTR to watchlist' and PLTR appears in the watchlist.
+The trader says 'buy 10 AAPL', the buy executes, the save fails: the response lists the AAPL trade and the persistence entry, and GET /api/chat returns [].
 
 Why
-It follows FR-35 and keeps friction low where no money changes. The assumption that these need no confirmation is still open with the user.
+The trader sees what really executed and that the turn was not saved; no partial turn is ever stored.
 
 Rejected
-A confirm card for watchlist changes. Silent changes with no note (FR-35 requires them to be shown).
+HTTP 500 with no envelope (hides executed trades); rolling back the trades (each is already atomic and committed).
 
 Impact
-US-13 AC-5; FR-35, FR-26.
+Sprint 7 FR-7.28, NFR-7.3, AC-7.16, EC-7.17, TC-7.35, TC-7.48; plan S7-3, NFR-7.3, Sprint 8 US-17 (non-200 failure state) and US-20 (renders the persistence entry).
 
 Dependencies
-US-2 and the Sprint 5 chat response.
+Sprint 8 must render both the 502 and the persistence entry.
 
-## S6-US27-1 | US-13+US-18+US-27 | product-manager | 2026-10-04
-Title: The disclaimer is always visible in the chat panel
-Decided by: agent, covered by PRD approval
-Posted: 10038
+---
+
+## S7-2-4 | S7-2 | technical-product-manager | 2026-10-10
+Title: All watchlist changes run before all trades in one AI turn
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10098 on TS-31 (2026-10-10)
 
 Context
-The 'not financial advice' note must be visible in the chat panel, and could be lost in states such as 'assistant unavailable'.
+The AI response has separate trade and watchlist lists and the PRD only says 'in order'.
 
 Decision
-The note is part of the panel frame, not a message, so it renders in every state: empty, loading, normal, unavailable and error.
+Every watchlist change runs first in list order, then every trade in list order; each action still succeeds or fails alone. The chat executor calls only `execute_trade`, `add_ticker` and `remove_ticker` and reuses `TradeRejectedError.message` and `WatchlistNotFoundError.message`.
 
 Example
-With no OPENROUTER_API_KEY the chat says 'Assistant unavailable' and 'Not financial advice' is still on screen.
+'Add PYPL and buy 1 share': the simulator seeds PYPL on add, so the buy runs at the seeded price and both succeed.
 
 Why
-The rule is testable in one place and cannot be lost by a state change. The user confirmed the note on 2026-10-04.
+Lets natural requests like 'add XYZ and buy it' work without changing any validation rule.
 
 Rejected
-Showing it only under assistant replies (vanishes when the assistant is down). A one-time dismissible banner (it must stay visible).
+Trades first (the buy would always fail with Unknown ticker); list order across two lists (not defined by the schema).
 
 Impact
-US-13 AC-1, US-16 AC-1; FR-51; risk R-3.
+Sprint 7 FR-7.4, FR-7.5, FR-7.7, AC-7.7, EC-7.23, EC-7.24, TC-7.46, TC-7.47.
 
 Dependencies
-Sprint 6 chat and failure stories.
+Sprint 4 FR-4.7 (seeding), Sprint 2 D5.
 
-## S6-US15-1 | US-14+US-15 | product-manager | 2026-10-04
-Title: A conflict answer updates the card to the true state
-Decided by: confirmed in part: the conflict rules are covered by PRD approval; the expired case is an assumption not yet confirmed
-Posted: 10039
+---
+
+## S7-1-2 | S7-1 | technical-product-manager | 2026-10-10
+Title: Chat router registered with one include line in app/main.py
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10099 on TS-30 (2026-10-10)
 
 Context
-The browser can hold an old card, for example after the 5 minutes pass while the page is open, and the server then answers 409.
+POST and GET /api/chat are unreachable without registering the router, and `app/main.py` was outside Sprint 7's Touches.
 
 Decision
-On a 409 the UI shows the proposal's real state in plain words ('This proposal expired') and removes Confirm and Reject. It never shows 'Confirmed'. Expiry is read from the server, not a browser timer alone.
+Sprint 7 adds exactly one line `app.include_router(chat_router)` to `app/main.py` (same exception as Sprints 3 and 4).
 
 Example
-A proposal made at 10:00:00 is still open at 10:06:10. The user clicks Confirm, the server returns 409 expired, the card shows 'Expired' and cash is unchanged.
+The only Sprint 7 change to `app/main.py` is that one added line.
 
 Why
-It protects the rule that no AI trade happens without consent, and the learner must not believe a trade happened when it did not.
+Follows the approved one-line precedent and keeps the change reviewable.
 
 Rejected
-Retrying automatically (an expired proposal cannot succeed). Hiding the error (the learner would not know why).
+Another registration mechanism; leaving the routes unreachable.
 
 Impact
-US-14, US-15 AC-6; FR-34, FR-34a; the expiry test.
+Sprint 7 FR-7.27, AC-7.28, TC-7.45 and the plan Touches line.
 
 Dependencies
-The Sprint 5 confirm API.
+Sprints 3 and 4 each add their own include line.
 
-## S6-US16-1 | US-16+US-17 | product-manager | 2026-10-04
-Title: A stale price on Confirm keeps the card pending
-Decided by: agent, covered by PRD approval
-Posted: 10040
+---
+
+## S8-C1-D5 | US-17 | technical-product-manager | 2026-10-10
+Title: Sprint 8 mounts ChatPanel in frontend/app/page.tsx
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10100 on TS-35 (2026-10-10)
 
 Context
-A stale or missing price blocks Confirm with 400 'price is stale' and the proposal stays pending, with the expiry clock still running; the user confirmed both on 2026-10-04.
+Sprint 8's Touches covered only `frontend/components/chat/**`, so no sprint owned mounting the chat panel; Sprint 6 puts the chat panel out of scope.
 
 Decision
-The card stays Pending with Confirm active and says 'Price is stale, try again when prices refresh'. It is not shown as Failed. It still expires at 5 minutes.
+Sprint 8 edits `frontend/app/page.tsx` to import and render `ChatPanel` and nothing else; `planning/sprint.md` Touches updated.
 
 Example
-The price stream drops while the user clicks Confirm on 5 TSLA: the card stays Pending with the message. Prices return at minute 3 and the user confirms. At minute 6 the same card would show Expired.
+`page.tsx` gains one import and one `<ChatPanel />`; a fixed-position right dock (A13) means no layout change.
 
 Why
-It does not punish a temporary stale price and tells the learner why nothing happened.
+Without a mount the panel is never shown; one wiring edit is the smallest fix.
 
 Rejected
-Marking the card Failed (the rules keep it pending). Pausing the expiry clock (the user chose to keep it running).
+Leaving the mount to Sprint 6 or a later step; neither spec owns it.
 
 Impact
-US-16, US-17 and the US-14, US-15 stale case; FR-7, FR-34, FR-34a.
+Sprint 8 scope and Touches (one file), FR-8.23, AC-8.19, TC-8.33, TC-8.34.
 
 Dependencies
-The Sprint 2 stale marker and the Sprint 5 confirm API.
+Sprint 5 and Sprint 6 `page.tsx` wiring.
 
-## S7-US21-1 | US-21 | product-manager | 2026-10-04
-Title: Non-explain chat messages are logged only while the assistant is down
-Decided by: agent, assumption not yet confirmed
-Posted: 10041
+---
+
+## S8-Q1-D6 | US-18 | technical-product-manager | 2026-10-10
+Title: Other panels are not refreshed after an AI action
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10101 on TS-36 (2026-10-10)
 
 Context
-FR-42 says unavailable chat messages are logged as chat_unclassified but is silent on non-explain messages while the assistant is up.
+The Sprint 5 watchlist panel reads `GET /api/watchlist` only at load, so a ticker the AI adds may not appear until reload.
 
 Decision
-While the assistant is up, only messages classified as explain add a row. While it is down, every chat message adds one chat_unclassified row.
+Option B: no cross-panel refresh; the trader reloads. FR-8.20, TC-8.27 and the `onTurnComplete` prop are retired.
 
 Example
-Assistant up and the learner types 'what is a stock split?': no row. Assistant down, same text: one row, ticker empty, outcome unavailable.
+The AI adds PYPL: the chat shows the confirmation, the watchlist panel shows PYPL after a reload.
 
 Why
-It keeps the count of real explain requests clean while the success measure still sees outages.
+Keeps the chat panel self-contained and Sprint 5 untouched.
 
 Rejected
-Logging every message (inflates counts, stores more than needed). Not logging while down (hides outages).
+Option A: a refresh callback plus a Sprint 5 refetch hook.
 
 Impact
-US-21 AC-5, AC-6; US-22 AC-5; FR-42; risk R-5.
+Sprint 8 section 8; a UX limitation.
 
 Dependencies
-Sprint 5 (503 path and intent field) and US-22.
+None.
 
-## S7-US19-1 | US-19 | product-manager | 2026-10-04
-Title: The server supplies the figures; no price means abstain
-Decided by: agent, covered by PRD approval
-Posted: 10042
+---
+
+## S6-C1-D8 | US-12 | technical-product-manager | 2026-10-10
+Title: Sprint 6 edits page.tsx for wiring only
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10102 on TS-24 (2026-10-10)
 
 Context
-A held position can have a missing or stale price, and the model could fill the gap with an invented number.
+The new components must appear on the page but `frontend/app/page.tsx` was outside Sprint 6 Touches.
 
 Decision
-The server supplies the figures. With no price, P&L and share show 'n/a', the outcome is abstained, and the model is not trusted for numbers.
+Sprint 6 may edit `page.tsx` to add its providers inside `PriceStreamProvider` and place the six components; no other change.
 
 Example
-The learner holds 5 NVDA with no price: the reply says the price is unavailable, P&L is 'n/a' and the log row has outcome abstained.
+`page.tsx` renders `<Disclaimer/>` next to `<TradeBar/>`; the Sprint 5 header and watchlist stay.
 
 Why
-Principle III requires 'n/a', never 0, and the assistant must abstain when it cannot ground an answer.
+PRD FR-16 to FR-21b require the components to be visible.
 
 Rejected
-Letting the model estimate a price (invented numbers). Returning a 400 (hides the case from the log).
+Building the components only in isolation.
 
 Impact
-US-19, US-21; FR-23, FR-40; NFR-9.
+Sprint 6 Touches, section 3.6, TC-6.34, TC-6.40, TC-6.42; Sprint 8 mounts the chat panel in the same file later.
 
 Dependencies
-Sprint 3 and Sprint 4 stale handling, and US-21.
+Sprint 5 `page.tsx`.
 
-## S7-US22-1 | US-22 | product-manager | 2026-10-04
-Title: The trend readout is a read-only endpoint
-Decided by: agent, assumption not yet confirmed
-Posted: 10043
+---
+
+## S6-C2-D9 | US-12 | technical-product-manager | 2026-10-10
+Title: Charting library is lightweight-charts, one dependency
+Decided by: user-confirmed (accept all, 2026-10-10); library chosen in the spec
+Supersedes: none
+Posted: 10103 on TS-24 (2026-10-10)
 
 Context
-The surface for the readout is still open (PRD question Q-6), and FR-43 allows an endpoint or a documented query.
+US-12/3 requires Lightweight Charts or Recharts but `package.json` was outside Touches.
 
 Decision
-Build GET /api/explain/trend with no UI. Confirm rate is confirmed over proposed, and empty when nothing was proposed.
+Add exactly one dependency, `lightweight-charts`, to `package.json` and `package-lock.json`, used only behind `chartAdapter.ts`.
 
 Example
-4 proposals with 3 confirmed returns 0.75. With no proposals it returns null, not 0.
+`chartAdapter.ts` imports only `lightweight-charts` and `react`.
 
 Why
-It is the smallest increment that fits the sprint and can be tested without a UI. A rate of 0 would mislead.
+idea.md section 10 prefers a canvas-based library; one adapter lets tests mock it.
 
 Rejected
-A dashboard (too large, out of scope). A documented SQL query only (no automated test).
+Recharts (SVG); hand-drawn charts (would drop US-12/3).
 
 Impact
-US-22; FR-43, G-1, R-4.
+FR-6.10, AC-6.3, AC-6.29, TC-6.3, TC-6.41.
 
 Dependencies
-US-21, the Sprint 3 trade origin and the Sprint 5 proposal statuses.
+Sprint 5 tooling.
 
-## S8-US31-1 | US-31+US-32 | product-manager | 2026-10-04
-Title: Sprint 8 adds two new stories
-Decided by: agent, assumption not yet confirmed
-Posted: 10044
+---
+
+## S6-C3-D10 | US-12 | technical-product-manager | 2026-10-10
+Title: WatchlistRow selects its ticker on click
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10104 on TS-24 (2026-10-10)
 
 Context
-The PRD has no story for the accessibility pass, the secrets-in-logs check, the stop-and-start persistence check or the README quick-start.
+Clicking a ticker had to select it for the main chart, but the Sprint 5 row had no handler and sat outside Touches.
 
 Decision
-Add US-31 (keyboard and contrast pass, EP-6) and US-32 (release readiness: secrets in logs, persistence check, README, EP-5). The Sprint 8 drafter numbered them US-30 and US-31, which clashed with the Sprint 1 money story, so they were renumbered during planning.
+Add a minimal `onClick` to `WatchlistRow.tsx` calling `useSelectedTicker().select(ticker)`, with `stopPropagation` on the remove control.
 
 Example
-US-32 starts the app with fake keys, forces an LLM error and searches logs, API bodies, the SQLite file and the UI for the keys. Any hit fails the story.
+Clicking the AAPL row shows AAPL on the main chart; clicking AAPL's remove control removes it and leaves the selection unchanged.
 
 Why
-Each check needs its own testable criteria and Jira item, and folding them into earlier stories would reopen stories those sprints closed.
+Gives FR-6.1 a user-click path with the smallest edit to a Sprint 5 file.
 
 Rejected
-Folding them into the test-suite story (too large, mixes concerns). Five stories (too much overhead for 7.5 hours).
+Selection only via `select()` calls (untestable by a user click).
 
 Impact
-US-31, US-32 join EP-6 and EP-5; they trace to NFR-8, FR-49, NFR-10, FR-24, FR-25, FR-45, G-4. The PRD story list does not yet include them.
+FR-6.1, AC-6.26, AC-6.27, TC-6.38, TC-6.39, TC-6.42.
 
 Dependencies
-US-6, US-23, US-24, US-25, US-28 and Sprints 4, 6, 7.
+Sprint 5 `WatchlistRow.tsx` tests keep passing.
 
-## S8-US6-1 | US-6 | product-manager | 2026-10-04
-Title: Sparkline buffer cap and stale behaviour
-Decided by: agent, assumption not yet confirmed
-Posted: 10045
+---
+
+## S6-Q1-D11 | US-15 | technical-product-manager | 2026-10-10
+Title: Trade bar trims and uppercases the ticker
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10105 on TS-27 (2026-10-10)
 
 Context
-FR-11 says sparklines show prices since page load but not how many points to keep or what happens when prices are stale or missing.
+The trade path is case-sensitive (`aapl` gives Unknown ticker) while the watchlist path uppercases (Sprint 3 S3-F6 note).
 
 Decision
-Keep a capped buffer (assumed last 120 points per ticker). While prices are stale or the stream is disconnected, keep the last points with the stale marker. For a ticker with no price, draw nothing and show 'no price'. Nothing is persisted.
+The trade bar trims whitespace and uppercases the ticker before `POST /api/portfolio/trade`; a transform only, no validation rule.
 
 Example
-AAPL has received 150 events, so the sparkline shows the latest 120. The stream drops: the line stays, the row shows 'stale', no points are added.
+Input ` aapl ` is sent as `{"ticker":"AAPL","quantity":10,"side":"buy"}`.
 
 Why
-A cap bounds memory; keeping the line with the stale marker is honest and keeps the trend; no line for 'no price' avoids drawing a fake zero.
+Typing `aapl` should not fail; Constitution II is kept because all validation stays in the backend.
 
 Rejected
-An unbounded buffer. Hiding the sparkline when stale. Persisting history (out of scope).
+Sending the ticker exactly as typed.
 
 Impact
-US-6 AC-3 to AC-6; FR-11, FR-7, NFR-7.
+FR-6.26, EC-6.15, TC-6.15, TC-6.21.
 
 Dependencies
-US-4 and US-5 (stale marker) and the Sprint 2 rows.
+Sprint 3 trade endpoint stays case-sensitive.
 
-## S8-US28-1 | US-28 | product-manager | 2026-10-04
-Title: The test suite is gated by one command, not a named CI system
-Decided by: agent, assumption not yet confirmed
-Posted: 10046
+---
+
+## S9-C1-D6 | US-22 | technical-product-manager | 2026-10-10
+Title: Sprint 9 owns the FastAPI static-files mount
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10106 on TS-39 (2026-10-10)
 
 Context
-FR-53 says the suite must pass in CI, but neither the PRD nor the constitution names a CI system (open TODO).
+PRD FR-30 and idea.md section 11 need FastAPI to serve the Next.js export, but no sprint owned the mount: Sprint 1 limits `app/main.py` to `/api/health` and Sprints 3, 4 and 7 each add one include line.
 
 Decision
-The criterion is: one documented command runs the whole suite on a clean checkout with no keys and exits non-zero if any G-2 or G-3 test fails. Wiring it into a specific CI system waits until the user names one.
+Sprint 9 makes exactly one edit to `app/main.py`: a `StaticFiles(..., html=True)` mount at `/`, registered last and only when the export directory exists.
 
 Example
-No keys, fresh clone: the command runs the transition-table, race and reconciliation tests and exits 0. If Confirm is broken so a double-confirm creates two trades, it exits 1.
+With `/app/frontend/out/index.html` present, `GET /` returns it and `GET /api/health` still works; with the directory absent (backend tests, dev), the app starts and `GET /` is 404.
 
 Why
-It makes the story testable now, lets any CI run it later and does not invent a platform.
+An unconditional mount makes `StaticFiles` raise at startup without a built frontend and would break every backend test run; mounting last keeps `/api/*` unshadowed.
 
 Rejected
-Choosing GitHub Actions (a decision the user has not made). Keeping 'passes in CI' (untestable without a named system).
+An unconditional mount; assigning the mount to another sprint.
 
 Impact
-US-28 AC-12; FR-53; constitution principle VII. A later story wires CI once chosen.
+Sprint 9 Touches (`app/main.py`), FR-9.10, AC-9.9, AC-9.14, AC-9.15, TC-9.28 to TC-9.31. Sprint 1 TC-1.3 (exactly /api/health) is stale for later sprints.
 
 Dependencies
-Earlier sprints' tests and the mock LLM.
+Sprints 1, 2, 3, 4 and 7 edits to `app/main.py` land first.
 
-## Story requirements decisions | 2026-10-04
-Recorded from the Decisions blocks returned by the technical-product-manager runs that wrote the Functional and Non-Functional Requirements tables. Duplicates of decisions already recorded above were left out.
+---
 
-## S1-US23-2 | US-23+US-26 | technical-product-manager | 2026-10-04
-Title: Unknown API paths return a JSON 404
-Decided by: agent, assumption not yet confirmed
-Posted: 10047
+## S9-Q1-D7 | US-22 | technical-product-manager | 2026-10-10
+Title: A root .dockerignore is in Sprint 9 scope
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10107 on TS-39 (2026-10-10)
 
 Context
-The criterion says an unknown /api/ path returns a JSON 404 rather than the HTML page, but not what the JSON looks like.
+`COPY frontend/` after `npm ci` can overwrite the container's `node_modules` with host binaries, and `COPY backend/` can pull a host `.venv`.
 
 Decision
-FR-1.8 requires a JSON 404, and the body is assumed to be {"error": "..."} to match the other API errors.
+A root `.dockerignore` excludes `**/node_modules`, `**/.next`, `**/.venv`, `**/__pycache__` and root-only `db/` (`backend/db/` is a Python package and stays in the image).
 
 Example
-GET /api/nope returns 404 with Content-Type application/json and a body such as {"error": "not found"}, not the app's index page.
+A host `frontend/node_modules/marker` is absent from the build; `/app/backend/db` is present in the image.
 
 Why
-Without a JSON 404 a mistyped API path would return a 200 HTML page and fail confusingly; one error shape keeps later sprints consistent.
+Reproducible builds and the host database never enters the image.
 
 Rejected
-Leave the body unspecified (untestable beyond content type). A plain-text 404 (inconsistent with the other errors).
+No `.dockerignore`.
 
 Impact
-FR-1.8, US-23 AC-2, and API error handling in later sprints.
+Sprint 9 Touches, FR-9.17, AC-9.16, TC-9.32, TC-9.33.
 
 Dependencies
-Constitution principle V (error format).
+None.
 
-## S1-US25-3 | US-25+US-24 | technical-product-manager | 2026-10-04
-Title: Two numeric time limits kept from the sprint criteria
-Decided by: agent, assumption not yet confirmed
-Posted: 10048
+---
+
+## S10-Q1-D10 | US-33 | technical-product-manager | 2026-10-10
+Title: The restart-durability test runs the real scripts from a temporary project copy
+Decided by: user-confirmed (accept all, 2026-10-10)
+Supersedes: none
+Posted: 10108 on TS-46 (2026-10-10)
 
 Context
-The sprint criteria give 10 seconds to fail on a bad database and 1 second for the health response, while the PRD keeps latency qualitative (no numeric latency target in v1, confirmed by the user).
+The Sprint 9 scripts bind-mount the repo's own `db/` and use one fixed container name and port, so a start against a running developer app would be a no-op on the real data and a stop would remove the developer's container.
 
 Decision
-Keep both numbers as requirements (NFR-1.5 and NFR-1.8), cite the sprint criterion as the source and tag them as unconfirmed. Add no other numeric targets.
+The test copies `scripts/` into a temporary directory with an empty `db/` and a mock `.env`, runs the real start and stop scripts from there, and refuses to run (stopping nothing) if a `trade-digital-assistant` container or a port-8000 listener exists.
 
 Example
-A corrupt database is mounted: the container must exit non-zero with a message within 10 seconds. With no keys, GET /api/health must answer 200 within 1 second.
+Developer's app is up: the test fails with a clear message and touches nothing; otherwise it trades, restarts via the scripts and compares state.
 
 Why
-The sprint plan, which the user approved, states them and they are testable; dropping them would leave two acceptance criteria uncovered.
+It exercises the real scripts and protects the developer's data without any change outside Sprint 10's Touches.
 
 Rejected
-Drop the numbers. Present them as PRD targets (contradicts the qualitative PRD).
+A script DB-directory override (outside Touches); backup and restore of `db/` (needs a crash-safe finalizer); a throwaway-checkout-only guard.
 
 Impact
-NFR-1.5, NFR-1.8, US-25 AC-4, US-24 AC-1. If the user relaxes them, only these two rows change.
+TC-10.22 to TC-10.25, EC-10.3.
 
 Dependencies
-PRD NFR-1, FR-46 and FR-50.
-
-## S2-US4-1 | US-4 | technical-product-manager | 2026-10-04
-Title: A ticker added later takes its first price as its change baseline
-Decided by: agent, assumption not yet confirmed
-Posted: 10049
-
-Context
-'Change since start' uses the price at container start, but a ticker added later has no price at start.
-
-Decision
-Its baseline is the first price it receives, so it reads 0.00% at that moment and resets on the next restart like the others.
-
-Example
-The user adds PLTR at 12:00 and its first price is $85.00; PLTR reads 0.00%, and at $85.85 it reads +1.00%.
-
-Why
-One rule for every ticker: change is measured from the first price seen since start.
-
-Rejected
-Show 'n/a' until restart (the learner sees no movement). Use the seed price (never seen by the learner).
-
-Impact
-FR-2.36, FR-2.37, US-4.
-
-Dependencies
-PRD FR-8 and O-6; Sprint 4 real mode uses previous close instead.
-
-## S2-US4-2 | US-4 | technical-product-manager | 2026-10-04
-Title: A change that rounds to zero is shown as 0.00%
-Decided by: agent, assumption not yet confirmed
-Posted: 10050
-
-Context
-A tiny negative change such as -0.004% would round to -0.00% and show a minus sign on a flat price; the PRD sets no rounding for percentages.
-
-Decision
-Change % is rounded half-up to 2 decimals on exact decimal values, and a result that rounds to zero shows as '0.00%' with no sign.
-
-Example
-Baseline $100.00 and price $99.996 gives -0.004%, shown as '0.00%', not '-0.00%'.
-
-Why
-It matches the half-up rule the PRD uses for money and avoids a misleading sign.
-
-Rejected
-Truncating toward zero (differs from the money rule). Showing '-0.00%' (the plan forbids it).
-
-Impact
-FR-2.35, FR-2.39, NFR-2.14, US-4.
-
-Dependencies
-Money ADR (US-30); Sprint 3 profit and loss percentages should use the same rule.
-
-## S2-US5-2 | US-5 | technical-product-manager | 2026-10-04
-Title: A closed or errored stream counts as disconnected
-Decided by: agent, assumption not yet confirmed
-Posted: 10051
-
-Context
-The PRD makes prices stale when the stream is disconnected but does not say how the screen detects that, and a silence timer is still open.
-
-Decision
-The screen treats a stream error or close as 'not connected', shows Reconnecting then Disconnected, and sets no silence timer until the user picks a threshold.
-
-Example
-The backend stops: the dot turns yellow 'Reconnecting' and every price shows 'stale' with its last value.
-
-Why
-It needs no invented number and covers the common failure.
-
-Rejected
-A fixed 5-second silence timer now (only a suggestion). No detection (stale prices would look live).
-
-Impact
-FR-2.43, FR-2.44, FR-2.46, US-5.
-
-Dependencies
-Sprint 4 stale rules add provider failure.
-
-## S3-US8-4 | US-8 | technical-product-manager | 2026-10-04
-Title: The client cannot set the fill price
-Decided by: agent, assumption not yet confirmed
-Posted: 10052
-
-Context
-The criterion says the fill price is read inside the same transaction as the cash change, but not whether the client may send a price.
-
-Decision
-The manual trade request carries only ticker, side and quantity. Any price field is ignored and the server's current price is the fill price.
-
-Example
-A request with price 1.00 while the app price is $100.00 fills at $100.00 and cash falls by $1,000.00.
-
-Why
-It keeps the fill price server-owned and safe against untrusted input.
-
-Rejected
-Accept a client price as a limit or slippage guard (adds an order type the PRD excludes).
-
-Impact
-FR-3.7, NFR-3.3; the Sprint 5 confirm path also fills at the server price.
-
-Dependencies
-The shared execute function; the money ADR.
-
-## S3-US10-2 | US-10 | technical-product-manager | 2026-10-04
-Title: Rounding of position value and P&L percentage
-Decided by: agent, assumption not yet confirmed
-Posted: 10053
-
-Context
-The criteria say each position value is rounded once and rows add up to the total, but P&L percentage rounding is not defined.
-
-Decision
-Position value is rounded half-up to the cent once, P&L in dollars is rounded half-up to the cent, and P&L percent is rounded half-up to 2 decimals.
-
-Example
-10 AAPL at average $100.00 and price $110.00 gives value $1,100.00, P&L +$100.00 and +10.00%.
-
-Why
-It reuses the half-up rule already used for trades, so displayed rows reconcile to the displayed total.
-
-Rejected
-Round only the total (rows may not add up).
-
-Impact
-FR-3.32, FR-3.36, FR-3.37, NFR-3.9.
-
-Dependencies
-Money ADR (US-30); the Sprint 8 reconciliation test.
-
-## S3-US9-2 | US-9 | technical-product-manager | 2026-10-04
-Title: Quantity must be a JSON number
-Decided by: agent, assumption not yet confirmed
-Posted: 10054
-
-Context
-The criteria reject 'abc' as a quantity, and a numeric string is listed as undecided.
-
-Decision
-The API accepts quantity only as a JSON number. A numeric string returns 400 naming the rule, and the screen converts typed input to a number before sending.
-
-Example
-{"quantity": "10"} returns 400 'quantity must be a number'; {"quantity": 10} is accepted.
-
-Why
-It is strict, simple to test and treats all input as untrusted.
-
-Rejected
-Coerce numeric strings (hides client bugs and widens NaN and Infinity cases).
-
-Impact
-FR-3.21, FR-3.23, NFR-3.3.
-
-Dependencies
-The trade ticket; Sprint 5 validates model-supplied trade fields with the same rule.
-
-## S5-US13-2 | US-13 | technical-product-manager | 2026-10-04
-Title: How a test selects each mock LLM reply
-Decided by: agent, assumption not yet confirmed
-Posted: 10055
-
-Context
-The criteria require four deterministic mock replies but do not say how a test or demo chooses one.
-
-Decision
-The engineer picks one documented trigger convention (for example a message prefix) and uses it for every mock test. The same trigger always gives the same reply.
-
-Example
-A message starting '[mock:failure]' returns 503; one starting '[mock:propose]' returns one pending proposal.
-
-Why
-Tests need a predictable way to reach each case with no real LLM.
-
-Rejected
-Random replies (break repeatable tests). Hard-coding by ticker (couples the mock to seed data).
-
-Impact
-FR-5.4, FR-5.40, NFR-5.3; Sprint 8 reuses it.
-
-Dependencies
-Sprint 6 UI tests and Sprint 8 suite.
-
-## S5-US17-2 | US-17 | technical-product-manager | 2026-10-04
-Title: The user's message is not saved when chat returns 503
-Decided by: agent, assumption not yet confirmed
-Posted: 10056
-
-Context
-The criterion says each 503 case has no state change, and does not say whether the user's own message counts as state.
-
-Decision
-The user message is not stored when the assistant is unavailable, and a late reply after the timeout is discarded with nothing saved.
-
-Example
-The learner sends 'Should I buy AAPL?', the model times out at 30 seconds, and the history does not contain that message.
-
-Why
-It matches the literal 'no state change' wording and keeps history to completed exchanges.
-
-Rejected
-Save the message and mark it failed (adds a status the PRD does not define).
-
-Impact
-FR-5.42, FR-5.44; Sprint 6 must keep the typed text so the learner can resend.
-
-Dependencies
-Sprint 7 logs unavailable requests separately.
-
-## S5-US14-2 | US-14 | technical-product-manager | 2026-10-04
-Title: How the 2% price-move flag is calculated
-Decided by: agent, assumption not yet confirmed
-Posted: 10057
-
-Context
-The PRD gives a 2% warning threshold but not the baseline or the rounding.
-
-Decision
-The flag is true when the absolute difference between the current price and the estimate, divided by the estimate, is above 2.00% in exact decimal arithmetic. It is false at exactly 2.00%.
-
-Example
-Estimate $100.00 and price $102.00 is exactly 2.00%, so false; at $102.01 it is 2.01%, so true.
-
-Why
-The criterion says 'true only above 2.00%', which needs a stated baseline to test at the boundary.
-
-Rejected
-Compare with the price at the last read (depends on timing). Round to whole percent (hides 2.00 to 2.49).
-
-Impact
-FR-5.19 and the Sprint 6 warning.
-
-Dependencies
-Sprint 6 cards; the money ADR.
-
-## S6-US14-2 | US-14+US-15 | technical-product-manager | 2026-10-04
-Title: Money on proposal cards comes from the server
-Decided by: agent, assumption not yet confirmed
-Posted: 10058
-
-Context
-The card shows the estimate, total, cash before and after and the price-move warning, and the PRD does not say which side computes them.
-
-Decision
-The server supplies every money figure and the percent moved. The browser only displays them, and the 2% threshold is decided by the server.
-
-Example
-A proposal to buy 10 AAPL at an estimate of $110.00 shows cash before $10,000.00 and cash after $8,900.00, as given by the server.
-
-Why
-One place rounds half-up and applies the 2% rule, so display and execution cannot disagree.
-
-Rejected
-Compute cash after and the percent in the browser (a second rounding rule and float risk).
-
-Impact
-NFR-6.5, FR-6.15, FR-6.23; needs matching fields in the Sprint 5 API.
-
-Dependencies
-Sprint 5 proposal read contract.
-
-## S6-US14-3 | US-14+US-15 | technical-product-manager | 2026-10-04
-Title: Card expiry is read from the server, with no polling
-Decided by: agent, assumption not yet confirmed
-Posted: 10059
-
-Context
-Expiry is evaluated only when a proposal is read or confirmed, and the sprint forbids a browser timer.
-
-Decision
-Cards refresh on page load, after a confirm or reject response and after a new chat reply, and nothing else. An open card can show 'Pending' past 5 minutes until the next of those events.
-
-Example
-A proposal is created at 10:00; at 10:07 the user clicks Confirm, the server answers 409 and the card shows 'Expired'.
-
-Why
-It follows the proposal rules literally and adds no new behaviour.
-
-Rejected
-A periodic re-read (extra load the PRD does not ask for).
-
-Impact
-FR-6.26, FR-6.27, FR-6.28; the expiry tests. Raised with the user as an open question.
-
-Dependencies
-PRD FR-34 and FR-34a; Sprint 5 endpoints.
-
-## S6-US16-2 | US-16+US-17 | technical-product-manager | 2026-10-04
-Title: Fate of the failed message in the thread is left open
-Decided by: agent, assumption not yet confirmed
-Posted: 10060
-
-Context
-The screen shows a sent message at once, and keeps the typed text on a 503, but does not say whether the echoed message stays in the thread.
-
-Decision
-Only what the sprint states is specified (the typed text is kept). Whether the echoed message stays is left open as a question.
-
-Example
-The user types 'buy 5 TSLA' while the assistant is down: the input still holds the text and 'Assistant unavailable' shows.
-
-Why
-Inventing the behaviour would add a requirement the PRD does not source.
-
-Rejected
-Remove the message. Keep the message. Each needs the user's choice.
-
-Impact
-FR-6.2, FR-6.34, FR-6.35; chat tests on the 503 path.
-
-Dependencies
-Sprint 5 (a 503 saves nothing).
-
-## S7-US19-2 | US-19 | technical-product-manager | 2026-10-04
-Title: Share of portfolio formula
-Decided by: agent, assumption not yet confirmed
-Posted: 10061
-
-Context
-The PRD asks for 'share of portfolio' in an explanation but not what it is a share of; the story's example is total value $2,100.00 and share 52.38%.
-
-Decision
-Share of portfolio is position value divided by total portfolio value (cash plus all position values), shown to 2 decimals.
-
-Example
-10 AAPL at $110.00 is $1,100.00; cash $1,000.00 makes the total $2,100.00; 1,100 / 2,100 = 52.38%.
-
-Why
-It is the only reading that reproduces the story's example.
-
-Rejected
-Share of invested positions only (would give 100% with one position). Share of cost basis (ignores the price).
-
-Impact
-FR-7.4, FR-7.5, FR-7.6.
-
-Dependencies
-Sprint 3 portfolio total.
-
-## S7-US20-2 | US-20 | technical-product-manager | 2026-10-04
-Title: 'Ticker format' means the watchlist rule
-Decided by: agent, assumption not yet confirmed
-Posted: 10062
-
-Context
-The story requires 'cannot ground that ticker' for an unknown ticker or one not matching the format, but the PRD defines no format.
-
-Decision
-'Format' means the ticker validation rule already used for the watchlist (Sprint 2), applied server-side to tickers from the button and from model output.
-
-Example
-'ZZZZZZ' does not match and returns 'cannot ground that ticker'; 'MSFT' matches but is not held, so it returns 'no position is held in MSFT'.
-
-Why
-It avoids a second rule that could disagree with the watchlist.
-
-Rejected
-A new rule for explain only. No format check at all.
-
-Impact
-FR-7.18, FR-7.21, NFR-7.7.
-
-Dependencies
-Sprint 2 watchlist validation.
-
-## S7-US22-2 | US-22 | technical-product-manager | 2026-10-04
-Title: Trend scope: UTC days and one overall confirm rate
-Decided by: agent, assumption not yet confirmed
-Posted: 10063
-
-Context
-The trend story leaves open whether the confirm rate is per day or overall, and which days are listed; who reads it is also open (Q-6).
-
-Decision
-The endpoint lists UTC days that have at least one explain row or trade, returns one overall confirm rate over the requested range, counts manual and ai_confirmed trades, and is an endpoint only.
-
-Example
-Days 2026-10-01 and 2026-10-03 are listed and 2026-10-02 is not. With 4 proposals, 3 confirmed, 1 pending, the rate is 0.75.
-
-Why
-The guard needs trades and active days beside explain counts, and a single rate matches the story's example.
-
-Rejected
-A per-day confirm rate (sparse). Listing every calendar day. Building a screen (outside this sprint).
-
-Impact
-FR-7.39, FR-7.41, FR-7.42, FR-7.43.
-
-Dependencies
-Sprint 5 proposal statuses and trade origin; Q-6 is still open.
-
-## S8-US28-2 | US-28 | technical-product-manager | 2026-10-04
-Title: Expiry and stale tests control the clock
-Decided by: agent, assumption not yet confirmed
-Posted: 10064
-
-Context
-The suite must test the 5-minute expiry and that expiry is checked before the stale-price check; waiting 5 real minutes would be slow and flaky.
-
-Decision
-The suite sets time and price freshness through the test harness and never waits on real elapsed time.
-
-Example
-The test creates a proposal at t0, moves the clock to t0 plus 5 minutes 1 second and makes the price stale; Confirm returns 409 'expired', not 400.
-
-Why
-It keeps the suite fast and repeatable and still checks the exact behaviour.
-
-Rejected
-Real sleeps (slow, flaky). Testing only the stale case (does not prove the order).
-
-Impact
-FR-8.18, FR-8.19, NFR-8.5; needs an injectable clock in Sprint 5.
-
-Dependencies
-Sprint 5 proposal store; Sprint 4 stale handling.
-
-## S8-US32-2 | US-32 | technical-product-manager | 2026-10-04
-Title: A pending proposal across a restart is tested inside the expiry window
-Decided by: agent, assumption not yet confirmed
-Posted: 10065
-
-Context
-The persistence check needs a pending proposal to be identical after a restart, but a proposal expires 5 minutes after creation and the clock runs while the app is down.
-
-Decision
-The restart in the test happens within 5 minutes of the proposal's creation, so it is still pending; the beyond-5-minutes case is covered by the expiry tests.
-
-Example
-A proposal is created at 10:00:00, the app stops at 10:01:00 and starts at 10:02:00, and the proposal is still pending with the same id, ticker, side and quantity.
-
-Why
-It keeps the persistence check from conflicting with the expiry rule.
-
-Rejected
-Expect pending regardless of time (contradicts the expiry rule). Leave pending proposals out of the check.
-
-Impact
-FR-8.39 and FR-34, FR-37.
-
-Dependencies
-Sprint 5 proposal store.
-
-## Spec key decisions posted to Jira | 2026-10-04
-Key decisions from the Sprint 1-3 spec runs (user-confirmed, or changing scope, safety or a cross-sprint interface) were posted as Jira comments 10066-10075 on DP-10, DP-11, DP-12, DP-14, DP-17, DP-18, DP-19, DP-20: SPEC-S1-ENV, SPEC-S1-AVGCOST, SPEC-S1-APPCONTRACT, SPEC-S2-SILENCE, SPEC-S2-STREAMPROVIDER, SPEC-S2-TRACKED, SPEC-S3-LIVEPRICE, SPEC-S3-ZEROAMOUNT, SPEC-S3-INCOMPLETE, SPEC-S3-BUTTONS. All other decisions in planning/scratchpad/spec-notes/* stay unposted (not key). Spec links (14 web links, ids 10000-10013) point at commit ddc29252b5940a50b264236dde555c6d50219d23.
-
+Sprint 9 scripts and image.
+
+---
+
+## Sprint 1 fresh re-implementation (S1-1..S1-5 / TS-6..TS-10), 2026-10-10
+
+Author: software-engineer (implementation orchestrator)
+Story points (estimates captured pre-code): S1-1 2, S1-2 3, S1-3 2, S1-4 2, S1-5 2.
+Design sources: planning/specs/sprint-1.md (ready), PRD, constitution v1.0.0; no UI design (scaffold only).
+Decision: lifespan/TestClient route check uses app.openapi()["paths"] because the installed FastAPI wraps included routers (TC-1.3). `from __future__ import annotations` in PriceCache since method `set` shadows the builtin in class scope.
+Decision: DB_PATH read at call time from env so tests/lifespan use temp files.
+Test evidence: backend 24 passed (uv run pytest); slow Docker suite 2 passed (TC-1.18, TC-1.22, AC-1.19); npm run build exit 0, frontend/out/index.html exists (TC-1.19); TC-1.20 find shows only layout.tsx/page.tsx.
+Context: leftover untracked docs/adr/0001-money-representation.md is unrelated debris; not committed.
+
+## Sprint 1 review PR #7 (2026-10-10, iteration 1) - NOT PUBLISHED (approval not given)
+- test-engineer on TS-6..TS-10: PASS_WITH_RISK, 24 pytest + 2 slow Docker tests pass, build ok; TC-1.19/1.20 manual-only.
+- security-auditor on TS-6..TS-10: no Critical/High in shipped code; npm audit flags Next 14.2.35 / PostCSS (build-time).
+
+## Sprint 1 review PR #7 fixes (2026-10-10, cycle 1 response) - NOT PUBLISHED
+- Fixed: frontend/tsconfig.tsbuildinfo now gitignored (root .gitignore). Pushed to PR branch.
+- Left as-is with PR reply: npm audit Next 14.2.35/PostCSS (build-time only; 14.2.35 is latest 14.x; accepted debt), TC-1.19/1.20 manual per spec, Dockerfile root/no HEALTHCHECK (v1 single-user; S1-4 scope).
+
+## Sprint 1 review PR #7 (2026-10-10, iteration 2 re-review) - NOT PUBLISHED (approval not given)
+- test-engineer on TS-6..TS-10: delta is .gitignore only; prior evidence (24 pytest, 2 slow Docker, build ok) still valid. PASS_WITH_RISK unchanged (TC-1.19/1.20 manual per spec). Supersedes iteration 1.
+- security-auditor on TS-6..TS-10: tsbuildinfo ignore verified; npm audit Next/PostCSS accepted build-time debt for static export; Dockerfile root/no HEALTHCHECK accepted v1. No new findings.
+- acceptance board (solution-architect, technical-product-manager, product-manager, ux-designer): Accept; S1-1..S1-5 only.

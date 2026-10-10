@@ -75,6 +75,25 @@ If `planning/constitution.md` exists, read it before the PRD and follow [.claude
 
 Resolve the host once, before any PR/MR work, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote. If the caller passed `git host:<provider>` in args, use that. Every PR/MR command in this skill names a row of that file's table; run the command for the resolved host and say "MR" for GitLab. Pass `git host:<provider>` to every implementer and reviewer subagent.
 
+## Team-aware implementation policy
+
+This loop delegates implementation through `sprintkit-implement`, which enforces a role-based team model.
+
+- Primary implementers: `software-engineer`, `frontend-developer`, `devops-engineer`
+- Consulting specialists: `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer`
+
+Before coding begins, every cycle-1 implementation run must include:
+
+1. Story-point estimation for each target story
+2. Design-source alignment (Confluence when configured; otherwise `agent-docs/` and `planning/ux/`)
+3. Story status tracking (`todo` -> `in-progress` -> `in-review` -> `done`)
+
+Across all cycles, implementations must record issue/decision/test evidence with author attribution in `planning/scratchpad/jira-comments.md`. If Jira is configured and approved, publish those entries via `sprintkit-jira` with `scope:comments`.
+
+The loop still relies on `sprintkit-review` for formal PR review and on `sprintkit-sync` for sprint-plan status updates.
+
+Because `sprintkit-review` now runs a multi-agent Sprint Review Board in Sprint Mode, each review cycle must also capture board artifacts (test report, security report, acceptance report, clarifications log), plus Jira/Confluence publication status where configured.
+
 ## State Tracking
 
 Track these variables throughout the loop:
@@ -145,10 +164,19 @@ prompt: |
   1. Read <prd_file> and <sprint_file>
   2. Identify Sprint <sprint_number> and read all its stories and acceptance criteria,
      plus the spec on its `**Spec:**` line if it has one (write one test per TC ID)
-  3. If anything is ambiguous or unclear, ask questions before proceeding
-  4. Implement all stories in dependency order, writing tests first
-  5. Run the test suite and formatter — fix any failures
-  6. Commit, push to a new branch off `<base_branch>`, and open a PR/MR
+  3. Run sprint preflight before coding: story-point estimates, design-source
+     alignment, and story-status baseline
+  4. Use sprintkit-implement's team model. You are the orchestrator; dispatch the
+     specialists via the Agent tool with `subagent_type` set to the exact agent name
+     (from `.claude/agents/`), never `general-purpose`:
+     - Coding/testing: `software-engineer`, `frontend-developer`, `devops-engineer`
+     - Consult `solution-architect`, `technical-product-manager`, `product-manager`,
+       and `ux-designer` as needed
+  5. If anything is ambiguous or unclear, ask questions before proceeding
+  6. Implement all stories in dependency order, writing tests first
+  7. Run the test suite and formatter — fix any failures
+  8. Complete the internal peer-review gate before PR/MR handoff
+  9. Commit, push to a new branch off `<base_branch>`, and open a PR/MR
      targeting `<base_branch>` (the **open a PR/MR** command in GIT-HOST.md). The base branch is critical:
      pass it to sprintkit-implement in args so the PR targets the right branch.
 
@@ -165,7 +193,11 @@ prompt: |
   When done, report:
   - **PR number** (critical — the orchestrator needs this)
   - **Branch name**
+   - **Story-point estimates captured** (yes/no, with brief values)
+   - **Design references used** (Confluence or local doc paths)
+   - **Peer-review gate status** (passed/blocked + who reviewed)
   - **Stories implemented** (list with acceptance criteria status)
+   - **Jira comments log updated** (yes/no; if published via sprintkit-jira say so)
   - **Any concerns or deferred items**
   - **Status:** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
 
@@ -201,13 +233,22 @@ prompt: |
     args: "track:<track_name>"
 
   The skill handles everything: reading the PRD, sprint plan, PR diff,
-  writing the structured review report, and posting it to the PR.
+   running the Sprint Review Board, writing structured review artifacts,
+   and posting the final review to the PR.
 
   ## Report Back
   When done, report:
   - **Verdict:** APPROVED | CHANGES_REQUESTED | COMMENTED
   - **Blocker count** and brief list
   - **Non-blocker count** and brief list
+   - **Board artifacts:**
+      - test report path
+      - security report path
+      - acceptance report path
+      - clarifications log path
+   - **Publication status:**
+      - Jira comments published | skipped (not configured/not approved)
+      - Confluence reports upserted | skipped (not configured/not approved)
   - **Summary** (2-3 sentences)
 ```
 
@@ -303,9 +344,13 @@ prompt: |
   3. For each flagged issue, either:
      - Fix it in code, or
      - Reply on the PR explaining why you disagree (the **post a comment** command in GIT-HOST.md)
-  4. Run the test suite and formatter — fix any failures
-  5. Commit and push your fixes
-  6. Post a top-level PR comment summarizing what was changed and what was
+  4. Update story status in implementation/session notes as fixes move toward done
+  5. Record issue/decision/test updates in `planning/scratchpad/jira-comments.md`
+     with author attribution; if Jira is configured and approved, publish via
+     sprintkit-jira (`scope:comments`)
+  6. Run the test suite and formatter — fix any failures
+  7. Commit and push your fixes
+  8. Post a top-level PR comment summarizing what was changed and what was
      intentionally left as-is (with reasons)
 
   ## Context from Previous Cycles
@@ -317,6 +362,8 @@ prompt: |
   ## Report Back
   When done, report:
   - **What was fixed** (list of addressed issues)
+   - **Story status updates** (in-review -> done or still in-review)
+   - **Jira comments log updates** (and whether published)
   - **What was intentionally left as-is** (with reasons)
   - **Any new concerns**
   - **Status:** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
@@ -343,7 +390,8 @@ prompt: |
     args: "re-review pr:<pr_number> track:<track_name>"
 
   The skill's re-review mode handles checking new commits, verifying
-  previously flagged issues were addressed, and posting an updated review.
+   previously flagged issues were addressed, re-running board checks for
+   impacted areas, and posting an updated review.
 
   ## Previously Flagged Issues
   <unresolved_summary>
@@ -354,6 +402,8 @@ prompt: |
   - **Resolved issues** (list)
   - **Still unresolved** (list, if any)
   - **New issues found** (list, if any)
+   - **Board artifacts updated:** yes | no (list changed paths)
+   - **Publication updates:** Jira comments / Confluence upserts
   - **Summary** (2-3 sentences)
 ```
 

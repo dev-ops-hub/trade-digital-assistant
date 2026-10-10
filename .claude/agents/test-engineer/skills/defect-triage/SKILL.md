@@ -105,7 +105,7 @@ Affected tests
 Related requirement
 ```
 
-Do not exaggerate severity to get attention, and do not downgrade it because a deadline is close — the same discipline `../../shared-skills/code-review/SKILL.md` and `security-audit`'s `reporting-security-findings` apply to their own findings applies here.
+Do not exaggerate severity to get attention, and do not downgrade it because a deadline is close — the same discipline `../../shared-skills/code-review/SKILL.md` and `security-auditor`'s `reporting-security-findings` apply to their own findings applies here.
 
 | Severity | Meaning |
 |---|---|
@@ -122,7 +122,7 @@ Do not exaggerate severity to get attention, and do not downgrade it because a d
 | Backend/application logic, API behavior, data model | `software-engineer` |
 | UI implementation, component behavior, styling, client-side logic | `frontend-developer` |
 | CI/CD, infrastructure, deployment, environment config | `devops-engineer` |
-| A security vulnerability class (not just a functional acceptance check) | `security-audit` — route it there rather than writing a security defect report yourself |
+| A security vulnerability class (not just a functional acceptance check) | `security-auditor` — route it there rather than writing a security defect report yourself |
 | A requirement itself is ambiguous or contradictory | The owning product role (`product-manager`/`technical-product-manager`), as a Gap, not a defect |
 
 ## Common Mistakes

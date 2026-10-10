@@ -2,9 +2,9 @@
 
 Sub-agent definitions and shared skills for this repository. See `CLAUDE.md` at the repo root for the project constitution and sprintkit workflow.
 
-## Security scanners (security-audit agent)
+## Security scanners (security-auditor agent)
 
-The `security-audit` agent (`.claude/agents/security-audit.md`) runs deterministic scanners before semantic review, when they're installed. None are required — a missing scanner is noted in the audit report's "Not checked" section and the agent falls back to manual review for that pass instead of skipping it or installing anything itself (it never provisions tools).
+The `security-auditor` agent (`.claude/agents/security-auditor.md`) runs deterministic scanners before semantic review, when they're installed. None are required — a missing scanner is noted in the audit report's "Not checked" section and the agent falls back to manual review for that pass instead of skipping it or installing anything itself (it never provisions tools).
 
 Install any or all of these locally to get full scanner coverage:
 

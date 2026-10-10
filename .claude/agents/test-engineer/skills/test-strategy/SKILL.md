@@ -69,7 +69,7 @@ Only plan performance/load testing when the PRD or constitution states an actual
 
 ## Security — Functional Only
 
-This strategy may include security-related *functional* acceptance criteria (unauthorized requests rejected, role-based access enforced) using `secure-engineering`. A full threat model, OWASP sweep, or dependency vulnerability assessment is `security-audit`'s job — name it as a dependency in the strategy rather than attempting it here.
+This strategy may include security-related *functional* acceptance criteria (unauthorized requests rejected, role-based access enforced) using `secure-engineering`. A full threat model, OWASP sweep, or dependency vulnerability assessment is `security-auditor`'s job — name it as a dependency in the strategy rather than attempting it here.
 
 ## Output
 

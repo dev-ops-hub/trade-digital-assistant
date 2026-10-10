@@ -1,6 +1,6 @@
 ---
 name: sprintkit-autopilot
-description: Autonomous end-to-end PRD implementation. Reads the sprint plan as a dependency graph and schedules every unblocked sprint, running up to four concurrently in separate git worktrees from a single orchestrator — no second terminal and no manual merge. Supports multi-track PRD/sprint plans. Cycles through sprint implementation, code review, PR merge, and plan updates until all sprints are complete. Two merge modes — direct-to-main (default) and epic-branch / "PR of PRs" mode where sprint PRs land on a long-lived `epic/<track>` integration branch and a single epic→main PR is left open for human review (use this for live projects where main must stay releasable). Use when the user wants to "autopilot", "implement the whole PRD", "run all sprints automatically", "scrum autopilot", "implement everything", "run the sprints in parallel", "fan out the sprints", "work on whatever is unblocked", "PR of PRs", "epic branch", "don't merge to main directly", "keep main clean", or wants hands-off execution of an entire sprint plan. Also use when the user has a sprint plan and says things like "just build it all", "run through the sprints", or "keep going until done".
+description: Autonomous end-to-end PRD implementation. Reads the sprint plan as a dependency graph and schedules every unblocked sprint, running up to four concurrently in separate git worktrees from a single orchestrator — no second terminal and no manual merge. The scheduler itself never writes code: each sprint runner in turn dispatches a delivery team of specialist subagents (software-engineer, frontend-developer, devops-engineer, plus consulting specialists), serially or in parallel by story dependency, so a sprint plan fans out across two levels of agents, not one engineer per sprint. Supports multi-track PRD/sprint plans. Cycles through sprint implementation, code review, PR merge, and plan updates until all sprints are complete. Two merge modes — direct-to-main (default) and epic-branch / "PR of PRs" mode where sprint PRs land on a long-lived `epic/<track>` integration branch and a single epic→main PR is left open for human review (use this for live projects where main must stay releasable). Use when the user wants to "autopilot", "implement the whole PRD", "run all sprints automatically", "scrum autopilot", "implement everything", "run the sprints in parallel", "fan out the sprints", "work on whatever is unblocked", "PR of PRs", "epic branch", "don't merge to main directly", "keep main clean", or wants hands-off execution of an entire sprint plan. Also use when the user has a sprint plan and says things like "just build it all", "run through the sprints", or "keep going until done".
 ---
 
 # Scrum Autopilot
@@ -14,6 +14,23 @@ You are a **lightweight scheduler**. The sprint plan is a dependency graph, not 
 - **UPDATE_PLAN → `Agent` subagent, never `Skill`.** `sprintkit-sync` produces a long, conclusive-looking "Alignment Review" report. When that lands as user-facing text in the controller's turn, the controller has historically halted right before scheduling the next sprint, even with prose rules forbidding it. Wrapping it in a subagent turns that report into a compressible tool result. The halt becomes structurally impossible.
 - **IMPLEMENT, fanning out → `Agent` subagents with `isolation: "worktree"`.** Parallel sprints need isolated checkouts, and only a subagent can have one.
 - **IMPLEMENT, exactly one sprint ready and nothing else running → `Skill`.** This preserves `sprintkit-loop`'s direct line to the user (the cycle 8-of-8 warning, NEEDS_CONTEXT questions). That line is genuinely valuable and is lost inside a subagent, so the serial case keeps it. See "Serial fast-path" under DISPATCH.
+
+## Team-aware runner policy
+
+Every runner executes implementation via `sprintkit-loop` and therefore inherits the `sprintkit-implement` team model:
+
+- Primary implementers: `software-engineer`, `frontend-developer`, `devops-engineer`
+- Consulting specialists: `solution-architect`, `technical-product-manager`, `product-manager`, `ux-designer`
+
+Autopilot stays a scheduler (it does not write code), but it must ensure runner execution includes:
+
+1. Story-point estimation before coding
+2. Design-source alignment (Confluence when configured; otherwise `agent-docs/` and `planning/ux/`)
+3. Story status tracking (`todo` -> `in-progress` -> `in-review` -> `done`)
+4. Author-attributed issue/decision/test logs in `planning/scratchpad/jira-comments.md`
+5. Internal peer-review gate before final review handoff
+
+If Jira is configured and approved, comment publication flows through `sprintkit-jira` with `scope:comments`.
 
 ## Track Resolution
 
@@ -46,6 +63,12 @@ If `planning/constitution.md` exists, read it before the PRD and follow [.claude
 ## Git host
 
 Resolve the host once, in pre-flight, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote, and stop before any sprint work if the CLI is missing or not logged in. Every PR/MR action below names a row of that file's command table; run the command for the resolved host and say "MR" instead of "PR" for GitLab. Pass `git host: <provider>` in every runner brief so `sprintkit-loop` uses the same one.
+
+## Jira/Confluence sync — pre-flight, once, controller only
+
+Still in pre-flight, before computing the ready queue or dispatching anything, follow [.claude/sprintkit/JIRA-SYNC.md](../../sprintkit/JIRA-SYNC.md) for every story and spec of every sprint currently eligible to be scheduled this run. When Jira and/or Confluence is configured, it is the source of truth for what it can represent (story title/description/status, dependency links, spec content) — pull it down into `sprint_file`/`planning/specs/*.md` on the current base branch (`main` or `epic/<track>`) before any runner is dispatched. If anything changed, commit it directly: `chore(<track>): sync planning files from Jira/Confluence`, following the same push rules as the Session file checkpoint (never force-push). When neither is configured, this is a no-op.
+
+Do this once per run, here, and nowhere else. Runners dispatched below make no Jira/Confluence calls themselves and read `sprint_file`/the specs exactly as this step leaves them — see JIRA-SYNC.md for why a single controller-side sync (instead of N runners each syncing inside their own worktree) is the only safe place to do this.
 
 ## Mode Resolution
 
@@ -325,12 +348,34 @@ prompt: |
     rather than editing it.
   - **Do not modify the Sprint file.** The controller and sprintkit-sync
     own it.
+  - **Follow sprintkit-implement's team model.** Delivery coding/testing belongs
+    to software-engineer, frontend-developer, and devops-engineer; consult
+    solution-architect, technical-product-manager, product-manager, and
+    ux-designer when relevant. Dispatch each with the Agent tool and
+    `subagent_type` set to its exact name (from `.claude/agents/`), never
+    `general-purpose`.
+  - **Log with author attribution.** Record implementation issues, decisions,
+    story-point estimates, test evidence, and status transitions in
+    `planning/scratchpad/jira-comments.md`; publish via sprintkit-jira only
+    when Jira is configured and approved.
 
   ## Report Back (your only user-facing output)
   Return ONLY this structured summary so the controller can parse it:
 
   - **Sprint:** Sprint <N> — <name>
   - **PR number:** #<pr> | none
+  - **Story points estimated:** yes | no
+  - **Design alignment source:** confluence | local-docs | mixed
+  - **Peer-review gate:** passed | blocked
+  - **Jira comments log:** updated | not-updated
+  - **Review board artifacts:**
+    - test report path
+    - security report path
+    - acceptance report path
+    - clarifications log path
+  - **Review publication status:**
+    - Jira comments published | skipped (not configured/not approved)
+    - Confluence reports upserted | skipped (not configured/not approved)
   - **Cycles used:** <n> of 8
   - **Cycle-limit warning reached:** yes | no
   - **Unresolved issues:** <short list> | none

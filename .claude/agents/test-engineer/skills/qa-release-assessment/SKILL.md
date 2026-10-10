@@ -26,7 +26,7 @@ Before writing the assessment, pull the actual numbers from the other skills —
 - Flaky tests currently known, and whether they've been investigated or just tolerated
 - Regression results from `../regression-testing/SKILL.md` for anything touched
 - Accessibility findings, if UI scope — read `../../../ux-designer/skills/a11y-audit/SKILL.md` directly rather than duplicating it (this agent does not own accessibility auditing, only its functional-verification slice)
-- Security-audit status, if a security review was in scope — reference `security-audit`'s verdict; this agent cannot substitute its own judgment for that review
+- Security-auditor status, if a security review was in scope — reference `security-auditor`'s verdict; this agent cannot substitute its own judgment for that review
 - Performance findings, only if the PRD/constitution stated a threshold (per `../test-strategy/SKILL.md`'s conditional treatment)
 
 ## Verdict
@@ -74,7 +74,7 @@ Non-functional findings
   [accessibility / performance, if in scope — cite the owning skill's output, don't re-derive]
 
 Security Auditor status
-  [verdict cited from security-audit, or "not in scope for this assessment"]
+  [verdict cited from security-auditor, or "not in scope for this assessment"]
 
 Residual risks
   [named explicitly — this is what makes PASS_WITH_RISK different from PASS]
