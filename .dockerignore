@@ -1,0 +1,15 @@
+# Keep the build context small and the image layer free of local state.
+# Anchored `/db/` excludes only the repo-root runtime SQLite dir; `backend/db/`
+# (source) must stay in the build context.
+frontend/
+/db/
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.claude/
+planning/
+agent-docs/
+agent-config/

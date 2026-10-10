@@ -3,3 +3,21 @@
 
 # Claude Code agent worktrees (harness-managed isolated checkouts)
 .claude/worktrees/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Python virtualenv (uv)
+.venv/
+
+# Runtime SQLite data — created by lazy-init at runtime, bind-mounted into the
+# container; never committed (Constitution Principle IV). Anchored to the repo
+# root so the backend/db/ SOURCE package is still tracked.
+/db/
+
+# Node / frontend
+node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo

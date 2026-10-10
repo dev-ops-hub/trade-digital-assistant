@@ -1,0 +1,8 @@
+/* Minimal scaffold styles. The Bloomberg-style dark theme lands in later
+   sprints; Sprint 1 ships no feature styling (FR-1.13). */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}

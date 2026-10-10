@@ -1443,3 +1443,137 @@ Sprint 5 proposal store.
 ## Spec key decisions posted to Jira | 2026-10-04
 Key decisions from the Sprint 1-3 spec runs (user-confirmed, or changing scope, safety or a cross-sprint interface) were posted as Jira comments 10066-10075 on DP-10, DP-11, DP-12, DP-14, DP-17, DP-18, DP-19, DP-20: SPEC-S1-ENV, SPEC-S1-AVGCOST, SPEC-S1-APPCONTRACT, SPEC-S2-SILENCE, SPEC-S2-STREAMPROVIDER, SPEC-S2-TRACKED, SPEC-S3-LIVEPRICE, SPEC-S3-ZEROAMOUNT, SPEC-S3-INCOMPLETE, SPEC-S3-BUTTONS. All other decisions in planning/scratchpad/spec-notes/* stay unposted (not key). Spec links (14 web links, ids 10000-10013) point at commit ddc29252b5940a50b264236dde555c6d50219d23.
 
+
+---
+
+## S1-PREFLIGHT-1 | Sprint 1 | sprintkit-implement (orchestrator) | 2026-10-10
+Title: Sprint 1 story-point estimates (preflight, before coding)
+Decided by: agent
+Supersedes: none
+Posted: not posted (preflight note)
+
+Context
+Plan file has no **Estimate:** lines for Sprint 1, so sprintkit-implement Step 2b requires estimates be captured before implementation.
+
+Decision
+- S1-1 Backend skeleton (FastAPI/uv): 3 points
+- S1-2 SQLite schema/lazy-init/seed: 5 points
+- S1-3 Market-data interface contract: 3 points
+- S1-4 Minimal Docker skeleton: 3 points
+- S1-5 Frontend skeleton (Next.js static export): 3 points
+- Sprint total: 17 points
+
+Why
+S1-2 carries the concurrency/durability/seed surface (most complex); the rest are flat scaffolding.
+
+Impact
+PR description story-point table; jira-comments only (no Jira field set without approval).
+
+---
+
+## S1-DECISION-1 | S1-2 | software-engineer | 2026-10-10
+Title: DB_PATH resolved fresh at init_db() call time, not import time
+Decided by: agent
+Supersedes: none
+Posted: not posted (not key)
+
+Context
+connection.py computes DB_PATH at import time from os.environ. The FastAPI lifespan calls init_db() which would otherwise pick up the import-time value, so any test that monkeypatches DB_PATH after import could not redirect lazy-init — risking the real ./db/ being written during tests.
+
+Decision
+init_db() (schema._default_path) resolves the path via db.connection.resolve_db_path() at call time (fresh env read). The module-level DB_PATH constant remains exported for the public API.
+
+Why
+Keeps tests isolated from the developer's real db/ directory (Constitution Principle IV — never corrupt real state), while preserving the spec §3.2 "overridable via DB_PATH env var" contract.
+
+Impact
+backend/db/schema.py; backend/tests/conftest.py sets DB_PATH per-test.
+
+---
+
+## S1-DECISION-2 | S1-3 | software-engineer | 2026-10-10
+Title: Factory placeholder stubs maintain a real tracked-ticker set
+Decided by: agent
+Supersedes: none
+Posted: not posted (not key)
+
+Context
+Spec §3.4 D4 says factory.py returns placeholder stubs (raise only on start()). TC-1.17 requires track("ZZZZ-nonstandard") to succeed and appear in tracked_tickers(), which a pure no-op stub would fail.
+
+Decision
+_SimulatorProviderSelection and _MassiveProviderSelection share a _SelectionStub base that keeps an in-memory set for track/untrack/tracked_tickers, returns None from get_price, and raises NotImplementedError only from start().
+
+Why
+Honours the interface contract (arbitrary ticker acceptance) before Sprint 2/4 land, without inventing simulator/Massive behaviour (still no GBM/HTTP code — TC-1.21 greps clean).
+
+Impact
+backend/market_data/factory.py; test_market_data_contract.py TC-1.17.
+
+---
+
+## S1-DECISION-3 | S1-4 | devops-engineer | 2026-10-10
+Title: Docker integration test guarded by a Docker-availability skip
+Decided by: agent
+Supersedes: none
+Posted: not posted (not key)
+
+Context
+TC-1.18/TC-1.22 require a running Docker daemon. The dev machine's daemon socket was not running, so an unguarded subprocess test would hang/fail.
+
+Decision
+test_docker_skeleton.py sets pytestmark = skipif(not _docker_available()) (checks `docker info`). When the daemon is present the test builds the image, runs with a bind mount, asserts health + host-visible db file + no-reseed across stop→re-run.
+
+Why
+Keeps the default `pytest` run deterministic on daemonless machines while preserving the full Docker proof when Docker is up.
+
+Impact
+backend/tests/test_docker_skeleton.py.
+
+---
+
+## S1-DECISION-4 | S1-5 | frontend-developer | 2026-10-10
+Title: Frontend pinned to Next 14 / React 18 / Node >=20
+Decided by: agent
+Supersedes: none
+Posted: not posted (not key)
+
+Context
+Spec §3.6 pins Node 20 (idea.md §11) and npm as the package manager; no feature components ship this sprint.
+
+Decision
+package.json pins next 14.2.15, react 18.3.1, engines.node ">=20", and outputs a bare app/layout.tsx + app/page.tsx scaffold. `npm run build` produced frontend/out/index.html (static export, `output: 'export'`).
+
+Why
+Satisfies ADR-002 (static export, no SSR/ISR) and FR-1.13 (no feature components) with the smallest possible surface Sprint 5+ builds into.
+
+Impact
+frontend/package.json, next.config.js, tsconfig.json, app/layout.tsx, app/page.tsx, app/globals.css.
+
+---
+
+## S1-PEER-REVIEW | Sprint 1 | software-engineer (self, via software-engineer peer-review agent) | 2026-10-10
+Title: Internal peer-review gate — BLOCK on gitignore/dockerignore, fixes applied, PASS
+Decided by: agent
+Supersedes: none
+Posted: not posted (internal gate note)
+
+Context
+sprintkit-implement Step 8 requires the internal peer-review gate to complete before PR handoff. A software-engineer peer-review agent reviewed the Sprint 1 diff.
+
+Decision
+Verdict BLOCK, solely on B1/B2: an unanchored `db/` pattern in `.gitignore` and `.dockerignore` would (a) ignore `backend/db/` source from git and (b) drop it from the Docker build context. Applied B1 (`db/` -> `/db/` in `.gitignore`), B2 (`db/` -> `/db/` in `.dockerignore`), M1 (`get_connection()` lazy-resolves DB_PATH instead of freezing it at import), M2 (UNIQUE-constraint test strengthened to assert exact {user_id, ticker} columns), and N3 (grep gains `-I` to skip .pyc binaries in TC-1.21). N1/N2 accepted as nits (no action).
+
+Example
+`git check-ignore backend/db/schema.py` now reports not-ignored; full suite 26 passed, 1 skipped (Docker daemon not up).
+
+Why
+Constitution Principle IV (durable data) and the SPRINT-4 factory-wiring decision depend on `backend/db/` and `backend/market_data/` being tracked and copied into the image.
+
+Rejected
+Leaving the unanchored `db/` (would silently drop source from git and the image).
+
+Impact
+.gitignore, .dockerignore, backend/db/connection.py, backend/tests/test_db_schema.py, backend/tests/test_market_data_contract.py.
+
+Addressing
+B1, B2, M1, M2, N3 (all applied). N1, N2 (nits, no action).
