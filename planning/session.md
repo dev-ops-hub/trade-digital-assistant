@@ -1,13 +1,11 @@
 # Sprintkit session: default
 
-**Updated:** 2026-10-10 +08  **By:** alex  **Branch:** feat/sprintkit-implement-deepseek
-**Active skill:** sprintkit-loop  **Step:** Loop finished — 0 blockers, handed to user for merge (PR #7)
+**Updated:** 2026-10-10  **By:** alex  **Branch:** sprintkit/default
+**Active skill:** sprintkit-loop  **Step:** Cycle 1 — implementer DONE, reviewer dispatched (PR #9)
 **Resume with:** `/sprintkit-loop track:default sprint:1`
 
 ## Where things stand
-Specs for Sprints 1-5 and 7: **PASS** (Sprint 3, 4, 5, 7 re-audited 2026-10-10 after user-decided amendments). Sprints 6, 8, 9, 10: no spec yet. planning/sprint.md Touches lines were rewritten to hold paths only (notes moved to **Touches note:**) so the graph tool can see overlaps: Sprints 3 and 4 both add one line to app/main.py and are now serialised (makespan 36h vs 32h, 1.11x, critical path unchanged: 1,2,3,5,6,8,9,10).
-(Older note follows.)
-Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed round 3 on 2026-10-10). Sprints 5-10 specs: not yet written. Plan file (planning/sprint.md) amended this session: Sprint 3 Touches gains the one-line `app/main.py` include (user-approved).
+Fresh sprintkit-loop run for Sprint 1. Cycle 1 implementer DONE — PR #9 (sprint-1-project-skeleton-v2 → main). 23/23 tests passing. Peer-review gate passed.
 
 ## In progress
 - sprintkit-loop (track:default sprint:1) — FINISHED, handed to user for merge (not auto-approved). PR #7 "[Sprint 1] TS-6..TS-10: Project skeleton and shared contracts" (sprint-1-TS-6-project-skeleton-fresh → main), OPEN, state on host: COMMENTED by dev-ops-hub with reviewDecision empty and NO self-approval marker. 0 blockers across 2 cycles. 3 open non-blockers accepted as debt (#2 npm audit Next 14.2.x build-time only — major upgrade out of S1 scope per Principle I; #3 TC-1.19/1.20 manual-only — spec permits; #4 Dockerfile root/no HEALTHCHECK — v1 single-user per Principle V). Reviewer refused the READY_TO_MERGE marker because findings remain, and a cycle-3 fix round would be empty or constitution-violating (scope creep), so the loop broke to the human. planning/scratchpad/jira-comments.md + agent-docs/review-reports/ remain uncommitted on the planning branch.
