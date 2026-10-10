@@ -3,3 +3,12 @@
 
 # Claude Code agent worktrees (harness-managed isolated checkouts)
 .claude/worktrees/
+
+# Sprint 1 skeleton
+db/*.db
+db/*.db-*
+.env
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
