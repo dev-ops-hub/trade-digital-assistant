@@ -64,6 +64,12 @@ If `planning/constitution.md` exists, read it before the PRD and follow [.claude
 
 Resolve the host once, in pre-flight, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote, and stop before any sprint work if the CLI is missing or not logged in. Every PR/MR action below names a row of that file's command table; run the command for the resolved host and say "MR" instead of "PR" for GitLab. Pass `git host: <provider>` in every runner brief so `sprintkit-loop` uses the same one.
 
+## Jira/Confluence sync — pre-flight, once, controller only
+
+Still in pre-flight, before computing the ready queue or dispatching anything, follow [.claude/sprintkit/JIRA-SYNC.md](../../sprintkit/JIRA-SYNC.md) for every story and spec of every sprint currently eligible to be scheduled this run. When Jira and/or Confluence is configured, it is the source of truth for what it can represent (story title/description/status, dependency links, spec content) — pull it down into `sprint_file`/`planning/specs/*.md` on the current base branch (`main` or `epic/<track>`) before any runner is dispatched. If anything changed, commit it directly: `chore(<track>): sync planning files from Jira/Confluence`, following the same push rules as the Session file checkpoint (never force-push). When neither is configured, this is a no-op.
+
+Do this once per run, here, and nowhere else. Runners dispatched below make no Jira/Confluence calls themselves and read `sprint_file`/the specs exactly as this step leaves them — see JIRA-SYNC.md for why a single controller-side sync (instead of N runners each syncing inside their own worktree) is the only safe place to do this.
+
 ## Mode Resolution
 
 Two merge modes change *where sprint PRs land*. The scheduler shape is identical in both — only the target branch, the concurrency cap, and the COMPLETE handoff change.

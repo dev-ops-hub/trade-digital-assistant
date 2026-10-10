@@ -53,6 +53,12 @@ Treat its MUST rules as acceptance criteria that apply to every story in the spr
 
 Resolve the host once, before any PR/MR work, per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md): GitHub (`gh`) or GitLab (`glab`), from `agent-config/git.json` or auto-detected from the `origin` remote. If the caller passed `git host:<provider>` in args, use that. Every PR/MR command in this skill names a row of that file's table; run the command for the resolved host and say "MR" for GitLab. Honour `git host:<provider>` if it is in args.
 
+## Jira/Confluence sync
+
+Before Step 1, follow [.claude/sprintkit/JIRA-SYNC.md](../../sprintkit/JIRA-SYNC.md). When Jira and/or Confluence is configured, it is the source of truth for the target sprint's stories, dependencies and spec content — pull and reconcile before reading anything else. When neither is configured, this is a no-op and the local markdown is used exactly as before.
+
+**Running as a subagent dispatched by `sprintkit-autopilot`** (directly, or via `sprintkit-loop`): skip this section entirely. Autopilot already ran it once for the whole batch in its own pre-flight, on the base branch, before dispatching any runner; a runner repeating it would mean several worktrees independently pulling into and racing to write `sprint_file`. Proceed straight to Step 1 on the files as given.
+
 ## Agent team and collaboration model
 
 Run sprint implementation with this team model:
