@@ -10,7 +10,7 @@
 
 ---
 
-## Sprint 1 — Project Skeleton & Shared Contracts (Days 1–2.5) [NOT STARTED]
+## Sprint 1 — Project Skeleton & Shared Contracts (Days 1–2.5) [DONE]
 
 **Goal:** Establish the shared contracts every later sprint builds on — backend/frontend project skeletons, DB schema with lazy-init/seed, the market-data interface contract, and a minimal Docker skeleton — with nothing user-facing yet.
 
@@ -19,15 +19,17 @@
 **Touches note:** `frontend/**` is the skeleton only.
 **Spec:** `planning/specs/sprint-1.md` (approved — product-auditor PASS, round 2, 2026-10-09)
 
-### S1-1 — Backend Project Skeleton (FastAPI/uv)
+### S1-1 — Backend Project Skeleton (FastAPI/uv) [2 SP]
 
 *Foundational infrastructure story (no epic — underlies EP-1 through EP-5). As a developer continuing this build, I want a FastAPI backend scaffolded as a `uv` project so Sprint 2+ can add real routes into a structure that already matches the architecture decisions.*
 
+**Story Points:** 2
+
 **Acceptance criteria**
-- [ ] `uv sync` installs dependencies from a committed lockfile, no manual pip/venv
-- [ ] `GET /api/health` returns a success status, the only live route this sprint
-- [ ] `backend/` has its own `pyproject.toml` and a `db/` subpackage reserved for schema/seed logic
-- [ ] No trade/watchlist/portfolio/chat route logic exists yet beyond `/api/health`
+- [x] `uv sync` installs dependencies from a committed lockfile, no manual pip/venv
+- [x] `GET /api/health` returns a success status, the only live route this sprint
+- [x] `backend/` has its own `pyproject.toml` and a `db/` subpackage reserved for schema/seed logic
+- [x] No trade/watchlist/portfolio/chat route logic exists yet beyond `/api/health`
 
 **Functional requirements**
 
@@ -39,17 +41,19 @@
 
 **Story dependencies:** none
 
-### S1-2 — SQLite Schema, Lazy Init, and Seed Data
+### S1-2 — SQLite Schema, Lazy Init, and Seed Data [3 SP]
 
 *As a developer continuing this build, I want the SQLite schema, lazy initialization, and seed data to exist exactly as the PRD specifies, so Sprint 3 can read/write real portfolio data.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Missing DB file/tables → backend lazily creates all 6 tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) with no migration step
-- [ ] Fresh schema seeds exactly one `users_profile` row (`cash_balance=10000.0`) and ten watchlist entries (AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX)
-- [ ] Table shapes match PRD §7 exactly: `UNIQUE(user_id, ticker)` on `watchlist`/`positions`; REAL types for fractional shares; `chat_messages.actions` nullable TEXT
-- [ ] Restart with existing data does not re-seed or overwrite (EC-16)
-- [ ] DB file empty (0 bytes) is treated as missing and triggers lazy-init
-- [ ] Near-simultaneous first-requests do not create duplicate seed rows (idempotent/guarded init)
+- [x] Missing DB file/tables → backend lazily creates all 6 tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) with no migration step
+- [x] Fresh schema seeds exactly one `users_profile` row (`cash_balance=10000.0`) and ten watchlist entries (AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX)
+- [x] Table shapes match PRD §7 exactly: `UNIQUE(user_id, ticker)` on `watchlist`/`positions`; REAL types for fractional shares; `chat_messages.actions` nullable TEXT
+- [x] Restart with existing data does not re-seed or overwrite (EC-16)
+- [x] DB file empty (0 bytes) is treated as missing and triggers lazy-init
+- [x] Near-simultaneous first-requests do not create duplicate seed rows (idempotent/guarded init)
 
 **Functional requirements**
 
@@ -67,16 +71,18 @@
 
 **Story dependencies:** S1-1
 
-### S1-3 — Market-Data Abstraction Interface (Contract Only)
+### S1-3 — Market-Data Abstraction Interface (Contract Only) [2 SP]
 
 *As a developer continuing this build, I want the market-data interface defined, so Sprint 2's simulator and Sprint 4's Massive client are written against one stable shape instead of each inventing its own.*
 
+**Story Points:** 2
+
 **Acceptance criteria**
-- [ ] Interface specifies backend selection: `MASSIVE_API_KEY` non-empty → Massive; unset/empty → simulator
-- [ ] Interface specifies the per-ticker data shape: ticker, price, previous price, timestamp, change direction
-- [ ] Shared price-cache contract defined: one in-memory cache keyed by ticker, one writer, any-number-of-readers
-- [ ] No GBM math, correlated-move logic, or Massive REST polling implemented — contract only
-- [ ] Interface accepts arbitrary ticker strings, not hard-coded to the default ten
+- [x] Interface specifies backend selection: `MASSIVE_API_KEY` non-empty → Massive; unset/empty → simulator
+- [x] Interface specifies the per-ticker data shape: ticker, price, previous price, timestamp, change direction
+- [x] Shared price-cache contract defined: one in-memory cache keyed by ticker, one writer, any-number-of-readers
+- [x] No GBM math, correlated-move logic, or Massive REST polling implemented — contract only
+- [x] Interface accepts arbitrary ticker strings, not hard-coded to the default ten
 
 **Functional requirements**
 
@@ -88,15 +94,17 @@
 
 **Story dependencies:** S1-1
 
-### S1-4 — Minimal Docker Skeleton
+### S1-4 — Minimal Docker Skeleton [2 SP]
 
 *As a developer continuing this build, I want a minimal Dockerfile and bind-mount convention established now, so Sprints 2-8 build inside the same container shape before Sprint 9's full packaging.*
 
+**Story Points:** 2
+
 **Acceptance criteria**
-- [ ] `docker build`/`docker run` boots the backend skeleton on port 8000
-- [ ] Bind mount `./db:/app/db` — S1-2's lazy-init file appears at the bind-mounted path, not inside the image layer
-- [ ] Exactly one process serves port 8000, no separate frontend container
-- [ ] No multi-stage Node build step yet — single-stage Python-only is acceptable here (full multi-stage lands in Sprint 9)
+- [x] `docker build`/`docker run` boots the backend skeleton on port 8000
+- [x] Bind mount `./db:/app/db` — S1-2's lazy-init file appears at the bind-mounted path, not inside the image layer
+- [x] Exactly one process serves port 8000, no separate frontend container
+- [x] No multi-stage Node build step yet — single-stage Python-only is acceptable here (full multi-stage lands in Sprint 9)
 
 **Functional requirements**
 
@@ -107,14 +115,16 @@
 
 **Story dependencies:** S1-1, S1-2
 
-### S1-5 — Frontend Project Skeleton (Next.js Static Export)
+### S1-5 — Frontend Project Skeleton (Next.js Static Export) [2 SP]
 
 *As a developer continuing this build, I want the Next.js frontend scaffolded with `output: 'export'` and no components yet, so Sprint 5+ can add real UI into a structure matching ADR-002, and Sprint 9's Docker build can later bake in a frontend build stage.*
 
+**Story Points:** 2
+
 **Acceptance criteria**
-- [ ] Next.js app scaffolded with `output: 'export'` config, builds a static-export artifact
-- [ ] No watchlist, chart, trade-bar, or chat UI components exist yet — scaffolding only
-- [ ] Build output is a static artifact with no Next.js server/SSR/ISR runtime dependency
+- [x] Next.js app scaffolded with `output: 'export'` config, builds a static-export artifact
+- [x] No watchlist, chart, trade-bar, or chat UI components exist yet — scaffolding only
+- [x] Build output is a static artifact with no Next.js server/SSR/ISR runtime dependency
 
 **Functional requirements**
 
@@ -1057,7 +1067,7 @@
 
 | Sprint | Days | Depends on | Focus | Key Output | Status |
 |--------|------|-----------|-------|------------|--------|
-| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Not Started |
+| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Done |
 | 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Not Started |
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Not Started |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
