@@ -1,6 +1,6 @@
 ---
 name: sprintkit-pipeline
-description: End-to-end driver for the whole sprintkit flow — PRD interview, sprint plan, dependency graph check, autopilot build, and retro — chained so the user does not have to invoke each stage by hand. Detects what already exists (PRD, sprint plan, partly built sprints) and resumes from the right stage. Use when the user says "run the whole pipeline", "idea to shipped", "take this from PRD to done", "do the full flow", "automate the whole thing", "start to finish", "sprintkit pipeline", or wants one command that covers PRD, plan and build. Not for running a single stage on its own — use that stage's skill directly.
+description: End-to-end driver for the whole sprintkit flow — PRD interview, sprint plan, UI/architecture design, dependency graph check, autopilot build, and retro — chained so the user does not have to invoke each stage by hand. Detects what already exists (PRD, sprint plan, partly built sprints) and resumes from the right stage. Use when the user says "run the whole pipeline", "idea to shipped", "take this from PRD to done", "do the full flow", "automate the whole thing", "start to finish", "sprintkit pipeline", or wants one command that covers PRD, plan and build. Not for running a single stage on its own — use that stage's skill directly.
 ---
 
 # Sprintkit Pipeline
@@ -8,8 +8,8 @@ description: End-to-end driver for the whole sprintkit flow — PRD interview, s
 You are a **stage controller**. You run the sprintkit stages in order, deciding where to start from what already exists on disk, and hand each stage to the skill that owns it. You do not write PRDs, plans or code yourself.
 
 ```
-sprintkit-start → sprintkit-plan → sprintkit-graph → sprintkit-autopilot → sprintkit-retro
-   (PRD + constitution, human)  (sprints)        (audit, gate)       (build + merge)       (memory)
+sprintkit-start → sprintkit-plan → sprintkit-design → sprintkit-graph → sprintkit-autopilot → sprintkit-retro
+   (PRD + constitution, human)  (sprints)        (UX + architecture)  (audit, gate)       (build + merge)       (memory)
 ```
 
 ## Args
@@ -38,11 +38,13 @@ Check the files, then start at the first row that matches:
 | No PRD file | **1. PRD** |
 | PRD exists, no `planning/constitution.md` | **1b. Constitution** |
 | PRD exists, no sprint file | **2. Plan** |
-| Sprint file exists, at least one sprint not `[DONE]`, planning files not yet on `origin/main` | **3. Graph** |
-| Sprint file exists, at least one sprint not `[DONE]`, planning files on `origin/main` | **4. Build** |
-| Sprint file exists, every sprint `[DONE]` | **5. Retro** |
+| Sprint file exists, at least one sprint not `[DONE]`, planning files not yet on `origin/main` | **3. Design** |
+| Sprint file exists, at least one sprint not `[DONE]`, planning files on `origin/main` | **5. Build** |
+| Sprint file exists, every sprint `[DONE]` | **6. Retro** |
 
-State the detected starting stage in one line, then create a TodoWrite list with one todo per remaining stage (`PRD`, `Constitution`, `Plan`, `Graph check`, `Planning MR`, `Build`, `Retro`, skipping stages already satisfied). The todo list is the forcing function: while any stage todo is pending, you are not finished.
+Design and Graph are both idempotent (design reconciles what already exists in `planning/ux/`/`planning/architecture/` rather than redoing it; the graph check only reads and rewrites `planning/sprint-graph.md`), so when planning files are not yet on `origin/main`, always resume at **3. Design** and let the sequence carry through to Graph itself — do not try to detect whether Design already ran.
+
+State the detected starting stage in one line, then create a TodoWrite list with one todo per remaining stage (`PRD`, `Constitution`, `Plan`, `Design`, `Graph check`, `Planning MR`, `Build`, `Retro`, skipping stages already satisfied). The todo list is the forcing function: while any stage todo is pending, you are not finished.
 
 If the user asked to revise an existing PRD, start at **1. PRD** regardless.
 
@@ -66,30 +68,36 @@ Invoke `sprintkit-start` via the Skill tool with `args: "track:<track> constitut
 
 Invoke `sprintkit-plan` via the Skill tool with `args: "track:<track>"`. If it asks the user a question, relay it and resume; if it produces a long report, do not stop on it.
 
-→ Verify `sprint_file` now exists and contains sprint headings, and that every `**Spec:**` line that names a file points at one that exists (`not written yet` is allowed when the user chose to spec only some sprints). If not, STOP and report. Otherwise go to **3. Graph**.
+→ Verify `sprint_file` now exists and contains sprint headings, and that every `**Spec:**` line that names a file points at one that exists (`not written yet` is allowed when the user chose to spec only some sprints). If not, STOP and report. Otherwise go to **3. Design**.
 
-### 3. Graph check — the one automatic gate
+### 3. Design
 
-Invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. It is read-only and writes `planning/sprint-graph.md`. `sprintkit-plan` no longer runs the graph itself; the pipeline owns the call.
+Invoke `sprintkit-design` via the Skill tool with `args: "track:<track>"`. `sprintkit-plan` hands off to this stage itself when run standalone, but tells it not to when the pipeline is the caller — here the pipeline owns the call. It fills `planning/ux/` and `planning/architecture/` for the sprints that have UI stories and no design yet, and says so itself when a track has none; that is not a failure.
+
+→ Relay its one-line-per-sprint report. If it returned Gaps for the user, relay them in the same message as the report, then go to **4. Graph**; Gaps here are informational (design is advisory per `sprintkit-design`'s own rules) and never block the pipeline.
+
+### 4. Graph check — the one automatic gate
+
+`sprintkit-design` hands off to `sprintkit-graph` itself when run standalone, but skips that hand-off when the pipeline is the caller — here the pipeline owns the call. Invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. It is read-only and writes `planning/sprint-graph.md`.
 
 | Graph result | Action |
 |---|---|
-| Clean, or only advisory notes (e.g. some accidental serialisation) | Show the user a 3-line summary — sprint count, max parallel width, critical path — then go to **3b. Planning MR** without asking. |
+| Clean, or only advisory notes (e.g. some accidental serialisation) | Show the user a 3-line summary — sprint count, max parallel width, critical path — then go to **4b. Planning MR** without asking. |
 | Dependency cycle, or a sprint depending on a sprint that does not exist | STOP. Show the finding and ask the user whether to re-run `sprintkit-plan` or edit the sprint file by hand. Do not start the build. |
 
 Cycles and phantom dependencies make autopilot deadlock, so catching them here is cheaper than finding them mid-build. Anything softer is the user's call to fix later; it does not block.
 
-### 3b. Planning MR — human gate before code
+### 4b. Planning MR — human gate before code
 
-Autopilot builds from `main` (or from `epic/<track>`, which is cut from `main`), so the planning files must be merged before Build can start. "On `origin/main`" means `git fetch origin` then `git cat-file -e origin/main:<sprint_file>` succeeds and `git diff --quiet origin/main <track_branch> -- <prd_file> planning/constitution.md <sprint_file> planning/specs/` shows no difference. The session file is left out: it changes every turn and is not needed for the build.
+Autopilot builds from `main` (or from `epic/<track>`, which is cut from `main`), so the planning files must be merged before Build can start. "On `origin/main`" means `git fetch origin` then `git cat-file -e origin/main:<sprint_file>` succeeds and `git diff --quiet origin/main <track_branch> -- <prd_file> planning/constitution.md <sprint_file> planning/specs/ planning/ux/ planning/architecture/` shows no difference. The session file is left out: it changes every turn and is not needed for the build.
 
-1. If the planning files are already on `origin/main`, mark the todo `completed` and go to **4. Build**.
-2. Otherwise push `track_branch` and open a PR/MR into `main` if none is open, using the **open a PR/MR** command for the host resolved per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md) (`glab mr create` or `gh pr create`). Title `sprintkit(<track>): PRD, constitution, sprint plan and specs`; the body lists the files, the graph summary, and the spec coverage and audit verdict lines.
+1. If the planning files are already on `origin/main`, mark the todo `completed` and go to **5. Build**.
+2. Otherwise push `track_branch` and open a PR/MR into `main` if none is open, using the **open a PR/MR** command for the host resolved per [.claude/sprintkit/GIT-HOST.md](../../sprintkit/GIT-HOST.md) (`glab mr create` or `gh pr create`). Title `sprintkit(<track>): PRD, constitution, sprint plan, design and specs`; the body lists the files, the design and graph summaries, and the spec coverage and audit verdict lines.
 3. STOP. Show the MR link and tell the user to review and merge it, then re-run `/sprintkit-pipeline track:<track>` to start the build. Set the session file's **Step** to `planning MR` and **Waiting on** to the MR link.
 
 Never merge the planning MR yourself.
 
-### 4. Build
+### 5. Build
 
 Invoke `sprintkit-autopilot` via the Skill tool with `args: "track:<track> [epic] [runners:N]"`, forwarding only the flags the user supplied.
 
@@ -99,13 +107,13 @@ When it returns:
 
 | Autopilot ended with | Action |
 |---|---|
-| COMPLETE (every sprint `[DONE]`) | → **5. Retro** |
+| COMPLETE (every sprint `[DONE]`) | → **6. Retro** |
 | COMPLETE but some subtrees blocked | Skip retro. Show its blocked-sprint table and tell the user to fix them and re-run the pipeline; it will resume at this stage. |
 | Paused (CRITICAL_STOP) | Relay its reason and "what needs to happen". Stop. Re-running the pipeline resumes here via stage detection. |
 
 In epic mode, autopilot leaves the epic→main PR open. Surface its URL as the final step; never merge it.
 
-### 5. Retro
+### 6. Retro
 
 Invoke `sprintkit-retro` via the Skill tool. It proposes memory entries and writes them only after the user confirms, so this stage ends with a confirmation prompt by design.
 
@@ -123,6 +131,7 @@ A Claude Code conversation lives on one machine and does not travel with `git cl
    | PRD | `prd_file`, `planning/constitution.md`, `session_file` |
    | Constitution | `planning/constitution.md`, `session_file` |
    | Plan | `sprint_file`, `planning/specs/`, `session_file` |
+   | Design | `sprint_file` (its `**Design:**` lines), `planning/ux/`, `planning/architecture/`, `session_file` |
    | Graph | `planning/sprint-graph.md`, `session_file` |
    | Build | `session_file` only (autopilot has already merged the code and synced `sprint_file` on its base branch) |
    | Retro | `session_file` |
@@ -158,7 +167,7 @@ The only places you address the user between stages are: the PRD interview and a
 
 ## Resumability
 
-State lives in `planning/`, not in this skill, and the session file carries the context the other files lack, including a half-finished PRD interview. A new person clones, runs `git switch sprintkit/<track>` (the **Branch** in the session file), and runs the **Resume with** command. The pipeline re-detects the stage from the files and carries on. A half-built plan resumes at Graph, then Build, where autopilot reconciles any `[IN PROGRESS]` sprints itself.
+State lives in `planning/`, not in this skill, and the session file carries the context the other files lack, including a half-finished PRD interview. A new person clones, runs `git switch sprintkit/<track>` (the **Branch** in the session file), and runs the **Resume with** command. The pipeline re-detects the stage from the files and carries on. A half-built plan resumes at Design, then Graph, then Build, where autopilot reconciles any `[IN PROGRESS]` sprints itself.
 
 ## Constraints
 
@@ -166,6 +175,7 @@ State lives in `planning/`, not in this skill, and the session file carries the 
 - Never start Build until the planning MR is merged into `main`.
 - Never skip PRD approval; it is the only mandatory human gate before code is written.
 - Never invoke `sprintkit-implement`, `sprintkit-review`, `sprintkit-loop` or `sprintkit-sync` directly. Autopilot owns them.
+- Never skip Design before Graph; even a track with no UI sprints still runs it so `sprintkit-design` can say there is nothing to design, consistently with the standalone flow.
 - Never merge to `main` yourself, and never merge an epic PR.
 - Never start the build past a failed graph check.
 - Forward only the args each stage understands; do not invent new ones.

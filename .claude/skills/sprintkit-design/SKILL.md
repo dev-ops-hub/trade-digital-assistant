@@ -178,6 +178,13 @@ One line per sprint designed: screens written, decisions added, Gaps open. One l
 
 Tell the user that `planning/ux/**` publishes to Confluence through `sprintkit-jira` (`scope:docs`) when Jira is configured, since the plumbing already treats `ux` as a document type. `planning/architecture/design.md` has **no matching document type yet** — `sprintkit-jira`'s `adr` type publishes individual Nygard-shaped files under `docs/adr/` (the convention Sprint 1's spec already uses), which is a different shape from the full system-design template this file is. Say so rather than claiming it publishes; a new `architecture` document type is a change to `sprintkit-jira`, out of scope here unless the user asks for it.
 
+### 7. Hand off to the graph check
+
+Once step 6's report is given, invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. Do this without asking; it is read-only and only writes `planning/sprint-graph.md` and the session file.
+
+- **Running as a subagent**, or **invoked by `sprintkit-pipeline`**: skip the hand-off; the orchestrator owns it (the pipeline has its own Graph stage).
+- **Graph result:** relay its summary (sprint count, widest parallel step, critical path) in the final report, then tell the user the build comes next (`/sprintkit-implement track:<track>` for one sprint, `/sprintkit-autopilot track:<track>` for the unblocked ones). A dependency cycle or a dependency on a sprint that does not exist is a stop: show the finding and ask whether to revise the sprint file; never edit it to hide the finding.
+
 ## Where this sits
 
 ```

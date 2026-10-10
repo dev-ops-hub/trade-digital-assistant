@@ -316,13 +316,13 @@ When Jira is enabled (`agent-config/jira_confluence.json`) and the specs from th
 
 ### Step 13: Hand off to the design stage
 
-The next stage after planning is **design** (`sprintkit-design`). The sprint graph is not a stage: it is an optional read-only check, so do not invoke it automatically.
+The next stage after planning is **design** (`sprintkit-design`), which in turn hands off to the sprint graph check itself — do not invoke `sprintkit-graph` here.
 
-When the specs from this run have all reached `PASS` from `product-auditor` (Step 12), or no specs were selected and the user has confirmed the plan shape, invoke `sprintkit-design` via the Skill tool with `args: "track:<track>"`. Do this without asking. It designs the sprints that have UI stories and no design yet, and says so itself when there is nothing to design.
+When the specs from this run have all reached `PASS` from `product-auditor` (Step 12), or no specs were selected and the user has confirmed the plan shape, invoke `sprintkit-design` via the Skill tool with `args: "track:<track>"`. Do this without asking. It designs the sprints that have UI stories and no design yet (saying so itself when there is nothing to design), then hands off to `sprintkit-graph` on its own.
 
 - **Any selected spec did not reach `PASS`** (3 rounds used, or a USER question is still open): do not hand off. Say which specs are open and that `/sprintkit-design track:<track>` can be run once they are resolved.
 - **Running as a subagent** (for example an autopilot runner): skip the hand-off; the orchestrator owns it.
-- **Design result:** relay its summary in the final report, then tell the user the build comes next (`/sprintkit-implement track:<track>` for one sprint, `/sprintkit-autopilot track:<track>` for the unblocked ones). Mention once that `/sprintkit-graph track:<track>` shows the parallel shape and critical path if wanted.
+- **Design and graph result:** relay both summaries in the final report, then tell the user the build comes next (`/sprintkit-implement track:<track>` for one sprint, `/sprintkit-autopilot track:<track>` for the unblocked ones).
 
 `sprintkit-pipeline` drives its own stages. When it invoked this skill, do not run the design stage: say the plan is ready and return.
 
