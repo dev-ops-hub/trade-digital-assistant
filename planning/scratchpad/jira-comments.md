@@ -1042,3 +1042,28 @@ TC-10.22 to TC-10.25, EC-10.3.
 
 Dependencies
 Sprint 9 scripts and image.
+
+---
+
+## Sprint 1 fresh re-implementation (S1-1..S1-5 / TS-6..TS-10), 2026-10-10
+
+Author: software-engineer (implementation orchestrator)
+Story points (estimates captured pre-code): S1-1 2, S1-2 3, S1-3 2, S1-4 2, S1-5 2.
+Design sources: planning/specs/sprint-1.md (ready), PRD, constitution v1.0.0; no UI design (scaffold only).
+Decision: lifespan/TestClient route check uses app.openapi()["paths"] because the installed FastAPI wraps included routers (TC-1.3). `from __future__ import annotations` in PriceCache since method `set` shadows the builtin in class scope.
+Decision: DB_PATH read at call time from env so tests/lifespan use temp files.
+Test evidence: backend 24 passed (uv run pytest); slow Docker suite 2 passed (TC-1.18, TC-1.22, AC-1.19); npm run build exit 0, frontend/out/index.html exists (TC-1.19); TC-1.20 find shows only layout.tsx/page.tsx.
+Context: leftover untracked docs/adr/0001-money-representation.md is unrelated debris; not committed.
+
+## Sprint 1 review PR #7 (2026-10-10, iteration 1) - NOT PUBLISHED (approval not given)
+- test-engineer on TS-6..TS-10: PASS_WITH_RISK, 24 pytest + 2 slow Docker tests pass, build ok; TC-1.19/1.20 manual-only.
+- security-auditor on TS-6..TS-10: no Critical/High in shipped code; npm audit flags Next 14.2.35 / PostCSS (build-time).
+
+## Sprint 1 review PR #7 fixes (2026-10-10, cycle 1 response) - NOT PUBLISHED
+- Fixed: frontend/tsconfig.tsbuildinfo now gitignored (root .gitignore). Pushed to PR branch.
+- Left as-is with PR reply: npm audit Next 14.2.35/PostCSS (build-time only; 14.2.35 is latest 14.x; accepted debt), TC-1.19/1.20 manual per spec, Dockerfile root/no HEALTHCHECK (v1 single-user; S1-4 scope).
+
+## Sprint 1 review PR #7 (2026-10-10, iteration 2 re-review) - NOT PUBLISHED (approval not given)
+- test-engineer on TS-6..TS-10: delta is .gitignore only; prior evidence (24 pytest, 2 slow Docker, build ok) still valid. PASS_WITH_RISK unchanged (TC-1.19/1.20 manual per spec). Supersedes iteration 1.
+- security-auditor on TS-6..TS-10: tsbuildinfo ignore verified; npm audit Next/PostCSS accepted build-time debt for static export; Dockerfile root/no HEALTHCHECK accepted v1. No new findings.
+- acceptance board (solution-architect, technical-product-manager, product-manager, ux-designer): Accept; S1-1..S1-5 only.
