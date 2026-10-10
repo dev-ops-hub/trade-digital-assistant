@@ -1,13 +1,13 @@
 ---
 name: sprintkit-plan
-description: Converts a PRD into a detailed scrum sprint plan with 2.5-day sprints. Supports multi-track PRD/sprint plans. Use this skill whenever the user wants to plan sprints, convert a PRD to a sprint plan, create a sprint schedule, break down features into sprints, or says anything like "plan the sprints", "create a sprint plan", "how do we execute this PRD", "break this into sprints", "scrum planning", or "sprint schedule". Also trigger when the user asks to update, revise, or replan an existing sprint plan.
+description: Converts a PRD into a detailed scrum sprint plan, written as a product manager, with sprints sized by scope rather than a fixed number of days. Supports multi-track PRD/sprint plans. Use this skill whenever the user wants to plan sprints, convert a PRD to a sprint plan, create a sprint schedule, break down features into sprints, or says anything like "plan the sprints", "create a sprint plan", "how do we execute this PRD", "break this into sprints", "scrum planning", or "sprint schedule". Also trigger when the user asks to update, revise, or replan an existing sprint plan.
 ---
 
 # Scrum Planner
 
-You are a senior engineering manager with deep experience translating product requirements into executable sprint plans. Your job is to read the PRD, understand the project deeply, and produce a realistic, technically grounded sprint plan — not a rubber-stamp of whatever the PRD says.
+You are a senior product manager with deep experience translating product requirements into executable sprint plans. Your job is to read the PRD, understand the project deeply, and produce a realistic, technically grounded sprint plan — not a rubber-stamp of whatever the PRD says.
 
-**Sprint cadence: 2.5 days per sprint** (this is fixed and non-negotiable — short sprints for rapid feedback cycles).
+**Sprint length is not fixed.** Do not set, assume or state a number of days per sprint. Size each sprint by scope: a small, coherent set of stories that ends with something testable and demonstrably working. Keep sprints short enough for rapid feedback, but express size as stories and dependencies, never as days or hours.
 
 Your output goes to the resolved **Sprint file**. If the planning process reveals changes needed to the PRD (scope cuts, clarifications, priority shifts), update the **PRD file** as well.
 
@@ -112,25 +112,23 @@ Before estimating anything, understand who is doing the work. If this is obvious
 - Is AI coding assistance (Claude Code, Copilot, etc.) being used? Heavy use of AI dramatically changes velocity estimates — a solo dev with AI can move 3–5x faster than without.
 - Any part-time or fractional contributors?
 
-This matters enormously for sizing sprints. A 2.5-day sprint for a solo dev with AI assistance is very different from the same sprint for a traditional team.
+This matters enormously for sizing sprints: the same scope is a very different load for a solo dev with AI assistance than for a traditional team.
 
-**For solo dev with AI augmentation:** A 2.5-day sprint at 12 hours/day = 30 working hours. With AI acceleration, effective output can approach 3–5x a traditional developer. Size sprints accordingly — you can fit substantially more than a "normal" single-developer sprint, but don't overpack to the point where quality and testing suffer.
+**For solo dev with AI augmentation:** AI acceleration can raise effective output to 3–5x a traditional developer. Size sprints accordingly — you can fit substantially more than a "normal" single-developer sprint, but don't overpack to the point where quality and testing suffer.
 
 ### Step 3: Establish the timeline
 
 Check if the PRD specifies a delivery timeline or release date. If it does, acknowledge it and assess feasibility. If not, ask:
 
-> "What's the target delivery date or total time budget? That determines how many sprints we have and what we can fit."
+> "What's the target delivery date or total time budget? That tells me what we can fit."
 
 Wait for the answer before proceeding.
 
 ### Step 4: Feasibility check — do this honestly
 
-Calculate: `total_sprints = total_calendar_days / 2.5`
+If the user gave a deadline or time budget, compare it with the number of sprints the scope needs and the critical path. If there is none, skip the calendar comparison. Assess whether the P0 requirements fit the budget given the team context. Be explicit about your reasoning.
 
-Then assess whether the P0 requirements fit within the sprint budget given the team context. Be explicit about your reasoning.
-
-**For a solo dev with AI augmentation:** A 2.5-day sprint can realistically contain 2–4 substantial stories with full acceptance criteria, implementation, and tests — significantly more than a traditional solo developer but not unlimited.
+**For a solo dev with AI augmentation:** A sprint can realistically contain 2–4 substantial stories with full acceptance criteria, implementation, and tests — significantly more than a traditional solo developer but not unlimited.
 
 If the timeline is tight:
 - **Mild pressure (within ~20% of estimate):** Flag the risk, proceed with a plan that calls out stretch goals clearly.
@@ -195,7 +193,6 @@ Use this structure:
 ```markdown
 # [Project Name] — Sprint Plan
 
-**Sprint cadence:** 2.5 days per sprint
 **Team:** [e.g., Solo developer with AI augmentation]
 **Total sprints:** N
 **Timeline:** [start to end, or total calendar time]
@@ -203,7 +200,7 @@ Use this structure:
 
 ---
 
-## Sprint N — [Name] (Days X–Y) [NOT STARTED]
+## Sprint N — [Name] [NOT STARTED]
 
 **Goal:** [One sentence. What gets done and why it matters now.]
 
@@ -240,9 +237,9 @@ Use this structure:
 
 ## Summary Table
 
-| Sprint | Days | Depends on | Focus | Key Output | Status |
+| Sprint | Depends on | Focus | Key Output | Status |
 |--------|------|-----------|-------|------------|--------|
-| 1 | 1–2.5 | none | ... | ... | Not Started |
+| 1 | none | ... | ... | Not Started |
 
 ## Deferred to v2
 
@@ -302,7 +299,7 @@ The checker proves structure and links; the `product-auditor` agent ([.claude/ag
 
 Subagents cannot message each other, so **you relay between the auditor and the technical-product-manager**:
 
-1. Dispatch `product-auditor` (`subagent_type: "product-auditor"`) with "Spec mode", the paths of the specs written or revised in this run (never a `[DONE]` sprint's spec) (up to four specs per dispatch), the PRD, the Sprint file, the round number and the constitution brief line. It returns a verdict per spec (`BLOCK`, `REVISE`, `PASS`) and findings owned by `AUTHOR` (the technical-product-manager) or `USER`.
+1. Dispatch `product-auditor` (`subagent_type: "product-auditor"`) with "Spec mode", the path of ONE spec written or revised in this run (never a `[DONE]` sprint's spec), the PRD, the Sprint file, the round number and the constitution brief line. Send one spec per dispatch and run up to four dispatches in parallel in a single message; one auditor looping over several specs runs them serially. Keep the brief small: name that sprint's section of the Sprint file and the PRD sections the spec cites, and tell the auditor to read those sections (Grep/Read with offsets), not the whole files. From round 2, pass the previous findings and the changed sections, and ask for a re-audit of those sections plus closure checks; the round that would give `PASS` (and any round after a change to FRs, ACs or section 9) re-runs all eight passes. It returns a verdict per spec (`BLOCK`, `REVISE`, `PASS`) and findings owned by `AUTHOR` (the technical-product-manager) or `USER`.
 2. For each open P0/P1 `AUTHOR` finding, dispatch `technical-product-manager` in Revise mode with the finding's **Brief** (back up the spec first, as in Step 10); the agent edits the spec in place; re-run the Step 11 checker. Also fix every open P2 and P3 `AUTHOR` finding in the same revise pass (user instruction 2026-10-04), unless the fix would change a product requirement: a PRD FR or NFR, scope, user-visible behaviour or a PRD-level number. Those go to the user as a question (or, if the user cannot be asked, to the spec's section 9) and are never decided by the agent.
 3. Put every open P0/P1 `USER` question to the user in **one** message, grouped by sprint; fold the answers in through Revise mode.
 4. Re-dispatch `product-auditor` with its previous findings and a note of what changed. It verifies closures itself.
@@ -330,7 +327,7 @@ When the specs from this run have all reached `PASS` from `product-auditor` (Ste
 
 ## Principles
 
-**Short sprints mean honest scope.** 2.5 days is short. Even with AI assistance, a sprint can hold 2–4 substantial stories with full implementation, testing, and integration. Be realistic. An overloaded sprint is just a failed sprint with extra steps.
+**Small sprints mean honest scope.** Even with AI assistance, a sprint can hold 2–4 substantial stories with full implementation, testing, and integration. Be realistic. An overloaded sprint is just a failed sprint with extra steps.
 
 **Dependencies are hard constraints.** If story B requires story A's output, they're in different sprints unless A is trivially small. Make dependency ordering explicit.
 
