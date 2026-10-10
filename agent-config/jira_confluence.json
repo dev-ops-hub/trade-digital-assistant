@@ -29,7 +29,7 @@
     "parent-page": "Trade Digital Assistant",
 
     "_documents": "Which documents to publish: prd, constitution, sprint-plan, specs, sprint-graph, retros, ux, adr. Remove any you do not want. Markdown stays the source of truth; pages are overwritten on every run, so edit the markdown, not the page.",
-    "documents": ["prd", "constitution", "sprint-plan", "specs", "sprint-graph", "retros", "ux", "adr"],
+    "documents": ["prd", "constitution", "sprint-plan", "specs", "sprint-graph", "retros", "ux", "adr", "architecture"],
 
     "_link-from-jira": "true: Jira web links to a document use the Confluence page URL. false, or no page yet: they use the git host permalink.",
     "link-from-jira": true

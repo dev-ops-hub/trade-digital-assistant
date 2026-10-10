@@ -284,7 +284,7 @@
     "sprint-graph": {
       "pageId": "1998885",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998885/Sprint+graph",
-      "sourceHash": "6daa8b96724b52aa"
+      "sourceHash": "fdd4cee984710980"
     },
     "specs/sprint-1": {
       "pageId": "1868012",
@@ -299,41 +299,77 @@
     "specs/sprint-3": {
       "pageId": "1835039",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
-      "sourceHash": "30672728671ea211"
+      "sourceHash": "64acbafd4dabf395"
     },
     "specs/sprint-4": {
       "pageId": "1966105",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966105/Spec+Sprint+4+Massive+API+Client+Watchlist+Management",
-      "sourceHash": "528bf1be32a4b871"
+      "sourceHash": "50419aa59b704bb0"
     },
     "sprint": {
       "pageId": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
-      "sourceHash": "e22fae8729fc4195"
+      "sourceHash": "ea7a091ca52b9485"
     },
     "specs/sprint-5": {
       "pageId": "1998941",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998941/Spec+Sprint+5+Frontend+Watchlist+Header+UI"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998941/Spec+Sprint+5+Frontend+Watchlist+Header+UI",
+      "sourceHash": "307230685d054864"
     },
     "specs/sprint-7": {
       "pageId": "1998959",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "sourceHash": "d9b92332c1641dd4"
     },
     "specs/sprint-6": {
       "pageId": "1868064",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "sourceHash": "7ae586753ac945e9"
     },
     "specs/sprint-8": {
       "pageId": "1966182",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend",
+      "sourceHash": "497862113a384672"
     },
     "specs/sprint-9": {
       "pageId": "1966199",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
+      "sourceHash": "b0fee6ca18ccdcae"
     },
     "specs/sprint-10": {
       "pageId": "1868090",
-      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish"
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish",
+      "sourceHash": "cc15f043b6790ba0"
+    },
+    "ux/README": {
+      "pageId": "1966218",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966218/UX+Design+Index+Trade+Digital+Assistant",
+      "sourceHash": "b847724bee7e60db"
+    },
+    "ux/ux-design": {
+      "pageId": "1868108",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868108/UX+Design+Trade+Digital+Assistant",
+      "sourceHash": "b429b4e1868859f3"
+    },
+    "ux/decisions": {
+      "pageId": "1835085",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835085/UX+Decisions+Trade+Digital+Assistant",
+      "sourceHash": "2dc8e7b3efb16113"
+    },
+    "ux/design-tokens": {
+      "pageId": "1998999",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998999/Design+Tokens+Trade+Digital+Assistant",
+      "sourceHash": "40ba67a4359950cd"
+    },
+    "ux/screens/S01-terminal": {
+      "pageId": "1966234",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966234/Screen+S01+Terminal",
+      "sourceHash": "3e5c6c1f7ed3795b"
+    },
+    "architecture/design": {
+      "pageId": "1835103",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835103/Architecture+Design+Trade+Digital+Assistant",
+      "sourceHash": "b0aa98fd5770c7d7"
     }
   },
   "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)"

@@ -18,6 +18,7 @@
 **Touches:** `backend/**`, `frontend/**`, `Dockerfile`, `db/**`
 **Touches note:** `frontend/**` is the skeleton only.
 **Spec:** `planning/specs/sprint-1.md` (approved — product-auditor PASS, round 2, 2026-10-09)
+**Design:** not needed (no UI stories)
 
 ### S1-1 — Backend Project Skeleton (FastAPI/uv)
 
@@ -135,6 +136,7 @@
 **Touches:** `backend/market_data/simulator/**`, `backend/stream/**`, `backend/market_data/cache.py`, `backend/market_data/factory.py`, `app/main.py`
 **Touches note:** `factory.py`: no-key branch only. `app/main.py`: lifespan edit.
 **Spec:** `planning/specs/sprint-2.md` (written in Step 10)
+**Design:** not needed (no UI stories)
 
 ### US-1 — Live Watchlist Price Updates
 
@@ -219,6 +221,7 @@
 **Touches:** `backend/portfolio/**`, `backend/trading/**`, `app/main.py`
 **Touches note:** `app/main.py`: exactly one line, `app.include_router(portfolio_router)`, user-approved 2026-10-09 as the only exception to Sprint 2's main.py ownership.
 **Spec:** `planning/specs/sprint-3.md` (written in Step 10)
+**Design:** not needed (no UI stories)
 
 ### US-6 — Buy/Sell Market Orders
 
@@ -336,6 +339,7 @@
 **Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `app/main.py`, `backend/market_data/factory.py`
 **Touches note:** `app/main.py`: exactly one line, `app.include_router(watchlist_router)`, user-approved 2026-10-10 (same exception as Sprint 3's). `factory.py`: Massive branch only; writes the `MassiveMarketDataProvider(api_key, tier, cache)` construction call, the no-key/simulator branch is Sprint 2's.
 **Spec:** `planning/specs/sprint-4.md` (approved — product-auditor PASS, round 5 final [round 3 orig. + 2 for factory-wiring addition], 2026-10-09)
+**Design:** not needed (no UI stories)
 
 ### US-3 — Optional Massive API Key for Real Quotes
 
@@ -410,6 +414,7 @@
 **Touches:** `frontend/components/watchlist/**`, `frontend/components/header/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/vitest.config.*`, `frontend/vitest.setup.*`
 **Touches note:** `frontend/app/page.tsx`: wiring of the new components, user-approved 2026-10-10. `frontend/package.json` and the vitest config files: component-test tooling, user-approved 2026-10-10; Sprint 10 US-31 extends this suite.
 **Spec:** `planning/specs/sprint-5.md` (written in Step 10)
+**Design:** `planning/ux/screens/S01-terminal.md`
 
 > **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 2 only. US-16's header requires `GET /api/portfolio` (FR-12) for total value/cash, which is Sprint 3's output — Sprint 3 is now a declared dependency.
 
@@ -477,6 +482,7 @@
 **Touches:** `frontend/components/chart/**`, `frontend/components/heatmap/**`, `frontend/components/positions/**`, `frontend/components/tradebar/**`, `frontend/components/disclaimer/**`, `frontend/components/pnlchart/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/components/watchlist/WatchlistRow.tsx`
 **Touches note:** `frontend/app/page.tsx`: wiring of the new components only, user-approved 2026-10-10. `frontend/package.json` and `frontend/package-lock.json`: one charting library (Lightweight Charts or Recharts), user-approved 2026-10-10. `frontend/components/watchlist/WatchlistRow.tsx`: a minimal select-on-click (with stopPropagation on the remove control), user-approved 2026-10-10. Trade bar ticker: trimmed and uppercased before sending (user decision 2026-10-10).
 **Spec:** `planning/specs/sprint-6.md` (written in Step 10)
+**Design:** `planning/ux/screens/S01-terminal.md`
 
 ### US-12 — Click Ticker to View Main Chart
 
@@ -617,6 +623,7 @@
 **Touches:** `backend/chat/**`, `backend/llm/**`, `app/main.py`
 **Touches note:** `app/main.py`: exactly one line, `app.include_router(chat_router)`, user-approved 2026-10-10 (same exception as Sprints 3 and 4).
 **Spec:** `planning/specs/sprint-7.md` (written in Step 10)
+**Design:** not needed (no UI stories)
 
 > **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 3 only. S7-2's watchlist-action reuse was actually built in Sprint 4 (not Sprint 3) — Sprint 4 is now a declared dependency.
 
@@ -751,6 +758,7 @@
 **Touches:** `frontend/components/chat/**`, `frontend/app/page.tsx`
 **Touches note:** `frontend/app/page.tsx`: mounting the chat panel only, user-approved 2026-10-10. After an AI action the other panels are not refreshed; the trader reloads (user decision 2026-10-10).
 **Spec:** `planning/specs/sprint-8.md` (written in Step 10)
+**Design:** `planning/ux/screens/S01-terminal.md`
 
 ### US-17 — AI Portfolio Analysis via Chat
 
@@ -850,6 +858,7 @@
 **Touches:** `Dockerfile`, `scripts/**`, `.dockerignore`, `app/main.py`
 **Touches note:** `app/main.py`: one conditional static-files mount registered last (only when `frontend/out` exists), user-approved 2026-10-10; no other edit. `.dockerignore`: root file excluding `node_modules`, `.next`, `.venv`, `__pycache__`, `db/`, user-approved 2026-10-10.
 **Spec:** `planning/specs/sprint-9.md` (written in Step 10)
+**Design:** not needed (no UI stories)
 
 ### US-22 — One-Command Start Script
 
@@ -944,6 +953,7 @@
 **Dependencies:** Sprint 8, Sprint 9
 **Touches:** `test/**`, `backend/tests/**`, `frontend/**/*.test.*`
 **Spec:** `planning/specs/sprint-10.md` (written in Step 10)
+**Design:** not needed (no UI stories)
 
 > **ID renumbering (found during drafting):** this sprint's stories were originally drafted as US-26 through US-29, colliding with Sprint 4's US-26 (watchlist removal). Renumbered to US-30 through US-33.
 

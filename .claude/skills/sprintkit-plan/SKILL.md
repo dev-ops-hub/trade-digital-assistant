@@ -314,16 +314,17 @@ If `product-auditor` cannot be dispatched, dispatch a `general-purpose` agent wi
 
 When Jira is enabled (`agent-config/jira_confluence.json`) and the specs from this run have all reached `PASS` and the user has approved them (Step 12), update Jira: record the `technical-product-manager` and `product-auditor` **Decisions** blocks in `planning/scratchpad/jira-comments.md`, then invoke `sprintkit-jira` via the Skill tool with `args: "track:<track> scope:docs,speclinks,comments"`. It links each story of a specced sprint to its spec (a permalink at the approved commit; commit and push the approved specs first so the permalink resolves) and posts key decisions only (user-confirmed, or changing scope, safety or a cross-sprint interface); it shows a dry run first and asks once. Sub-tasks are not created unless the user asks (`scope:subtasks`). Same rules as the Step 9 gate: call it every time, skip it as a subagent, never wait on Jira being configured, and do not run it while any selected spec is still open. If specs for further sprints are written later (`specs:next`), run this gate again for those sprints only.
 
-### Step 13: Hand off to the sprint graph
+### Step 13: Hand off to the design stage
 
-When the specs from this run have all reached `PASS` from `product-auditor` (Step 12), invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. It is read-only apart from `planning/sprint-graph.md` and the session file, and it checks the whole plan, not only the sprints specced in this run. Do this without asking.
+The next stage after planning is **design** (`sprintkit-design`). The sprint graph is not a stage: it is an optional read-only check, so do not invoke it automatically.
 
-- **No specs selected in this run** (the sprint file was only drafted or revised): hand off once the user has confirmed the plan shape.
-- **Any selected spec did not reach `PASS`** (3 rounds used, or a USER question is still open): do not hand off. Say which specs are open and that `/sprintkit-graph track:<track>` can be run once they are resolved.
+When the specs from this run have all reached `PASS` from `product-auditor` (Step 12), or no specs were selected and the user has confirmed the plan shape, invoke `sprintkit-design` via the Skill tool with `args: "track:<track>"`. Do this without asking. It designs the sprints that have UI stories and no design yet, and says so itself when there is nothing to design.
+
+- **Any selected spec did not reach `PASS`** (3 rounds used, or a USER question is still open): do not hand off. Say which specs are open and that `/sprintkit-design track:<track>` can be run once they are resolved.
 - **Running as a subagent** (for example an autopilot runner): skip the hand-off; the orchestrator owns it.
-- **Graph result:** relay its summary (sprint count, widest parallel step, critical path) in the final report. A dependency cycle or a dependency on a sprint that does not exist is a stop: show the finding and ask whether to revise the sprint file; never edit it to hide the finding.
+- **Design result:** relay its summary in the final report, then tell the user the build comes next (`/sprintkit-implement track:<track>` for one sprint, `/sprintkit-autopilot track:<track>` for the unblocked ones). Mention once that `/sprintkit-graph track:<track>` shows the parallel shape and critical path if wanted.
 
-`sprintkit-pipeline` runs this stage itself. When it invoked this skill, do not run the graph a second time: say the plan is ready and return.
+`sprintkit-pipeline` drives its own stages. When it invoked this skill, do not run the design stage: say the plan is ready and return.
 
 ## Principles
 

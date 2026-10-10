@@ -70,7 +70,7 @@ Invoke `sprintkit-plan` via the Skill tool with `args: "track:<track>"`. If it a
 
 ### 3. Graph check — the one automatic gate
 
-Invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. It is read-only and writes `planning/sprint-graph.md`. `sprintkit-plan` also hands off to the graph on its own when it ends with every spec audited `PASS`; here, the pipeline owns the call, so run it once.
+Invoke `sprintkit-graph` via the Skill tool with `args: "track:<track>"`. It is read-only and writes `planning/sprint-graph.md`. `sprintkit-plan` no longer runs the graph itself; the pipeline owns the call.
 
 | Graph result | Action |
 |---|---|
