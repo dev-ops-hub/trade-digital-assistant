@@ -1,6 +1,6 @@
 ---
 name: sprintkit-review
-description: Use when reviewing a sprint implementation PR/MR for acceptance and release readiness across testing, security, architecture, product, and UX, or when re-reviewing fixes in later cycles. Also use for standalone PR/MR reviews when no sprint artifacts exist. Do not use for implementation work, sprint planning, or PRD authoring.
+description: Use when reviewing a sprint implementation PR/MR for acceptance and release readiness, or when re-reviewing fixes in later cycles. In Sprint Mode this dispatches a six-member specialist review board, each owning one perspective — test-engineer (testing), security-auditor (security), solution-architect (architecture), technical-product-manager (scope and acceptance-criteria fidelity), product-manager (product intent), and ux-designer (UX) — and produces one combined verdict. Also use for standalone PR/MR reviews when no sprint artifacts exist; standalone runs as a single strict reviewer against the PR description only, with no specialist board dispatched. Do not use for implementation work, sprint planning, or PRD authoring.
 ---
 
 # Sprint Reviewer
