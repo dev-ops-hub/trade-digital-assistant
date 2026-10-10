@@ -351,7 +351,9 @@ prompt: |
   - **Follow sprintkit-implement's team model.** Delivery coding/testing belongs
     to software-engineer, frontend-developer, and devops-engineer; consult
     solution-architect, technical-product-manager, product-manager, and
-    ux-designer when relevant.
+    ux-designer when relevant. Dispatch each with the Agent tool and
+    `subagent_type` set to its exact name (from `.claude/agents/`), never
+    `general-purpose`.
   - **Log with author attribution.** Record implementation issues, decisions,
     story-point estimates, test evidence, and status transitions in
     `planning/scratchpad/jira-comments.md`; publish via sprintkit-jira only

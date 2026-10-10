@@ -164,8 +164,8 @@ Before dispatching, read `dispatching-parallel-agents` — it has the concrete p
 
 When dispatching:
 - Spawn all independent subagent tasks in a single message (multiple `Agent` tool calls in one turn) so they run concurrently.
-- Use the delivery team routing: dispatch implementation to `software-engineer`, `frontend-developer`, and `devops-engineer` based on story ownership.
-- Dispatch consulting requests to `solution-architect`, `technical-product-manager`, `product-manager`, or `ux-designer` when the question matches their domain.
+- Use the delivery team routing: dispatch implementation to `software-engineer`, `frontend-developer`, and `devops-engineer` based on story ownership. **Always set `subagent_type` to the exact agent name** (defined in `.claude/agents/<name>.md`), e.g. `subagent_type: "software-engineer"`. Never omit it and never use `general-purpose` for implementation or consulting work: an omitted or generic type bypasses the role boundaries and tool limits in the agent definitions.
+- Dispatch consulting requests to `solution-architect`, `technical-product-manager`, `product-manager`, or `ux-designer` when the question matches their domain, again with `subagent_type` set to that agent's name.
 - Each subagent gets a self-contained brief: the specific story ID(s) and title, the full acceptance criteria, the relevant PRD context, the files they're expected to touch, explicit "do not touch these files" constraints for anything owned by a sibling subagent, the project's conventions (point them at CLAUDE.md), the constitution brief line from `.claude/sprintkit/CONSTITUTION.md`, and the sprint spec path with the TC IDs that subagent owns.
 - Tell each subagent to write tests first, implement, and run the test suite for their slice — but **not** to commit, push, or open a PR. Commits and the PR are the main agent's job so the sprint ships as one coherent unit.
 - Ask each subagent to report back: files changed, tests added, story status changes, anything deferred, anything surprising they found, and every issue/decision with the author's agent name.

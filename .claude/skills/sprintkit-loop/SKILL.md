@@ -166,10 +166,12 @@ prompt: |
      plus the spec on its `**Spec:**` line if it has one (write one test per TC ID)
   3. Run sprint preflight before coding: story-point estimates, design-source
      alignment, and story-status baseline
-  4. Use sprintkit-implement's team model:
-     - Coding/testing by software-engineer, frontend-developer, devops-engineer
-     - Consult solution-architect, technical-product-manager, product-manager,
-       and ux-designer as needed
+  4. Use sprintkit-implement's team model. You are the orchestrator; dispatch the
+     specialists via the Agent tool with `subagent_type` set to the exact agent name
+     (from `.claude/agents/`), never `general-purpose`:
+     - Coding/testing: `software-engineer`, `frontend-developer`, `devops-engineer`
+     - Consult `solution-architect`, `technical-product-manager`, `product-manager`,
+       and `ux-designer` as needed
   5. If anything is ambiguous or unclear, ask questions before proceeding
   6. Implement all stories in dependency order, writing tests first
   7. Run the test suite and formatter — fix any failures
