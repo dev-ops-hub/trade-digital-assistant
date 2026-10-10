@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Updated:** 2026-10-10 +08  **By:** alex  **Branch:** feat/sprintkit-implement-deepseek
-**Active skill:** sprintkit-loop  **Step:** Cycle 1 — review in progress (PR #7)
+**Active skill:** sprintkit-loop  **Step:** Cycle 2 — re-review in progress (PR #7)
 **Resume with:** `/sprintkit-loop track:default sprint:1`
 
 ## Where things stand
@@ -122,3 +122,5 @@ Sprint 1, 2, 3, 4 specs: **PASS** (product-auditor approved — Sprint 3 passed 
 - 2026-10-10 alex: sprintkit-review description corrected — named the 6th board perspective (technical-product-manager = scope/acceptance-criteria fidelity, was folded invisibly into "product"), and clarified the "testing/security/architecture/product/UX" coverage applies to Sprint Mode's board only; Standalone Mode dispatches no specialist agents.
 - 2026-10-10 alex: sprintkit-loop track:default sprint:1 started. Investigated prior PR #6 (closed; implemented S1-1..S1-5 but reviewed against mislabeled Sprint-10 spec). Current spec = S1-1..S1-5 (matches prior impl). Pending user decision: reuse prior branch vs fresh re-implementation.
 - 2026-10-10 alex: user chose FRESH re-implementation. Cycle 1 implementer DONE — PR #7 (sprint-1-TS-6-project-skeleton-fresh → main), 24+2 tests pass, peer review passed, worked in a separate worktree. Review dispatched.
+- 2026-10-10 alex: Cycle 1 review = COMMENTED (0 blockers, 4 non-blockers: frontend/tsconfig.tsbuildinfo gitignore; npm audit Next/PostCSS advisories build-time only; TC-1.19/1.20 manual-only; Dockerfile root/no HEALTHCHECK). reviewDecision empty, no self-approval marker → Cycle 2 feedback mode.
+- 2026-10-10 alex: Cycle 2 feedback implementer DONE — fixed .gitignore (tsconfig.tsbuildinfo), committed+ pushed; left npm-audit (accepted debt), TC-1.19/1.20 (manual, spec-allowed), Dockerfile (scope-creep) as-is with a PR comment. Re-review dispatched.
