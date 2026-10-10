@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
-**Updated:** 2026-10-10 +08  **By:** alex  **Branch:** chore/sprintkit-plan-deepseek
-**Active skill:** sprintkit-plan (finished)  **Step:** done: specs 1-10 all PASS and ready; graph regenerated
+**Updated:** 2026-10-10 +08  **By:** alex  **Branch:** feat/sprintkit-implement-deepseek
+**Active skill:** sprintkit-loop  **Step:** Cycle 1 — dispatching implementer for Sprint 1
 **Resume with:** Everything is published (Jira/Confluence complete for Sprints 1-10 as of 2026-10-10). Next: implementation (`/sprintkit-implement` or autopilot) and optional follow-ups (Sprint 2 SSE registration check, stale Sprint 1 TC-1.3).
 **Resume with:** reply to the Jira dry-run question, then `/sprintkit-jira track:default scope:stories,docs,speclinks,comments`; next specs: `/sprintkit-plan track:default specs:next` (Sprints 6 and 8 unblock next)
 
