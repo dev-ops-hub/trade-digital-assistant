@@ -1,1 +1,340 @@
-{}
+{
+  "site": "techie-journey.atlassian.net",
+  "project-prefix": "TS",
+  "exportedAt": "2026-10-10",
+  "epics": {
+    "EP-1": "TS-1",
+    "EP-2": "TS-2",
+    "EP-3": "TS-3",
+    "EP-4": "TS-4",
+    "EP-5": "TS-5"
+  },
+  "stories": {
+    "S1-1": "TS-6",
+    "S1-2": "TS-7",
+    "S1-3": "TS-8",
+    "S1-4": "TS-9",
+    "S1-5": "TS-10",
+    "US-1": "TS-11",
+    "US-2": "TS-12",
+    "US-5": "TS-13",
+    "US-6": "TS-14",
+    "US-7": "TS-15",
+    "US-8": "TS-16",
+    "US-9": "TS-17",
+    "US-10": "TS-18",
+    "US-3": "TS-19",
+    "US-4": "TS-20",
+    "US-26": "TS-21",
+    "US-11": "TS-22",
+    "US-16": "TS-23",
+    "US-12": "TS-24",
+    "US-13": "TS-25",
+    "US-14": "TS-26",
+    "US-15": "TS-27",
+    "US-16b": "TS-28",
+    "US-16c": "TS-29",
+    "S7-1": "TS-30",
+    "S7-2": "TS-31",
+    "S7-3": "TS-32",
+    "S7-4": "TS-33",
+    "S7-5": "TS-34",
+    "US-17": "TS-35",
+    "US-18": "TS-36",
+    "US-19": "TS-37",
+    "US-20": "TS-38",
+    "US-22": "TS-39",
+    "US-23": "TS-40",
+    "US-24": "TS-41",
+    "US-25": "TS-42",
+    "US-30": "TS-43",
+    "US-31": "TS-44",
+    "US-32": "TS-45",
+    "US-33": "TS-46"
+  },
+  "sprints": {
+    "1": 43,
+    "2": 47,
+    "3": 48,
+    "4": 49,
+    "5": 50,
+    "6": 44,
+    "7": 45,
+    "8": 46,
+    "9": 51,
+    "10": 52
+  },
+  "subtasks": {},
+  "comments": {
+    "US-4-1": "10076",
+    "US-3-1": "10077",
+    "S4-FR-4.16-1": "10078",
+    "US-4-2": "10079",
+    "US-1-1": "10080",
+    "US-26-1": "10081",
+    "US-6-1": "10082",
+    "US-8-1": "10083",
+    "US-8-2": "10084",
+    "US-9-1": "10085",
+    "US-6-2": "10086",
+    "US-6-3": "10087",
+    "US-16c-1": "10088",
+    "US-16-1": "10089",
+    "US-8-3": "10090",
+    "US-4-3": "10091",
+    "US-26-2": "10092",
+    "US-11-5": "10093",
+    "US-11-7": "10094",
+    "US-11-8": "10095",
+    "US-16-6": "10096",
+    "S7-3-2": "10097",
+    "S7-2-4": "10098",
+    "S7-1-2": "10099",
+    "S8-C1-D5": "10100",
+    "S8-Q1-D6": "10101",
+    "S6-C1-D8": "10102",
+    "S6-C2-D9": "10103",
+    "S6-C3-D10": "10104",
+    "S6-Q1-D11": "10105",
+    "S9-C1-D6": "10106",
+    "S9-Q1-D7": "10107",
+    "S10-Q1-D10": "10108"
+  },
+  "speclinks": {
+    "TS-6": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "linkId": 10028
+    },
+    "TS-7": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "linkId": 10029
+    },
+    "TS-8": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "linkId": 10030
+    },
+    "TS-9": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "linkId": 10031
+    },
+    "TS-10": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "linkId": 10032
+    },
+    "TS-11": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998902/Spec+Sprint+2+Market+Simulator+SSE+Streaming",
+      "linkId": 10033
+    },
+    "TS-12": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998902/Spec+Sprint+2+Market+Simulator+SSE+Streaming",
+      "linkId": 10034
+    },
+    "TS-13": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998902/Spec+Sprint+2+Market+Simulator+SSE+Streaming",
+      "linkId": 10035
+    },
+    "TS-14": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "linkId": 10036
+    },
+    "TS-15": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "linkId": 10037
+    },
+    "TS-16": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "linkId": 10038
+    },
+    "TS-17": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "linkId": 10039
+    },
+    "TS-18": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "linkId": 10040
+    },
+    "TS-19": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966105/Spec+Sprint+4+Massive+API+Client+Watchlist+Management",
+      "linkId": 10041
+    },
+    "TS-20": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966105/Spec+Sprint+4+Massive+API+Client+Watchlist+Management",
+      "linkId": 10042
+    },
+    "TS-21": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966105/Spec+Sprint+4+Massive+API+Client+Watchlist+Management",
+      "linkId": 10043
+    },
+    "TS-22": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998941/Spec+Sprint+5+Frontend+Watchlist+Header+UI",
+      "linkId": 10044
+    },
+    "TS-23": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998941/Spec+Sprint+5+Frontend+Watchlist+Header+UI",
+      "linkId": 10045
+    },
+    "TS-30": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "linkId": 10046
+    },
+    "TS-31": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "linkId": 10047
+    },
+    "TS-32": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "linkId": 10048
+    },
+    "TS-33": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "linkId": 10049
+    },
+    "TS-34": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend",
+      "linkId": 10050
+    },
+    "TS-24": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10051
+    },
+    "TS-25": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10052
+    },
+    "TS-26": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10053
+    },
+    "TS-27": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10054
+    },
+    "TS-28": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10055
+    },
+    "TS-29": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI",
+      "linkId": 10056
+    },
+    "TS-35": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend",
+      "linkId": 10057
+    },
+    "TS-36": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend",
+      "linkId": 10058
+    },
+    "TS-37": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend",
+      "linkId": 10059
+    },
+    "TS-38": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend",
+      "linkId": 10060
+    },
+    "TS-39": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
+      "linkId": 10061
+    },
+    "TS-40": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
+      "linkId": 10062
+    },
+    "TS-41": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
+      "linkId": 10063
+    },
+    "TS-42": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
+      "linkId": 10064
+    },
+    "TS-43": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish",
+      "linkId": 10065
+    },
+    "TS-44": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish",
+      "linkId": 10066
+    },
+    "TS-45": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish",
+      "linkId": 10067
+    },
+    "TS-46": {
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish",
+      "linkId": 10068
+    }
+  },
+  "confluence": {
+    "_parent": {
+      "pageId": "1998853",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998853/Trade+Digital+Assistant"
+    },
+    "product-req-document(PRD)": {
+      "pageId": "1835022",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835022/Trade+Digital+Assistant+Product+Requirements+Document",
+      "sourceHash": "10947389d2174386"
+    },
+    "constitution": {
+      "pageId": "1998869",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998869/Trade+Digital+Assistant+Constitution",
+      "sourceHash": "2c42111ac59565bc"
+    },
+    "sprint-graph": {
+      "pageId": "1998885",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998885/Sprint+graph",
+      "sourceHash": "6daa8b96724b52aa"
+    },
+    "specs/sprint-1": {
+      "pageId": "1868012",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868012/Spec+Sprint+1+Project+Skeleton+Shared+Contracts",
+      "sourceHash": "7127424304d0f1b7"
+    },
+    "specs/sprint-2": {
+      "pageId": "1998902",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998902/Spec+Sprint+2+Market+Simulator+SSE+Streaming",
+      "sourceHash": "a309e110a20fa23f"
+    },
+    "specs/sprint-3": {
+      "pageId": "1835039",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835039/Spec+Sprint+3+Portfolio+Trading+Engine",
+      "sourceHash": "30672728671ea211"
+    },
+    "specs/sprint-4": {
+      "pageId": "1966105",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966105/Spec+Sprint+4+Massive+API+Client+Watchlist+Management",
+      "sourceHash": "528bf1be32a4b871"
+    },
+    "sprint": {
+      "pageId": "1966123",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
+      "sourceHash": "e22fae8729fc4195"
+    },
+    "specs/sprint-5": {
+      "pageId": "1998941",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998941/Spec+Sprint+5+Frontend+Watchlist+Header+UI"
+    },
+    "specs/sprint-7": {
+      "pageId": "1998959",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1998959/Spec+Sprint+7+AI+Chat+Backend"
+    },
+    "specs/sprint-6": {
+      "pageId": "1868064",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868064/Spec+Sprint+6+Frontend+Trading+UI"
+    },
+    "specs/sprint-8": {
+      "pageId": "1966182",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966182/Spec+Sprint+8+AI+Chat+Frontend"
+    },
+    "specs/sprint-9": {
+      "pageId": "1966199",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts"
+    },
+    "specs/sprint-10": {
+      "pageId": "1868090",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish"
+    }
+  },
+  "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)"
+}
