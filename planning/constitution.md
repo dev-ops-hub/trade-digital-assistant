@@ -46,7 +46,7 @@ producing identical error text. The AI's execution surface MUST NOT bypass,
 duplicate, or loosen validation that applies to manual trades.
 
 **Rationale**: This is load-bearing for a dozen functional requirements
-(FR-7, FR-24, FR-35, and others) and for Persona Jordan Lee's core trust
+(FR-7, FR-24, FR-35, and others) and for the Agentic-AI Skeptic-Explorer persona's core trust
 requirement: the AI's claimed action must always match reality. A second,
 divergent validation path for AI-originated actions would reintroduce the
 exact "AI just talks about doing things" failure mode the product exists to
@@ -72,7 +72,7 @@ new feature may be accepted if it introduces a code path that can leave the
 portfolio in an inconsistent or non-durable state, even temporarily.
 
 **Rationale**: The entire product's credibility rests on the user trusting
-the trading math (Persona Alex Rivera: "internally consistent portfolio math
+the trading math (Risk-Free Practicer persona: "internally consistent portfolio math
 is non-negotiable"). A UI feature is replaceable; a corrupted ledger is not.
 
 ### V. Single-User Simplicity by Design

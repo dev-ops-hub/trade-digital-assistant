@@ -26,6 +26,7 @@ graph TD
   S2 --> S4
   S2 --> S5
   S3 --> S5
+  S4 --> S5
   S3 --> S6
   S5 --> S6
   S3 --> S7
@@ -49,17 +50,17 @@ graph TD
 ## Predicted schedule
 
 - **Serial total:** 40.0h
-- **With 4 runners:** 32.0h  (**1.25× speedup**)
+- **With 4 runners:** 36.0h  (**1.11× speedup**)
 - **Critical path:** 32.0h over 8 sprints — Sprint 1 → Sprint 2 → Sprint 3 → Sprint 5 → Sprint 6 → Sprint 8 → Sprint 9 → Sprint 10
-- **Runner utilisation:** 31%
+- **Runner utilisation:** 28%
 - **Peak sprints queued behind the cap:** 0
 
 ### Runner lanes
 
 | Runner | Sprints in order | Busy |
 |---|---|---|
-| 1 | 1 → 2 → 3 → 5 → 6 → 8 → 9 → 10 | 32.0h |
-| 2 | 4 → 7 | 8.0h |
+| 1 | 1 → 2 → 3 → 4 → 5 → 6 → 8 → 9 → 10 | 36.0h |
+| 2 | 7 | 4.0h |
 | 3 | *idle* | 0h |
 | 4 | *idle* | 0h |
 
@@ -71,6 +72,6 @@ graph TD
 
 | | Finding | Detail |
 |---|---|---|
-| 🔵 | **Worth re-checking these dependencies** | 1 sprint(s) depend only on the one above them despite declaring disjoint file scope: Sprint 3 → Sprint 2. Some will be real — a frozen interface or contract is a dependency that file scope cannot see. The ones that are just habit are costing you parallelism. |
-| 🔵 | **Runners mostly idle** | 31% utilisation across 4 runners — the graph is too narrow to keep them busy |
+| 🟡 | **Independent sprints with overlapping Touches** | 1 pair(s) forced to serialise: Sprint 3 ↔ Sprint 4 |
+| 🔵 | **Runners mostly idle** | 28% utilisation across 4 runners — the graph is too narrow to keep them busy |
 

@@ -57,25 +57,25 @@ Retail and hobbyist individuals who want to practice trading mechanics, or who w
 
 Two personas, both `Confidence: Proto` — derived from the product brief and the user's framing during this interview, not from interviews, surveys, or analytics. Treat as working hypotheses to validate once real users try the product.
 
-### Persona 1 — Alex Rivera, "The Risk-Free Practicer"
+### Persona 1 — The Trader, "The Risk-Free Practicer"
 
-> Alex wants to feel what buying and selling stocks is actually like — the price ticking, the P&L swinging — without ever risking a dollar or filling out a brokerage form.
+> The trader wants to feel what buying and selling stocks is actually like — the price ticking, the P&L swinging — without ever risking a dollar or filling out a brokerage form.
 
 - **Role / context:** Retail/hobbyist individual curious about trading mechanics; not a professional or institutional trader. Comfortable running a provided start script but not necessarily a developer. Desktop-first, leisure-time usage.
 - **Needs:** See trading mechanics (buy/sell, avg-cost, unrealized P&L) work transparently and correctly; start trading within seconds with no login/signup; experiment freely without real-money stakes; get visually obvious feedback (price flash, heatmap color) rather than parsing a spreadsheet.
 - **Not valid for:** Professional/institutional traders needing real execution, limit orders, or multi-asset order types — explicitly out of scope.
 - **Design implications:** No login/signup ever; no silent trade failures (every failure must be visible with a reason); immediate visual feedback over configurability; internally consistent portfolio math is non-negotiable even though simulated prices need not mirror real markets exactly.
 
-### Persona 2 — Jordan Lee, "The Agentic-AI Skeptic-Explorer"
+### Persona 2 — The Trader, "The Agentic-AI Skeptic-Explorer"
 
-> Jordan has heard "AI agents can trade for you" and wants to see it actually happen in front of them — portfolio changes, not just chat text — before they trust the idea at all.
+> This trader has heard "AI agents can trade for you" and wants to see it actually happen in front of them — portfolio changes, not just chat text — before they trust the idea at all.
 
 - **Role / context:** Technically curious, AI-literate hobbyist; came specifically to test whether the AI chat panel really executes trades, not primarily to practice trading. Deliberately probes edge cases (e.g., asking the AI to overspend) to see how failures are handled.
 - **Needs:** See the AI execute real actions, not just describe them; have the AI's stated action and the actual portfolio/watchlist state match exactly, every time; get a clear, structured explanation when an AI-initiated action fails, distinct from the AI's conversational text.
 - **Not valid for:** Users seeking real financial advice for real-money decisions — this product is explicitly simulated and must not be read as one.
 - **Design implications:** Visible inline confirmations for every executed action; honest, independent partial failure (one failed action in a multi-action turn must not hide or block the others); zero tolerance for a mismatch between what the AI says it did and what it actually did.
 
-**Open question (not blocking v1):** whether Alex and Jordan are genuinely distinct users or two modes of the same user in one session — not resolved, not load-bearing for the requirements below.
+**Open question (not blocking v1):** whether the Risk-Free Practicer and the Agentic-AI Skeptic-Explorer are genuinely distinct kinds of trader or two modes of the same user in one session — not resolved, not load-bearing for the requirements below.
 
 ## 5. Epic Stories
 
@@ -86,11 +86,11 @@ Two personas, both `Confidence: Proto` — derived from the product brief and th
 **Benefits:** "Feels alive" terminal experience with zero setup (simulator default); real-data opt-in with no other code changes; price-cache architecture is forward-compatible with future multi-user use (not built in v1).
 **Covers:** FR-1 to FR-5b, FR-34; FR-35 (cross-cutting with EP-2, EP-4)
 
-- US-1 — As Alex, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.
-- US-2 — As Alex, I want the app to run with realistic simulated data out of the box (no API key required) so I can start practicing immediately.
-- US-3 — As Jordan, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.
-- US-4 — As Alex, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.
-- US-5 — As Alex, I want a connection-status indicator (green/yellow/red) so I know if the price stream has dropped.
+- US-1 — As a trader, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.
+- US-2 — As a trader, I want the app to run with realistic simulated data out of the box (no API key required) so I can start practicing immediately.
+- US-3 — As a trader, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.
+- US-4 — As a trader, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.
+- US-5 — As a trader, I want a connection-status indicator (green/yellow/red) so I know if the price stream has dropped.
 
 **Dependencies:** None upstream (foundational). **Stakeholders/Timeframe:** TBD (no fixed dates — solo build).
 
@@ -101,11 +101,11 @@ Two personas, both `Confidence: Proto` — derived from the product brief and th
 **Benefits:** Makes practice trading believable; one validation path means trust in the manual trade bar implies trust in the AI's trades.
 **Covers:** FR-6 to FR-14, FR-35 (cross-cutting with EP-1, EP-4)
 
-- US-6 — As Alex, I want to buy or sell shares instantly at the current market price (market orders, instant fill) so I can practice without friction.
-- US-7 — As Alex, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.
-- US-8 — As Alex, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically.
-- US-9 — As Alex, I want my total portfolio value recorded over time so I can see a P&L chart later.
-- US-10 — As Alex, I want my portfolio data to persist across container restarts so I don't lose my progress.
+- US-6 — As a trader, I want to buy or sell shares instantly at the current market price (market orders, instant fill) so I can practice without friction.
+- US-7 — As a trader, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.
+- US-8 — As a trader, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically.
+- US-9 — As a trader, I want my total portfolio value recorded over time so I can see a P&L chart later.
+- US-10 — As a trader, I want my portfolio data to persist across container restarts so I don't lose my progress.
 
 **Dependencies:** EP-1 (needs live prices to fill trades and value the portfolio).
 
@@ -116,12 +116,12 @@ Two personas, both `Confidence: Proto` — derived from the product brief and th
 **Benefits:** Primary non-conversational interaction surface; carries the "visually stunning... Bloomberg terminal" brand promise central to the product vision.
 **Covers:** FR-15 to FR-21, FR-21b
 
-- US-11 — As Alex, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.
-- US-12 — As Alex, I want to click a ticker to see a larger chart so I can study its price action in detail.
-- US-13 — As Alex, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.
-- US-14 — As Alex, I want a positions table (ticker, qty, avg cost, current price, unrealized P&L, % change) so I can review my holdings precisely.
-- US-15 — As Alex, I want a simple trade bar (ticker, quantity, buy/sell) so I can execute a trade in one step with no confirmation dialog.
-- US-16 — As Alex, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.
+- US-11 — As a trader, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.
+- US-12 — As a trader, I want to click a ticker to see a larger chart so I can study its price action in detail.
+- US-13 — As a trader, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.
+- US-14 — As a trader, I want a positions table (ticker, qty, avg cost, current price, unrealized P&L, % change) so I can review my holdings precisely.
+- US-15 — As a trader, I want a simple trade bar (ticker, quantity, buy/sell) so I can execute a trade in one step with no confirmation dialog.
+- US-16 — As a trader, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.
 - US-16b — As a user, I want a persistent but unobtrusive disclaimer that this is simulated money and not financial advice, so I'm never confused about the stakes. *(Added per user decision during PRD interview — not in the original idea doc.)*
 
 **Dependencies:** EP-1 (SSE price feed), EP-2 (`/api/portfolio`, `/api/portfolio/trade`, `/api/watchlist` endpoints).
@@ -133,10 +133,10 @@ Two personas, both `Confidence: Proto` — derived from the product brief and th
 **Benefits:** Core product differentiator; the clearest demonstration of agentic AI capability called out in Objective 3.
 **Covers:** FR-22 to FR-29, FR-29b; FR-35 (cross-cutting with EP-1, EP-2)
 
-- US-17 — As Jordan, I want to ask the AI about my portfolio and get analysis of composition, risk, and P&L so I get insight without digging through tables myself.
-- US-18 — As Jordan, I want the AI to execute trades on my behalf when I ask or agree, with no confirmation dialog, so the interaction feels fluid and genuinely agentic.
-- US-19 — As Alex, I want the AI to add or remove watchlist tickers through natural language so I don't have to use the manual controls every time.
-- US-20 — As Jordan, I want inline confirmations for successful actions and inline failure notices for ones that didn't go through so I can trust what the AI actually did versus merely said.
+- US-17 — As a trader, I want to ask the AI about my portfolio and get analysis of composition, risk, and P&L so I get insight without digging through tables myself.
+- US-18 — As a trader, I want the AI to execute trades on my behalf when I ask or agree, with no confirmation dialog, so the interaction feels fluid and genuinely agentic.
+- US-19 — As a trader, I want the AI to add or remove watchlist tickers through natural language so I don't have to use the manual controls every time.
+- US-20 — As a trader, I want inline confirmations for successful actions and inline failure notices for ones that didn't go through so I can trust what the AI actually did versus merely said.
 - US-21 — As a developer/tester (operational need, not an end-user persona), I want a deterministic mock LLM mode (`LLM_MOCK=true`) so CI/E2E tests run fast, free, and reproducibly without a live API key.
 
 **Dependencies:** EP-2 (chat-triggered trades/watchlist changes run through the identical validation path as manual endpoints), EP-3 (chat panel is a UI surface within the terminal layout).
@@ -148,10 +148,10 @@ Two personas, both `Confidence: Proto` — derived from the product brief and th
 **Benefits:** Broad distribution with near-zero setup friction; defers all multi-tenancy/auth/hosting complexity to v2 as already decided.
 **Covers:** FR-30 to FR-33
 
-- US-22 — As Alex, I want to run one start script so I don't need Docker expertise to launch the app.
-- US-23 — As Alex, I want my database file to live in a visible local folder (bind mount, not a named volume) so I can inspect, back up, or delete it myself.
+- US-22 — As a trader, I want to run one start script so I don't need Docker expertise to launch the app.
+- US-23 — As a trader, I want my database file to live in a visible local folder (bind mount, not a named volume) so I can inspect, back up, or delete it myself.
 - US-24 — As a deployment platform (operational need), the app must expose a health-check endpoint so any hosting choice can tell the app is alive.
-- US-25 — As Jordan, I want working start/stop scripts on both macOS/Linux and Windows so I can run this on whichever machine I have.
+- US-25 — As a trader, I want working start/stop scripts on both macOS/Linux and Windows so I can run this on whichever machine I have.
 
 **Dependencies:** Packages the output of EP-1 through EP-4. **Note:** `test/docker-compose.test.yml` (E2E test infra) may need to exist earlier than full EP-5 packaging to support incremental E2E testing of EP-1–EP-4 — a sequencing note for the sprint plan, not a scope change.
 
@@ -318,4 +318,4 @@ Sequencing rationale: M2 needs M1's API surface to render against; M3 needs M1's
 - **R4 fallback:** confirm "no fallback provider, chat is just unavailable if OpenRouter/Cerebras is down" is the intended v1 behavior, or decide a fallback.
 - **EC-9 Massive rate-limit handling:** idea.md specifies poll cadence per tier but not what happens if a call is rate-limited anyway (backoff vs. skip-and-retry-next-cycle vs. surfaced error). Not yet decided.
 - **NFR-3 latency SLO:** should v1 set a numeric LLM response-time target (e.g., p95 < 3s), or stay qualitative ("fast enough for a loading indicator") as the idea doc frames it?
-- **Alex vs. Jordan:** are these genuinely distinct users, or two modes of the same user in one session? Not load-bearing for the requirements above, but worth settling before UX/persona-driven design work goes deep.
+- **Practicer vs. Explorer:** are these genuinely distinct kinds of trader, or two modes of the same user in one session? Not load-bearing for the requirements above, but worth settling before UX/persona-driven design work goes deep.

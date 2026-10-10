@@ -6,7 +6,7 @@
 **Timeline:** ~2-3 weeks target budget (8-12 sprints, user-confirmed). Critical path is 8 sprints (~20 days / ~3 weeks); serial total is 10 sprints (~25 days) — the 2-sprint gap is the parallelism this plan offers. Mild timeline tension flagged: the critical path alone fits the stated budget, but the full serial sum runs slightly over "2-3 weeks" if no parallel execution occurs.
 **v1 Scope:** Everything in `agent-docs/idea.md` / `planning/product-req-document(PRD).md` as audited and approved — market data (simulator + Massive), portfolio/trading engine, trading terminal frontend UI, AI chat assistant with autonomous execution, Docker packaging, full test strategy. Nothing deferred beyond the PRD's existing Out of Scope (v2) table: multi-tenancy/auth, hosted multi-user deployment, limit orders, short selling, cloud IaC, analytics/instrumentation.
 
-**Parallelism note:** This plan fans out to a maximum of 2 concurrent sprints at any point (Sprints 2+4 after Sprint 1; Sprints 5+7 after Sprint 3) — modest but real parallelism given the dependency structure. Every sprint declares `**Touches:**`; concurrently-schedulable sprints are verified file-disjoint below.
+**Parallelism note:** After Sprint 2 the plan can fan out to Sprints 3 and 4, and after both are done to Sprints 5 and 7 (frontend and backend chat, file-disjoint). Sprints 3 and 4 each add one include line to `app/main.py` (user-approved 2026-10-10), so their `**Touches:**` intersect and the scheduler runs them one after the other (it never co-schedules sprints whose Touches intersect); Sprint 7 adds its own line but only after Sprints 3 and 4 are done. Every sprint declares `**Touches:**`; the other concurrently-schedulable sprints are file-disjoint.
 
 ---
 
@@ -15,7 +15,8 @@
 **Goal:** Establish the shared contracts every later sprint builds on — backend/frontend project skeletons, DB schema with lazy-init/seed, the market-data interface contract, and a minimal Docker skeleton — with nothing user-facing yet.
 
 **Dependencies:** none
-**Touches:** `backend/**`, `frontend/**` (skeleton only), `Dockerfile`, `db/**`
+**Touches:** `backend/**`, `frontend/**`, `Dockerfile`, `db/**`
+**Touches note:** `frontend/**` is the skeleton only.
 **Spec:** `planning/specs/sprint-1.md` (approved — product-auditor PASS, round 2, 2026-10-09)
 
 ### S1-1 — Backend Project Skeleton (FastAPI/uv)
@@ -131,12 +132,13 @@
 **Goal:** Implement the GBM price simulator, the shared in-memory price cache, and the SSE streaming endpoint — the first live, observable behavior in the system.
 
 **Dependencies:** Sprint 1
-**Touches:** `backend/market_data/simulator/**`, `backend/stream/**`, `backend/market_data/cache.py`, `backend/market_data/factory.py` (no-key branch only), `app/main.py` (lifespan edit)
+**Touches:** `backend/market_data/simulator/**`, `backend/stream/**`, `backend/market_data/cache.py`, `backend/market_data/factory.py`, `app/main.py`
+**Touches note:** `factory.py`: no-key branch only. `app/main.py`: lifespan edit.
 **Spec:** `planning/specs/sprint-2.md` (written in Step 10)
 
 ### US-1 — Live Watchlist Price Updates
 
-*Epic: EP-1. As Alex Rivera, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.*
+*Epic: EP-1. As a trader, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.*
 
 **Acceptance criteria**
 - [ ] Simulator generates and holds an initial price for each of the ten default tickers on startup
@@ -164,7 +166,7 @@
 
 ### US-2 — Simulator Runs Out of the Box
 
-*Epic: EP-1. As Alex Rivera, I want the app to run with realistic simulated data out of the box, no API key required, so I can start practicing immediately.*
+*Epic: EP-1. As a trader, I want the app to run with realistic simulated data out of the box, no API key required, so I can start practicing immediately.*
 
 **Acceptance criteria**
 - [ ] `MASSIVE_API_KEY` unset or empty string → simulator mode selected, no external API call attempted
@@ -182,7 +184,7 @@
 
 ### US-5 — SSE Price Stream Backend
 
-*Epic: EP-1. As Alex Rivera, I want a continuously-updating backend stream of live prices, so the connection-status indicator (Sprint 5) can reflect whether the stream is up.*
+*Epic: EP-1. As a trader, I want a continuously-updating backend stream of live prices, so the connection-status indicator (Sprint 5) can reflect whether the stream is up.*
 
 **Acceptance criteria**
 - [ ] `GET /api/stream/prices` pushes ticker/price/previous-price/timestamp/change-direction for every tracked ticker via native `EventSource`
@@ -214,12 +216,13 @@
 **Goal:** Implement the trade-execution/validation engine and portfolio endpoints — the single shared validation path (Constitution Principle II) that Sprint 7's AI chat will later reuse, not duplicate.
 
 **Dependencies:** Sprint 2
-**Touches:** `backend/portfolio/**`, `backend/trading/**`
+**Touches:** `backend/portfolio/**`, `backend/trading/**`, `app/main.py`
+**Touches note:** `app/main.py`: exactly one line, `app.include_router(portfolio_router)`, user-approved 2026-10-09 as the only exception to Sprint 2's main.py ownership.
 **Spec:** `planning/specs/sprint-3.md` (written in Step 10)
 
 ### US-6 — Buy/Sell Market Orders
 
-*Epic: EP-2. As Alex Rivera, I want to buy or sell shares instantly at the current market price so I can practice without friction.*
+*Epic: EP-2. As a trader, I want to buy or sell shares instantly at the current market price so I can practice without friction.*
 
 **Acceptance criteria**
 - [ ] `POST /api/portfolio/trade` fills instantly at the ticker's current cached price, no fees, no confirmation
@@ -238,7 +241,7 @@
 
 ### US-7 — Average Cost Recalculation
 
-*Epic: EP-2. As Alex Rivera, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.*
+*Epic: EP-2. As a trader, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.*
 
 **Acceptance criteria**
 - [ ] Buy into existing position: `avg_cost = (old_avg*old_qty + fill*buy_qty)/(old_qty+buy_qty)` exactly
@@ -256,7 +259,7 @@
 
 ### US-8 — No Short Selling / No Overspend (Shared Validation Path)
 
-*Epic: EP-2. As Alex Rivera, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically. **This story builds Constitution Principle II's load-bearing shared validation function — Sprint 7 reuses it, never duplicates it.***
+*Epic: EP-2. As a trader, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically. **This story builds Constitution Principle II's load-bearing shared validation function — Sprint 7 reuses it, never duplicates it.***
 
 **Acceptance criteria**
 - [ ] Sell qty > held qty → 400 `{"error": ...}`, identical for trade-bar and (future) LLM-issued trades
@@ -264,6 +267,7 @@
 - [ ] Validation failure (insufficient cash, over-sell, unknown ticker) → 400 `{"error": ...}`, no partial state change
 - [ ] **No-short-sell/no-overspend logic built as one reusable function/module, invoked identically by the manual endpoint and any future AI-initiated trade path — not duplicated per caller**
 - [ ] Each trade commits as a single atomic DB transaction (cash, position, trade-history, snapshot together) — no partial trade ever observable
+- [ ] `execute_trade` reports a validation failure to its caller through a dedicated typed exception that carries the exact `validate_trade` message, so a caller (the route now, Sprint 7's chat executor later) can tell a rejected trade from an unexpected error (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -278,7 +282,7 @@
 
 ### US-9 — Portfolio Snapshots
 
-*Epic: EP-2. As Alex Rivera, I want my total portfolio value recorded over time so I can see a P&L chart later (Sprint 6).*
+*Epic: EP-2. As a trader, I want my total portfolio value recorded over time so I can see a P&L chart later (Sprint 6).*
 
 **Acceptance criteria**
 - [ ] `GET /api/portfolio/history` returns `portfolio_snapshots`
@@ -301,7 +305,7 @@
 
 ### US-10 — Trade Commit Atomicity (Narrowed Scope)
 
-*Epic: EP-2. As Alex Rivera, I want my trades to commit reliably so I never see a half-applied trade. **Scope narrowed by user decision 2026-10-09: this story covers DB-commit atomicity only — the full container-restart durability test is deferred to Sprint 10 (US-33).***
+*Epic: EP-2. As a trader, I want my trades to commit reliably so I never see a half-applied trade. **Scope narrowed by user decision 2026-10-09: this story covers DB-commit atomicity only — the full container-restart durability test is deferred to Sprint 10 (US-33).***
 
 **Acceptance criteria**
 - [ ] Each trade execution (cash debit/credit, position upsert/delete, trade-history append, snapshot write) commits as a single atomic DB transaction
@@ -329,12 +333,13 @@
 **Goal:** Implement the real-market-data backend (Massive/Polygon REST client) conforming to Sprint 1's interface, plus watchlist add/remove endpoints with mode-dependent validation. **Dependency corrected 2026-10-09:** originally scheduled to depend only on Sprint 1 and run in parallel with the sprint above it, but a later-added factory-wiring responsibility requires the `cache` parameter that sprint adds to the shared factory function — see this sprint's spec for detail.
 
 **Dependencies:** Sprint 2
-**Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `backend/market_data/factory.py` (Massive branch only — writes the `MassiveMarketDataProvider(api_key, tier, cache)` construction call; the no-key/simulator branch is Sprint 2's)
+**Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `app/main.py`, `backend/market_data/factory.py`
+**Touches note:** `app/main.py`: exactly one line, `app.include_router(watchlist_router)`, user-approved 2026-10-10 (same exception as Sprint 3's). `factory.py`: Massive branch only; writes the `MassiveMarketDataProvider(api_key, tier, cache)` construction call, the no-key/simulator branch is Sprint 2's.
 **Spec:** `planning/specs/sprint-4.md` (approved — product-auditor PASS, round 5 final [round 3 orig. + 2 for factory-wiring addition], 2026-10-09)
 
 ### US-3 — Optional Massive API Key for Real Quotes
 
-*Epic: EP-1. As Jordan Lee, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.*
+*Epic: EP-1. As a trader, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.*
 
 **Acceptance criteria**
 - [ ] `MASSIVE_API_KEY` non-empty → Massive mode selected
@@ -356,12 +361,13 @@
 
 ### US-4 — Add Any Ticker to Watchlist
 
-*Epic: EP-1. As Alex Rivera, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.*
+*Epic: EP-1. As a trader, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.*
 
 **Acceptance criteria**
 - [ ] Simulator mode: any ticker string accepted, random seed $50-300 if uncurated
 - [ ] Massive mode: ticker resolved via lookup call, 400 `{"error":...}` if unresolvable (EC-8)
 - [ ] Duplicate add (ticker already on watchlist) → 200 idempotent no-op, no duplicate row, **Massive lookup/validation skipped entirely** (resolved 2026-10-09, EC-6)
+- [ ] `GET /api/watchlist` returns the current watchlist tickers with their latest prices (idea.md section 8); a ticker that is only held as a position, not on the watchlist, is not listed (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -376,12 +382,13 @@
 
 ### US-26 — Remove Watchlist Ticker
 
-*Epic: EP-1. As Alex Rivera, I want to remove a ticker from my watchlist without affecting an open position in it.*
+*Epic: EP-1. As a trader, I want to remove a ticker from my watchlist without affecting an open position in it.*
 
 **Acceptance criteria**
 - [ ] `DELETE /api/watchlist/{ticker}` on an unknown ticker → 404
 - [ ] Removing a ticker with an open position leaves the position, its streaming, and portfolio totals unaffected (EC-7)
 - [ ] Watchlist membership and positions tracked independently per the DB design
+- [ ] The "ticker not found on watchlist" message text is defined once, on `WatchlistNotFoundError` (or a constant it exposes), and the DELETE route uses it; Sprint 7's chat executor reuses that text instead of keeping its own copy (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -399,18 +406,22 @@
 
 **Goal:** Build the frontend's watchlist panel and header, consuming the SSE stream and portfolio endpoint.
 
-**Dependencies:** Sprint 2, Sprint 3
-**Touches:** `frontend/components/watchlist/**`, `frontend/components/header/**`
+**Dependencies:** Sprint 2, Sprint 3, Sprint 4
+**Touches:** `frontend/components/watchlist/**`, `frontend/components/header/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/vitest.config.*`, `frontend/vitest.setup.*`
+**Touches note:** `frontend/app/page.tsx`: wiring of the new components, user-approved 2026-10-10. `frontend/package.json` and the vitest config files: component-test tooling, user-approved 2026-10-10; Sprint 10 US-31 extends this suite.
 **Spec:** `planning/specs/sprint-5.md` (written in Step 10)
 
 > **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 2 only. US-16's header requires `GET /api/portfolio` (FR-12) for total value/cash, which is Sprint 3's output — Sprint 3 is now a declared dependency.
 
 ### US-11 — Watchlist Panel with Flash/Sparkline
 
-*Epic: EP-3. As Alex Rivera, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.*
+*Epic: EP-3. As a trader, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.*
 
 **Acceptance criteria**
-- [ ] Per ticker: symbol, current price, daily change %, green/red flash fading ~500ms on change
+- [ ] Per ticker: symbol, current price, daily change %, green/red flash fading ~500ms on change; daily change % is measured against the first price received since page load (the stream carries no day-open price; user decision 2026-10-10)
+- [ ] The panel lists only watchlist tickers, read from `GET /api/watchlist` (Sprint 4); a ticker removed from the watchlist disappears from the panel even while its position stays open
+- [ ] An add-ticker control calls `POST /api/watchlist` and shows the backend's 400 `{"error"}` text verbatim; a duplicate add (200) shows no error (user decision 2026-10-10: manual add/remove UI is in v1, in this sprint)
+- [ ] Each row has a remove control calling `DELETE /api/watchlist/{ticker}`; a 404 is shown as a failure notice
 - [ ] Client-accumulated sparkline since page load; resets empty on reload
 - [ ] Functional at tablet widths (not mobile-optimized)
 - [ ] Rapid successive updates restart the flash/fade rather than stacking/glitching
@@ -432,11 +443,12 @@
 
 ### US-16 — Header: Total Value, Cash, Connection Dot
 
-*Epic: EP-3. As Alex Rivera, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.*
+*Epic: EP-3. As a trader, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.*
 
 **Acceptance criteria**
 - [ ] Total portfolio value and cash balance sourced from `GET /api/portfolio`, matching its calculation exactly
-- [ ] Connection dot: green (connected) / yellow (reconnecting, via `EventSource` auto-retry) / red (disconnected) / back to green on recovery
+- [ ] Connection dot: green (connected) / yellow (reconnecting, via `EventSource` auto-retry) / red (disconnected: the `EventSource` is CLOSED, or it has been reconnecting for more than 10 seconds) / back to green on recovery (user decision 2026-10-10)
+- [ ] Total value and cash are re-fetched from `GET /api/portfolio` every 2 seconds (user decision 2026-10-10)
 - [ ] Functional at tablet widths
 
 **Functional requirements**
@@ -462,12 +474,13 @@
 **Goal:** Build the main chart, portfolio heatmap, positions table, trade bar, P&L history chart, and the simulated-money disclaimer.
 
 **Dependencies:** Sprint 3, Sprint 5
-**Touches:** `frontend/components/chart/**`, `frontend/components/heatmap/**`, `frontend/components/positions/**`, `frontend/components/tradebar/**`, `frontend/components/disclaimer/**`, `frontend/components/pnlchart/**`
+**Touches:** `frontend/components/chart/**`, `frontend/components/heatmap/**`, `frontend/components/positions/**`, `frontend/components/tradebar/**`, `frontend/components/disclaimer/**`, `frontend/components/pnlchart/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/components/watchlist/WatchlistRow.tsx`
+**Touches note:** `frontend/app/page.tsx`: wiring of the new components only, user-approved 2026-10-10. `frontend/package.json` and `frontend/package-lock.json`: one charting library (Lightweight Charts or Recharts), user-approved 2026-10-10. `frontend/components/watchlist/WatchlistRow.tsx`: a minimal select-on-click (with stopPropagation on the remove control), user-approved 2026-10-10. Trade bar ticker: trimmed and uppercased before sending (user decision 2026-10-10).
 **Spec:** `planning/specs/sprint-6.md` (written in Step 10)
 
 ### US-12 — Click Ticker to View Main Chart
 
-*Epic: EP-3. As Alex Rivera, I want to click a ticker to see a larger chart so I can study its price action in detail.*
+*Epic: EP-3. As a trader, I want to click a ticker to see a larger chart so I can study its price action in detail.*
 
 **Acceptance criteria**
 - [ ] Click selects ticker as main chart subject, at minimum price-over-time
@@ -484,7 +497,7 @@
 
 ### US-13 — Portfolio Heatmap
 
-*Epic: EP-3. As Alex Rivera, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.*
+*Epic: EP-3. As a trader, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.*
 
 **Acceptance criteria**
 - [ ] Rectangle area proportional to `(qty*price)/total_value`
@@ -501,7 +514,7 @@
 
 ### US-14 — Positions Table
 
-*Epic: EP-3. As Alex Rivera, I want a positions table so I can review my holdings precisely.*
+*Epic: EP-3. As a trader, I want a positions table so I can review my holdings precisely.*
 
 **Acceptance criteria**
 - [ ] Columns: ticker, quantity, avg cost, current price, unrealized P&L, % change
@@ -525,7 +538,7 @@
 
 ### US-15 — Trade Bar (Shared Validation Path, Manual Side)
 
-*Epic: EP-3. As Alex Rivera, I want a simple trade bar so I can execute a trade in one step with no confirmation dialog. **Must call Sprint 3's shared validation function — never a parallel client-only validation path (Constitution Principle II).***
+*Epic: EP-3. As a trader, I want a simple trade bar so I can execute a trade in one step with no confirmation dialog. **Must call Sprint 3's shared validation function — never a parallel client-only validation path (Constitution Principle II).***
 
 **Acceptance criteria**
 - [ ] Ticker + quantity input, separate Buy/Sell buttons, instant market order, no confirmation dialog
@@ -574,7 +587,7 @@
 
 ### US-16c — P&L History Chart
 
-*Epic: EP-3. As Alex Rivera, I want a line chart showing total portfolio value over time so I can see my P&L trend. (Added during sprint drafting — FR-18 was part of EP-3's scope but had no story assigned in the original PRD epic breakdown; folded in here alongside the rest of the EP-3 visualization surface.)*
+*Epic: EP-3. As a trader, I want a line chart showing total portfolio value over time so I can see my P&L trend. (Added during sprint drafting — FR-18 was part of EP-3's scope but had no story assigned in the original PRD epic breakdown; folded in here alongside the rest of the EP-3 visualization surface.)*
 
 **Acceptance criteria**
 - [ ] Line chart plots `portfolio_snapshots.total_value` over time from `GET /api/portfolio/history`
@@ -601,14 +614,15 @@
 **Goal:** Implement the LLM integration and chat endpoint, reusing Sprint 3's trade-validation and Sprint 4's watchlist-validation paths rather than reimplementing either (Constitution Principle II).
 
 **Dependencies:** Sprint 3, Sprint 4
-**Touches:** `backend/chat/**`, `backend/llm/**`
+**Touches:** `backend/chat/**`, `backend/llm/**`, `app/main.py`
+**Touches note:** `app/main.py`: exactly one line, `app.include_router(chat_router)`, user-approved 2026-10-10 (same exception as Sprints 3 and 4).
 **Spec:** `planning/specs/sprint-7.md` (written in Step 10)
 
 > **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 3 only. S7-2's watchlist-action reuse was actually built in Sprint 4 (not Sprint 3) — Sprint 4 is now a declared dependency.
 
 ### S7-1 — LLM Call with Structured Output Schema
 
-*Epic: EP-4. As Jordan Lee, I want the backend to call the LLM with my portfolio context and get back a structured response, so I can trust the AI's reply is machine-checkable.*
+*Epic: EP-4. As a trader, I want the backend to call the LLM with my portfolio context and get back a structured response, so I can trust the AI's reply is machine-checkable.*
 
 **Acceptance criteria**
 - [ ] Loads cash, positions with P&L, watchlist with live prices, total value, and last 10 `chat_messages` before the LLM call
@@ -633,7 +647,7 @@
 
 ### S7-2 — Action Execution Reusing Shared Validation Paths
 
-*Epic: EP-4. As Jordan Lee, I want every AI-proposed trade or watchlist change checked by the exact same rules as a manual submission, so I can trust the AI never bypasses validation. **This is Constitution Principle II in direct effect — reuse Sprint 3's trade validation AND Sprint 4's watchlist validation, never a parallel copy.***
+*Epic: EP-4. As a trader, I want every AI-proposed trade or watchlist change checked by the exact same rules as a manual submission, so I can trust the AI never bypasses validation. **This is Constitution Principle II in direct effect — reuse Sprint 3's trade validation AND Sprint 4's watchlist validation, never a parallel copy.***
 
 **Acceptance criteria**
 - [ ] Each proposed action attempted in order, independent success/failure, no blocking of subsequent actions
@@ -659,13 +673,13 @@
 
 ### S7-3 — Chat Response Envelope and Persistence
 
-*Epic: EP-4. As Jordan Lee, I want the chat response to clearly separate what the AI said from what actually happened, with history surviving a refresh.*
+*Epic: EP-4. As a trader, I want the chat response to clearly separate what the AI said from what actually happened, with history surviving a refresh.*
 
 **Acceptance criteria**
 - [ ] Envelope `{message, trades_executed[], watchlist_changes_applied[], errors[]}`; `errors` backend-authored, `message` is the LLM's text unmodified by failures
 - [ ] Each turn persisted to `chat_messages`, `actions` as inline JSON, null for user messages
 - [ ] `GET /api/chat` returns history ordered chronologically
-- [ ] Turn is durably persisted before the response is returned (persist-before-respond)
+- [ ] Turn is durably persisted before the response is returned (persist-before-respond). Exception (user decision 2026-10-10): if the `chat_messages` write itself fails after actions already executed, the response is still HTTP 200 with the normal envelope plus one `errors[]` entry `{"type":"persistence","error":"Could not save the conversation"}`; nothing of the turn is stored and the executed trades stay
 
 **Functional requirements**
 
@@ -679,7 +693,7 @@
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-7.3 | Persist-before-respond — no response without durable persistence first | Constitution Principle IV |
+| NFR-7.3 | Persist-before-respond — no success response without durable persistence first; if persistence fails after actions executed, the response carries a `persistence` entry in `errors[]` (user decision 2026-10-10) | Constitution Principle IV |
 
 **Story dependencies:** S7-2 (same sprint)
 
@@ -710,7 +724,7 @@
 
 ### S7-5 — Malformed/Schema-Invalid LLM Output Handling
 
-*Epic: EP-4. As Jordan Lee, I want the system to fail safely when the AI's response doesn't parse, so a broken output never silently executes an action. (Resolved during the PRD interview — FR-29b is not in the original idea doc.)*
+*Epic: EP-4. As a trader, I want the system to fail safely when the AI's response doesn't parse, so a broken output never silently executes an action. (Resolved during the PRD interview — FR-29b is not in the original idea doc.)*
 
 **Acceptance criteria**
 - [ ] Parse/schema failure caught before any action execution — zero actions attempted
@@ -734,16 +748,18 @@
 **Goal:** Build the chat panel UI consuming Sprint 7's chat API, rendering the response envelope with inline confirmations and failure notices.
 
 **Dependencies:** Sprint 6, Sprint 7
-**Touches:** `frontend/components/chat/**`
+**Touches:** `frontend/components/chat/**`, `frontend/app/page.tsx`
+**Touches note:** `frontend/app/page.tsx`: mounting the chat panel only, user-approved 2026-10-10. After an AI action the other panels are not refreshed; the trader reloads (user decision 2026-10-10).
 **Spec:** `planning/specs/sprint-8.md` (written in Step 10)
 
 ### US-17 — AI Portfolio Analysis via Chat
 
-*Epic: EP-4. As Jordan Lee, I want to ask the AI about my portfolio so I get insight without digging through tables myself.*
+*Epic: EP-4. As a trader, I want to ask the AI about my portfolio so I get insight without digging through tables myself.*
 
 **Acceptance criteria**
 - [ ] Submits to `POST /api/chat`, loading indicator until the complete response returns
 - [ ] Renders `message` verbatim; chat history repopulates from `GET /api/chat` on load/refresh
+- [ ] A non-200 chat response (400 empty message, 500, 502 assistant unavailable) renders as a visible failure state in the chat panel, with the backend's `{"error"}` text, and the trader's typed text is kept so it can be resent (user decision 2026-10-10: provider failure returns 502 and stores nothing)
 
 **Functional requirements**
 
@@ -757,7 +773,7 @@
 
 ### US-18 — AI Executes Trades on Request
 
-*Epic: EP-4. As Jordan Lee, I want the AI to execute trades with no confirmation dialog, so the interaction feels genuinely agentic.*
+*Epic: EP-4. As a trader, I want the AI to execute trades with no confirmation dialog, so the interaction feels genuinely agentic.*
 
 **Acceptance criteria**
 - [ ] `trades_executed[]` entries render inline, no confirmation/cancel dialog
@@ -781,7 +797,7 @@
 
 ### US-19 — AI Adds/Removes Watchlist Tickers
 
-*Epic: EP-4. As Alex Rivera, I want the AI to manage my watchlist through natural language.*
+*Epic: EP-4. As a trader, I want the AI to manage my watchlist through natural language.*
 
 **Acceptance criteria**
 - [ ] `watchlist_changes_applied[]` entries render inline
@@ -800,13 +816,14 @@
 
 ### US-20 — Inline Confirmations and Failure Notices, Distinct from Conversational Text
 
-*Epic: EP-4. As Jordan Lee, I want inline confirmations/failures visually distinct from the AI's conversational text, so I can trust what actually happened. (This story defines the rendering contract US-17/18/19 all depend on.)*
+*Epic: EP-4. As a trader, I want inline confirmations/failures visually distinct from the AI's conversational text, so I can trust what actually happened. (This story defines the rendering contract US-17/18/19 all depend on.)*
 
 **Acceptance criteria**
 - [ ] Successful actions render as structured confirmations, visually distinct from `message`
 - [ ] Failed actions render as structured failure notices, distinct from both `message` and success styling
 - [ ] `message` always renders in full regardless of `errors[]` content — never hidden, truncated, or merged
 - [ ] Loading indicator for the single complete response; no numeric spinner timeout invented
+- [ ] An `errors[]` entry of type `persistence` (it has no ticker, side or action) renders as a failure notice that says the turn was not saved, next to the executed-action confirmations (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -830,12 +847,13 @@
 **Goal:** Upgrade Sprint 1's minimal skeleton to the full multi-stage Docker build with the complete frontend/backend baked in, plus cross-platform start/stop scripts.
 
 **Dependencies:** Sprint 6, Sprint 7, Sprint 8
-**Touches:** `Dockerfile`, `scripts/**`
+**Touches:** `Dockerfile`, `scripts/**`, `.dockerignore`, `app/main.py`
+**Touches note:** `app/main.py`: one conditional static-files mount registered last (only when `frontend/out` exists), user-approved 2026-10-10; no other edit. `.dockerignore`: root file excluding `node_modules`, `.next`, `.venv`, `__pycache__`, `db/`, user-approved 2026-10-10.
 **Spec:** `planning/specs/sprint-9.md` (written in Step 10)
 
 ### US-22 — One-Command Start Script
 
-*Epic: EP-5. As Alex Rivera, I want to run one start script so I don't need Docker expertise.*
+*Epic: EP-5. As a trader, I want to run one start script so I don't need Docker expertise.*
 
 **Acceptance criteria**
 - [ ] Multi-stage build (Node 20 slim → Python 3.12 slim) replaces Sprint 1's single-stage skeleton entirely
@@ -860,7 +878,7 @@
 
 ### US-23 — Database Bind Mount Verification
 
-*Epic: EP-5. As Alex Rivera, I want my database file in a visible local folder so I can inspect, back up, or delete it myself.*
+*Epic: EP-5. As a trader, I want my database file in a visible local folder so I can inspect, back up, or delete it myself.*
 
 **Acceptance criteria**
 - [ ] Bind mount `./db:/app/db`, not a named volume
@@ -901,7 +919,7 @@
 
 ### US-25 — Cross-Platform Start/Stop Scripts
 
-*Epic: EP-5. As Jordan Lee, I want working start/stop scripts on macOS/Linux and Windows.*
+*Epic: EP-5. As a trader, I want working start/stop scripts on macOS/Linux and Windows.*
 
 **Acceptance criteria**
 - [ ] Stop script removes the container but leaves `db/` and its contents untouched
@@ -1042,15 +1060,15 @@
 | 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Not Started |
 | 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Not Started |
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Not Started |
-| 4 | 2.5–5 (parallel to 2) | Sprint 1 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
-| 5 | 7.5–10 | Sprint 2, 3 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
+| 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
+| 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
 | 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
 | 10 | 17.5–20 | Sprint 8, 9 | E2E & polish | Full test suite, KR1.1-1.3/KR3.1-3.3 closed | Not Started |
 
-**Critical path:** 1 → 2 → 3 → 5 → 6 → 8 → 9 → 10 (8 sprints, ~20 days). **Serial total:** 10 sprints (~25 days). **Widest parallel step:** 2 concurrent sprints (either {2, 4} after Sprint 1, or {5, 7} after Sprint 3).
+**Critical path:** 1 → 2 → 3 → 5 → 6 → 8 → 9 → 10 (8 sprints, ~20 days). **Serial total:** 10 sprints (~25 days). **Widest parallel step:** 2 concurrent sprints ({5, 7} after Sprints 3 and 4; Sprints 3 and 4 run one after the other because both edit `app/main.py`).
 
 **Constitution principles and the sprints they shape:**
 - Principle I (Fixed v1 Scope) — governs every sprint's Out of Scope sections; no sprint adds anything beyond the audited PRD.

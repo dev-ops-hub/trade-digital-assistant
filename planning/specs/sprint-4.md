@@ -1,22 +1,22 @@
 # Spec: Sprint 4 — Massive API Client & Watchlist Management
 
 **Track:** default  **Stories:** US-3, US-4, US-26  **Status:** ready
-**Sources:** `planning/product-req-document(PRD).md` §6 (FR-1, FR-3, FR-5, FR-5b, FR-11, FR-34, FR-35), §7 (NFR-1), §10 (R3); `planning/sprint.md` Sprint 4; constitution v1.0.0
+**Sources:** `agent-docs/idea.md` §8; `planning/product-req-document(PRD).md` §6 (FR-1, FR-3, FR-5, FR-5b, FR-11, FR-34, FR-35), §7 (NFR-1), §10 (R3); `planning/sprint.md` Sprint 4; constitution v1.0.0
 **Depends on:** Sprint 2 (corrected 2026-10-09 — Sprint 4 was originally parallel to Sprint 2 depending only on Sprint 1, but this sprint's factory-wiring work requires the `cache: PriceCache` parameter Sprint 2 adds to `get_market_data_provider()`; making Sprint 4 depend on Sprint 2 directly removes the ambiguity about signature availability). This includes Sprint 1's market-data interface contract that Sprint 2 itself builds on (S1-3 — backend selection by `MASSIVE_API_KEY`, per-ticker data shape ticker/price/previous-price/timestamp/change-direction, shared in-memory price-cache contract with one writer/many readers; S1-2's `watchlist` table with `UNIQUE(user_id, ticker)`)
-**Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `backend/market_data/factory.py` (Massive branch only — Sprint 2's no-key/simulator branch is unchanged by this sprint; see §3)
+**Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `backend/market_data/factory.py` (Massive branch only — Sprint 2's no-key/simulator branch is unchanged by this sprint; see §3), `app/main.py` (exactly one line: `app.include_router(watchlist_router)` — user-approved 2026-10-10, same exception as Sprint 3's; the router is defined in `backend/watchlist/routes.py`; this is the only edit to `app/main.py`)
 
 <!-- Status is "ready" only when section 9 has no open Q or C. -->
 
 ## 1. User scenarios
 
-**Primary flow (US-3 — Jordan Lee, real quotes).** Jordan sets `MASSIVE_API_KEY` in the environment before starting the backend. On startup, the market-data abstraction (per Sprint 1's interface) selects the Massive implementation instead of the simulator. A background poller fetches quotes for every ticker currently on the watchlist or held as an open position, on an interval governed by the configured Massive tier, and writes results into the same shared price cache the simulator would have written to. Jordan sees real quotes flow through the existing SSE stream and chat context with no code change required anywhere downstream of the cache.
+**Primary flow (US-3 — the trader, real quotes).** The trader sets `MASSIVE_API_KEY` in the environment before starting the backend. On startup, the market-data abstraction (per Sprint 1's interface) selects the Massive implementation instead of the simulator. A background poller fetches quotes for every ticker currently on the watchlist or held as an open position, on an interval governed by the configured Massive tier, and writes results into the same shared price cache the simulator would have written to. The trader sees real quotes flow through the existing SSE stream and chat context with no code change required anywhere downstream of the cache.
 
-**Primary flow (US-4 — Alex Rivera, add any ticker).** Alex types a ticker not in the default ten into the watchlist add control. In simulator mode the ticker is accepted unconditionally and seeded with a random price if uncurated. In Massive mode the backend performs a lookup call before accepting; an unresolvable symbol is rejected with a 400 and no row is written. Adding a ticker already on the watchlist is always a 200 no-op — in Massive mode this bypasses the lookup call entirely, so a duplicate add never incurs the extra API cost in a tier where request budget is scarce.
+**Primary flow (US-4 — the trader, add any ticker).** The trader types a ticker not in the default ten into the watchlist add control. In simulator mode the ticker is accepted unconditionally and seeded with a random price if uncurated. In Massive mode the backend performs a lookup call before accepting; an unresolvable symbol is rejected with a 400 and no row is written. Adding a ticker already on the watchlist is always a 200 no-op — in Massive mode this bypasses the lookup call entirely, so a duplicate add never incurs the extra API cost in a tier where request budget is scarce.
 
-**Primary flow (US-26 — Alex Rivera, remove a ticker).** Alex removes a ticker that is no longer interesting. If an open position exists in that ticker, the position, its price streaming, and portfolio totals are untouched — only watchlist membership changes. Removing a ticker not on the watchlist returns 404.
+**Primary flow (US-26 — the trader, remove a ticker).** The trader removes a ticker that is no longer interesting. If an open position exists in that ticker, the position, its price streaming, and portfolio totals are untouched — only watchlist membership changes. Removing a ticker not on the watchlist returns 404.
 
 **Alternate flows.**
-- Jordan runs without `MASSIVE_API_KEY` set (unset or empty string): Sprint 1's interface selects the simulator; this sprint's Massive code path is never invoked (covered by Sprint 1/2, out of scope here — see §8).
+- The trader runs without `MASSIVE_API_KEY` set (unset or empty string): Sprint 1's interface selects the simulator; this sprint's Massive code path is never invoked (covered by Sprint 1/2, out of scope here — see §8).
 - A Massive poll or lookup call is rate-limited mid-cycle: that cycle is skipped, the cache keeps its last written values, and the next scheduled poll retries — no error is surfaced to any client.
 - The AI chat backend (Sprint 7) later calls the same add/remove functions this sprint defines, for the identical validation behavior described above (Constitution Principle II) — see §3's module-level contract.
 
@@ -34,15 +34,20 @@
 | FR-4.8 | `POST /api/watchlist` for a ticker already present in the caller's watchlist (per the `UNIQUE(user_id, ticker)` constraint) MUST return 200 with no new row created, and MUST skip backend validation (the Massive lookup call) entirely for that request — regardless of active mode | PRD FR-5 (resolved 2026-10-09) |
 | FR-4.9 | In Massive mode, a ticker that does not resolve via the lookup call MUST return 400 with body `{"error": "<message>"}` and MUST NOT create a watchlist row | PRD FR-5; EC-8 |
 | FR-4.9a | In Massive mode, if the add-time lookup call (`POST /api/watchlist`, not a scheduled poll) is rate-limited, `add_ticker` MUST treat it identically to an unresolvable symbol: raise `WatchlistError`, which the route maps to HTTP 400 `{"error": "<message>"}` (same response shape as FR-4.9/EC-8), and MUST NOT create a watchlist row. No distinct retryable response is returned. This is intentionally different from the scheduled-poll rate-limit case (FR-4.5, skip-and-retry-silently): an explicit, user-initiated add action deserves immediate feedback, unlike invisible background polling — the two are not in conflict, they are deliberately different behaviors for different triggers (user-confirmed 2026-10-09) | PRD FR-5 (Q1 resolved 2026-10-09) |
-| FR-4.10 | `DELETE /api/watchlist/{ticker}` for a ticker not present in the caller's watchlist MUST return 404 | PRD FR-34 |
+| FR-4.10 | `DELETE /api/watchlist/{ticker}` for a ticker not present in the caller's watchlist MUST return 404 with body `{"error": exc.message}`, where `exc` is the `WatchlistNotFoundError` raised by `remove_ticker` and `exc.message` is exactly `Ticker '<ticker>' not found on watchlist` (see FR-4.21) | PRD FR-34; user decision 2026-10-10 (D5) |
 | FR-4.11 | `DELETE /api/watchlist/{ticker}` for a ticker present in the watchlist MUST remove the watchlist row only; it MUST NOT alter, remove, or otherwise affect any row in `positions`, `portfolio_snapshots`, or `trades` for that ticker | PRD FR-11 |
 | FR-4.12 | A ticker with an open position but no watchlist row MUST continue to be included in the union polled/streamed by the active market-data backend (Massive or simulator), independent of watchlist membership | PRD FR-11; EC-11 (Sprint 2 streaming side; this sprint owns the Massive polling-union side) |
 | FR-4.13 | All validation failures from `POST /api/watchlist` MUST use the uniform `{"error": "..."}` body with HTTP 400, matching the error-body convention used by `POST /api/portfolio/trade` | PRD FR-35 |
 | FR-4.14 | The watchlist add/remove logic MUST be implemented as functions/module-level entry points callable independently of the HTTP layer, with the exact signature in §3, so Sprint 7's AI chat backend can call the identical validation/execution path (Constitution Principle II) rather than duplicating it | Constitution Principle II; A2 |
 | FR-4.15 | If `MASSIVE_API_KEY` is set to a non-empty value but Massive rejects it as invalid (auth failure, e.g. 401/403) during startup's backend-selection check, the backend MUST fail startup with a clear error identifying the invalid-key cause, and MUST NOT silently fall back to the simulator | PRD FR-1 (Q2 resolved 2026-10-09) |
 | FR-4.16 | `backend/market_data/factory.py`'s `get_market_data_provider(cache)` MUST, on its Massive (non-empty-key) branch, replace Sprint 2's placeholder comment with a real `return MassiveMarketDataProvider(api_key=key, tier=tier, cache=cache)` construction call, using the exact `cache: PriceCache` parameter Sprint 2 (§3.6) added to this function's signature — not a different signature. The no-key/simulator branch (Sprint 2's) is unchanged by this sprint. This sprint depends on Sprint 2 directly for this signature (see **Depends on**, corrected 2026-10-09) | PRD FR-1; ADR-007; `planning/sprint.md` Sprint 4 Touches (user decision 2026-10-09) |
+| FR-4.17 | `app/main.py` MUST register the watchlist router with exactly one added line, `app.include_router(watchlist_router)`, where the router is defined in `backend/watchlist/routes.py`; this is the only edit to `app/main.py` this sprint, so `POST /api/watchlist`, `DELETE /api/watchlist/{ticker}` and `GET /api/watchlist` are reachable on the running app | `planning/sprint.md` Sprint 4 Touches (user decision 2026-10-10); Sprint 3 S3-F7 |
+| FR-4.18 | `GET /api/watchlist` MUST return HTTP 200 with a JSON array containing one element per `watchlist` row of `user_id='default'`, ordered by `added_at` ascending then `ticker` ascending; an empty watchlist returns `[]` | idea.md §8; US-4 AC (user decision 2026-10-10) |
+| FR-4.19 | Each `GET /api/watchlist` element MUST be `{"ticker", "price", "previous_price", "timestamp", "change_direction"}`, with the four quote fields taken from the shared price cache (same field names and types as the SSE payload, Sprint 2 §3.5/D6); when the ticker has no cached quote yet, the four quote fields MUST be `null` and the element is still listed | idea.md §8; Sprint 2 §3.5/D6 |
+| FR-4.20 | `GET /api/watchlist` MUST list only watchlist rows: a ticker held only as a position and not on the watchlist MUST NOT be listed. It MUST be read-only: no row written, no `track`/`untrack` call, no cache write | US-4 AC (user decision 2026-10-10); Constitution Principle IV |
+| FR-4.21 | `WatchlistNotFoundError(ticker)` MUST carry a `.message` attribute equal to `Ticker '<ticker>' not found on watchlist`, built in one place from a module-level constant template in `backend/watchlist/service.py`; the DELETE route MUST return `404 {"error": exc.message}` and Sprint 7's chat executor MUST reuse `exc.message`, never a copy of the literal | US-26 AC (user decision 2026-10-10); Constitution Principle II |
 
-**Success criteria:** With `MASSIVE_API_KEY` unset, no code outside `backend/market_data/massive/**` exhibits any behavior change (verified by Sprint 1/2's existing tests continuing to pass unmodified). With it set, the watchlist and open-position tickers' prices update from real Massive quotes within one tier-governed poll interval of a watchlist change, and the add/remove endpoints apply the same accept/reject rules Sprint 1-3 downstream consumers already expect.
+**Success criteria:** With `MASSIVE_API_KEY` unset, no market-data behaviour outside `backend/market_data/massive/**` changes (the new watchlist routes and the one `app/main.py` include line are the only other changes) (verified by Sprint 1/2's existing tests continuing to pass unmodified). With it set, the watchlist and open-position tickers' prices update from real Massive quotes within one tier-governed poll interval of a watchlist change, and the add/remove endpoints apply the same accept/reject rules Sprint 1-3 downstream consumers already expect.
 
 ## 3. Interfaces and data
 
@@ -155,9 +160,24 @@ class WatchlistError(Exception):
     text to place in the `{"error": "..."}` response body."""
     def __init__(self, message: str): ...
 
+NOT_FOUND_MESSAGE = "Ticker '{ticker}' not found on watchlist"   # the one place the text is defined
+
 class WatchlistNotFoundError(Exception):
     """Raised for a 404-equivalent: ticker not present in the caller's watchlist
-    on remove."""
+    on remove. `.message` == NOT_FOUND_MESSAGE.format(ticker=ticker) (FR-4.21).
+    The DELETE route returns 404 {"error": exc.message}; Sprint 7's chat
+    executor reuses exc.message, never a copy of the literal."""
+    def __init__(self, ticker: str):
+        self.ticker = ticker
+        self.message = NOT_FOUND_MESSAGE.format(ticker=ticker)
+        super().__init__(self.message)
+
+def list_watchlist(user_id: str, cache: PriceCache) -> list[dict]:
+    """Read-only (FR-4.20). Returns one dict per watchlist row of `user_id`,
+    ordered by added_at ASC, ticker ASC (FR-4.18), each
+    {ticker, price, previous_price, timestamp, change_direction} from
+    cache.get(ticker); the four quote fields are None when cache.get returns
+    None (FR-4.19). Position-only tickers are not listed."""
 
 async def add_ticker(user_id: str, ticker: str) -> WatchlistResult:
     """
@@ -184,7 +204,7 @@ async def add_ticker(user_id: str, ticker: str) -> WatchlistResult:
 async def remove_ticker(user_id: str, ticker: str) -> WatchlistResult:
     """
     1. Query `watchlist` for (user_id, ticker).
-       - Not found: raise WatchlistNotFoundError() (FR-4.10).
+       - Not found: raise WatchlistNotFoundError(ticker) (FR-4.10, FR-4.21).
     2. Delete only the watchlist row. MUST NOT touch `positions`, `trades`,
        or `portfolio_snapshots` (FR-4.11).
     3. If no open position remains for `ticker` (query `positions`), call
@@ -210,12 +230,22 @@ POST /api/watchlist
 DELETE /api/watchlist/{ticker}
   -> calls remove_ticker(user_id="default", ticker=path.ticker)
   -> "removed": 200 {"ticker": "<ticker>", "status": "removed"}
-  -> WatchlistNotFoundError raised: 404 {"error": "Ticker '<ticker>' not found on watchlist"}
+  -> WatchlistNotFoundError raised: 404 {"error": exc.message}
+     (exc.message == "Ticker '<ticker>' not found on watchlist", defined once in service.py, FR-4.21)
+
+GET /api/watchlist
+  -> calls list_watchlist(user_id="default", cache=request.app.state.price_cache)
+     (the same cache instance Sprint 2's lifespan builds, Sprint 2 §3.5)
+  -> 200 [ {"ticker": "<t>", "price": <float|null>, "previous_price": <float|null>,
+            "timestamp": "<iso|null>", "change_direction": "up"|"down"|"flat"|null}, ... ]
+     ordered by added_at ASC then ticker ASC; [] when the watchlist is empty
 ```
+
+**Router registration — `app/main.py`.** The router (`watchlist_router`) is defined in `backend/watchlist/routes.py`. This sprint adds exactly one line to `app/main.py`, `app.include_router(watchlist_router)` (user-approved 2026-10-10, same exception as Sprint 3's S3-F7), and nothing else there. Sprint 3 also edits one line of `app/main.py` (`app.include_router(portfolio_router)`); the two sprints each add their own separate include line and MUST NOT edit the same line. Per the `planning/sprint.md` parallelism note, Sprints 3 and 4 have intersecting `**Touches:**` on `app/main.py`, so the scheduler runs them one after the other (it never co-schedules sprints whose Touches intersect).
 
 `user_id` is always the hardcoded `"default"` string per constitution Principle V / NFR-10 (no auth in v1) — not a request parameter.
 
-**Data touched:** `watchlist` table (Sprint 1's schema, read/write via `add_ticker`/`remove_ticker` only — no new tables, no schema change in this sprint).
+**Data touched:** `watchlist` table (Sprint 1's schema, written via `add_ticker`/`remove_ticker`, read via `list_watchlist`, and no other access — no new tables, no schema change in this sprint).
 
 ## 4. Acceptance criteria
 
@@ -231,10 +261,16 @@ DELETE /api/watchlist/{ticker}
 | AC-4.6 | S4-US4/2 | Given Massive mode and a ticker that does not resolve via lookup, when `POST /api/watchlist {"ticker": "ZZZZZNOTREAL"}` is called, then the response is 400 with body `{"error": "..."}` and no watchlist row is created | FR-4.6, FR-4.9 |
 | AC-4.6a | S4-US4/2a | Given Massive mode and the add-time lookup call is itself rate-limited, when `POST /api/watchlist {"ticker": "AAPL"}` is called, then the response is 400 with body `{"error": "..."}` (the same shape as AC-4.6's unresolvable-symbol case) and no watchlist row is created | FR-4.9a |
 | AC-4.7 | S4-US4/3 | Given the ticker is already on the caller's watchlist (any mode), when `POST /api/watchlist` is called again for it, then the response is 200, no duplicate row is created, and no call into the active backend's lookup function occurs | FR-4.8 |
-| AC-4.8 | S4-US26/1 | Given `DELETE /api/watchlist/{ticker}` is called for a ticker not on the watchlist, when the request is processed, then the response is 404 | FR-4.10 |
+| AC-4.8 | S4-US26/1 | Given `DELETE /api/watchlist/{ticker}` is called for a ticker not on the watchlist, when the request is processed, then the response is 404 with body `{"error": "Ticker '<ticker>' not found on watchlist"}`, equal to the `.message` of the `WatchlistNotFoundError` raised for that ticker | FR-4.10, FR-4.21 |
 | AC-4.9 | S4-US26/2 | Given a ticker is on the watchlist and has an open position, when `DELETE /api/watchlist/{ticker}` is called, then the response is 200, the watchlist row is removed, and the position row, its quantity/avg_cost, and the next `GET /api/portfolio` total value are unchanged | FR-4.11, FR-4.12 |
 | AC-4.10 | S4-US26/3 | Given watchlist and positions are independent, when a ticker's watchlist row is removed while its position remains open, then the market-data backend continues to include it in the polled/streamed ticker set | FR-4.12 |
 | AC-4.11 | S4-US26/4 | Given a ticker is on the watchlist with no open position, when `DELETE /api/watchlist/{ticker}` is called, then the response is 200, the watchlist row is removed, and the active provider's `tracked_tickers()` no longer includes it | FR-4.11, FR-4.12 |
+| AC-4.13 | S4-US4/4a | Given the app is built from `app/main.py`, when the three watchlist routes are requested (`POST /api/watchlist`, `GET /api/watchlist`, `DELETE /api/watchlist/{ticker}`), then none returns 404/405 for being unregistered, and `app/main.py` gained exactly one line, `app.include_router(watchlist_router)` | FR-4.17 |
+| AC-4.14 | S4-US4/4b | Given the watchlist has rows for `MSFT` (added first) and `AAPL`, `GOOGL` (added later, same `added_at` tie broken by ticker), when `GET /api/watchlist` is called, then the response is 200 and the array lists `MSFT`, then `AAPL`, then `GOOGL`, one element per row | FR-4.18 |
+| AC-4.15 | S4-US4/4c | Given `AAPL` is on the watchlist with a cached quote, when `GET /api/watchlist` is called, then its element is `{ticker, price, previous_price, timestamp, change_direction}` with the values of `cache.get("AAPL")`, and the same field names as the SSE payload | FR-4.19 |
+| AC-4.16 | S4-US4/4d | Given `NEWCO` is on the watchlist and the cache has no quote for it, when `GET /api/watchlist` is called, then `NEWCO` is listed with `price`, `previous_price`, `timestamp` and `change_direction` all `null` | FR-4.19 |
+| AC-4.17 | S4-US4/4e | Given `TSLA` has an open position and no watchlist row, when `GET /api/watchlist` is called, then `TSLA` is not in the array; and after the call no row, tracked-ticker set or cache entry has changed | FR-4.20 |
+| AC-4.18 | S4-US26/5 | Given `DELETE /api/watchlist/NOTONLIST` returns 404, when the response body is compared with the `.message` of the `WatchlistNotFoundError` raised by `remove_ticker("default", "NOTONLIST")`, then the body equals `{"error": exc.message}` and `exc.message == "Ticker 'NOTONLIST' not found on watchlist"` | FR-4.21 |
 
 ## 5. Edge cases
 
@@ -244,12 +280,16 @@ DELETE /api/watchlist/{ticker}
 | EC-4.1a | Error state | Massive add-time lookup call (`POST /api/watchlist`) is rate-limited | 400 `{"error": "..."}`, no row written — same response shape as EC-4.2's unresolvable-symbol case, not a distinct retryable response. Deliberately different from EC-4.1's scheduled-poll rate-limit handling (skip-and-retry-silently): a user-initiated add gets immediate feedback, invisible background polling does not — not a conflict, a confirmed split by trigger type | FR-4.9a (Q1 resolved 2026-10-09) |
 | EC-4.2 | Input validation | Massive mode: ticker does not resolve via lookup | 400 `{"error": "..."}`, no row written | FR-4.9; PRD EC-8 |
 | EC-4.3 | Boundary/idempotency | `POST /api/watchlist` for a ticker already on the watchlist | 200 idempotent no-op, no duplicate row, no lookup call made (any mode) | FR-4.8; PRD EC-6 |
-| EC-4.4 | Boundary | `DELETE /api/watchlist/{ticker}` for a ticker not on the watchlist | 404 | FR-4.10; PRD FR-34 |
+| EC-4.4 | Boundary | `DELETE /api/watchlist/{ticker}` for a ticker not on the watchlist | 404 with body `{"error": exc.message}` | FR-4.10; PRD FR-34 |
 | EC-4.5 | Data integrity | Remove a watchlist ticker that has an open position | Position, its streaming, and portfolio totals unaffected; only the watchlist row is removed | FR-4.11, FR-4.12; PRD EC-7 |
 | EC-4.6 | Input validation | `POST /api/watchlist` with empty-string or whitespace-only ticker | 400 `{"error": "..."}` — see A4 | A4 |
 | EC-4.7 | Input validation | Ticker string containing lowercase letters (e.g. `"aapl"`) | Normalized to uppercase before all checks/storage — see D2 | D2 |
 | EC-4.8 | Concurrency | Two near-simultaneous `POST /api/watchlist` for the same new ticker | `UNIQUE(user_id, ticker)` constraint prevents a duplicate row; the losing request's insert raises a DB integrity error, which `add_ticker` MUST catch and treat as `"already_present"` (200), not a 500 | A5; S1-2 schema |
 | EC-4.9 | Startup | `MASSIVE_API_KEY` set but invalid/rejected by Massive's auth | Backend startup fails with a clear error; no fallback to the simulator | FR-4.15 (Q2 resolved 2026-10-09) |
+| EC-4.10 | Empty state | `GET /api/watchlist` with no watchlist rows | 200 `[]` | FR-4.18 |
+| EC-4.11 | Missing data | `GET /api/watchlist` for a watchlist ticker with no cached quote yet | Listed with the four quote fields `null` | FR-4.19 |
+| EC-4.12 | Data integrity | `GET /api/watchlist` while a ticker is held only as a position | Position-only ticker is not listed | FR-4.20 |
+| EC-4.13 | State change | Ticker removed via `DELETE /api/watchlist/{ticker}`, then `GET /api/watchlist` | Removed ticker no longer appears | FR-4.18, FR-4.11 |
 
 ## 6. Test cases
 
@@ -265,7 +305,7 @@ DELETE /api/watchlist/{ticker}
 | TC-4.7 | integration | `backend/watchlist/test_routes.py` | `POST /api/watchlist {"ticker":"ZZZZZNOTREAL"}` with Massive backend active and mocked unresolved lookup | HTTP 400, body `{"error": "..."}` | FR-4.9, FR-4.13, AC-4.6 |
 | TC-4.7a | integration | `backend/watchlist/test_routes.py` | `POST /api/watchlist {"ticker":"AAPL"}` with Massive backend active and mocked `lookup()` raising `RateLimited` | HTTP 400, body `{"error": "..."}` (same shape as TC-4.7), no watchlist row created | FR-4.9a, AC-4.6a, EC-4.1a |
 | TC-4.8 | integration | `backend/watchlist/test_service.py` | Seed `watchlist` with `(default, "AAPL")`; call `add_ticker("default", "AAPL")` again, with a Massive `lookup` mock that asserts it is never called | Returns `WatchlistResult("already_present", "AAPL")`; no second row; mock `lookup` call count == 0 | FR-4.8, AC-4.7, EC-4.3 |
-| TC-4.9 | integration | `backend/watchlist/test_routes.py` | `DELETE /api/watchlist/NOTONLIST` where `NOTONLIST` has no row in `watchlist` for `default` | HTTP 404 | FR-4.10, AC-4.8, EC-4.4 |
+| TC-4.9 | integration | `backend/watchlist/test_routes.py` | `DELETE /api/watchlist/NOTONLIST` where `NOTONLIST` has no row in `watchlist` for `default` | HTTP 404, body `{"error": "Ticker 'NOTONLIST' not found on watchlist"}` | FR-4.10, FR-4.21, AC-4.8, EC-4.4 |
 | TC-4.10 | integration | `backend/watchlist/test_service.py` | Seed `watchlist` and `positions` both with `(default, "AAPL")`; call `remove_ticker("default", "AAPL")`; then query `positions` and `GET /api/portfolio` total value | `watchlist` row for `AAPL` is gone; `positions` row for `AAPL` and its `quantity`/`avg_cost` are unchanged; portfolio total value unchanged | FR-4.11, AC-4.9, EC-4.5 |
 | TC-4.11 | integration | `backend/watchlist/test_service.py` | `positions` has a row for `AAPL`; `watchlist` has no row for `AAPL` (simulating a prior `remove_ticker("default", "AAPL")` call where the position check correctly skipped `untrack`); call the active provider's `tracked_tickers()` | Returned set still includes `AAPL` | FR-4.12, AC-4.10 |
 | TC-4.12 | unit | `backend/watchlist/test_service.py` | `add_ticker("default", "")` and `add_ticker("default", "   ")` | Both raise `WatchlistError`; no row created | EC-4.6 |
@@ -277,16 +317,24 @@ DELETE /api/watchlist/{ticker}
 | TC-4.18 | unit | `backend/market_data/massive/test_client.py` | Construct the provider with `cache` pre-populated via `cache.set("AAPL", <PriceQuote>)`; call `provider.get_price("AAPL")` directly | Returns the same `PriceQuote` instance/value as `cache.get("AAPL")`, confirming `get_price` is a direct passthrough | FR-4.4, ADR-007 |
 | TC-4.19 | unit | `backend/market_data/massive/test_client.py` | Construct the provider, call `.start()` with a mocked HTTP client (auth succeeds), then call `.stop()` directly | `.stop()` returns without raising; the background poll-loop task is cancelled/awaited (assert the task is done/cancelled, or that no further `_poll_once` calls occur after `stop()` returns) | FR-4.4, ADR-007 |
 | TC-4.20 | unit | `backend/market_data/massive/test_client.py` | Construct the provider with `tracked_tickers() == {"AAPL", "MSFT"}`; call `provider.untrack("AAPL")` directly (no position check — this test exercises the method itself, not `remove_ticker`) | `provider.tracked_tickers() == {"MSFT"}`; `untrack` performs no DB/position check of its own | FR-4.4, ADR-007 |
+| TC-4.22 | integration | `backend/tests/test_watchlist_registration.py` | Build the app from `app/main.py`; request `GET /api/watchlist`, `POST /api/watchlist` with body `{"ticker":"AAPL"}` (AAPL is seeded, so the idempotent duplicate) and `DELETE /api/watchlist/NOTONLIST`; also grep `app/main.py` for `include_router(watchlist_router)` | GET returns 200 and a JSON array; POST returns 200 with a `status` key; DELETE returns 404 with body exactly `{"error": "Ticker 'NOTONLIST' not found on watchlist"}` and NOT FastAPI's default `{"detail": "Not Found"}` (so each result can only come from the registered handler); the include line appears exactly once | FR-4.17, AC-4.13 |
+| TC-4.23 | integration | `backend/watchlist/test_routes.py` | Insert rows `MSFT` (earlier `added_at`), then `AAPL` and `GOOGL` (same later `added_at`); `GET /api/watchlist` | 200; tickers in order `MSFT`, `AAPL`, `GOOGL`; exactly 3 elements | FR-4.18, AC-4.14 |
+| TC-4.24 | integration | `backend/watchlist/test_routes.py` | Cache holds a `PriceQuote` for `AAPL`; `GET /api/watchlist` | `AAPL` element has exactly the keys `ticker, price, previous_price, timestamp, change_direction` with the cache values | FR-4.19, AC-4.15 |
+| TC-4.25 | integration | `backend/watchlist/test_routes.py` | `NEWCO` on watchlist, cache has no `NEWCO`; `GET /api/watchlist` | `NEWCO` listed, the four quote fields are `null` | FR-4.19, AC-4.16, EC-4.11 |
+| TC-4.26 | integration | `backend/watchlist/test_routes.py` | `positions` row for `TSLA`, no watchlist row; snapshot `watchlist` rows, provider `tracked_tickers()` and cache; `GET /api/watchlist`; compare | `TSLA` absent; rows, tracked set and cache unchanged | FR-4.20, AC-4.17, EC-4.12 |
+| TC-4.27 | integration | `backend/watchlist/test_routes.py` | Empty `watchlist` table; `GET /api/watchlist` | 200, body `[]` | FR-4.18, EC-4.10 |
+| TC-4.28 | integration | `backend/watchlist/test_routes.py` | Watchlist has `AAPL`; `DELETE /api/watchlist/AAPL`; `GET /api/watchlist` | `AAPL` absent from the array | FR-4.18, EC-4.13 |
+| TC-4.29 | integration | `backend/watchlist/test_routes.py` | `DELETE /api/watchlist/NOTONLIST`; separately call `remove_ticker("default","NOTONLIST")` and catch `exc` | Response JSON `== {"error": exc.message}`; `exc.message == "Ticker 'NOTONLIST' not found on watchlist"` and equals `NOT_FOUND_MESSAGE.format(ticker="NOTONLIST")` | FR-4.21, AC-4.18 |
 
 ## 7. Constitution and non-functional checks
 
 | Principle / NFR | How this sprint meets it | Verified by |
 |---|---|---|
-| II. One Shared Validation Path | `add_ticker`/`remove_ticker` in `backend/watchlist/service.py` are the single functions both the HTTP routes and (in Sprint 7) the chat backend call; no second copy of watchlist validation logic is written | TC-4.5-TC-4.11, TC-4.17; review check against Sprint 7's spec when written |
+| II. One Shared Validation Path | `add_ticker`/`remove_ticker` in `backend/watchlist/service.py` are the single functions both the HTTP routes and (in Sprint 7) the chat backend call; no second copy of watchlist validation logic is written | TC-4.5-TC-4.11, TC-4.17, TC-4.29; review check against Sprint 7's spec when written |
 | IV. Data Integrity Over Features | Watchlist remove touches only the `watchlist` table; `positions`/`trades`/`portfolio_snapshots` are never written by this sprint's code | TC-4.10 |
 | V. Single-User Simplicity by Design | All watchlist functions take `user_id` as a parameter but routes always pass the hardcoded `"default"`; no auth/session code added | review check |
 | ADR-007 / Technical Constraints (market-data abstraction) | `MassiveMarketDataProvider` implements all six of Sprint 1's `MarketDataProvider` Protocol methods (`start`, `stop`, `get_price`, `tracked_tickers`, `track`, `untrack`) directly — not a parallel callback/polling API — so no downstream code (SSE stream, chat context) changes when the backend swaps from simulator to Massive; `backend/market_data/factory.py`'s Massive branch is wired to construct it with Sprint 2's exact `cache: PriceCache` factory signature, replacing the placeholder | TC-4.1 (`start`, via factory selection), TC-4.21 (factory wiring), TC-4.2 (`track`, `tracked_tickers`), TC-4.16 (`start`), TC-4.18 (`get_price`, direct call), TC-4.19 (`stop`, direct call), TC-4.20 (`untrack`, direct call) — all six Protocol methods are each exercised by a direct call to the method named |
-| VI. Test-Gated Delivery | This sprint's pytest suite (`test_client.py`, `test_service.py`, `test_routes.py`) covers the Massive provider's Protocol conformance, the watchlist add/remove shared-validation path, and all specified edge cases before being considered done | TC-4.1–TC-4.20 |
+| VI. Test-Gated Delivery | This sprint's pytest suite (`test_client.py`, `test_service.py`, `test_routes.py`) covers the Massive provider's Protocol conformance, the watchlist add/remove shared-validation path, and all specified edge cases before being considered done | TC-4.1–TC-4.29 |
 | NFR-1 (streaming cadence, ~500ms) | Not directly owned by this sprint — Massive's own cadence is governed by FR-4.2's tier-based poll interval (15s free / 2-15s paid), which is slower than the SSE push cadence Sprint 2 owns; the cache write frequency here is the external-API-bound ceiling, not the SSE push rate | Not applicable to this sprint beyond FR-4.2; see §8 |
 
 ## 8. Out of scope
@@ -294,7 +342,8 @@ DELETE /api/watchlist/{ticker}
 - Sprint 1's `MarketDataProvider` Protocol and `PriceCache` implementation themselves (defined and owned by Sprint 1; this sprint only conforms to them, per D1).
 - Sprint 2's simulator implementation and SSE streaming endpoint (Sprint 2; this sprint depends on Sprint 2 for the factory signature, corrected 2026-10-09, but does not alter or own the simulator/SSE code itself).
 - Sprint 7's AI chat backend calling `add_ticker`/`remove_ticker` and mapping their results/exceptions into the chat response envelope's `watchlist_changes_applied`/`errors[]` fields — Sprint 7 (this spec pins the signature it will cite).
-- Frontend watchlist add/remove UI (Sprint 5).
+- Frontend watchlist add/remove UI (Sprint 5, confirmed by the user 2026-10-10).
+- Any edit to `app/main.py` other than the single `app.include_router(watchlist_router)` line (Sprint 2 owns the rest of the file; Sprint 3 adds its own separate include line). The router is defined in `backend/watchlist/routes.py`.
 - Massive API credential acquisition, pricing tiers beyond the 15s-free/2-15s-paid cadence already specified, and any Massive-specific config beyond `MASSIVE_API_KEY` and a tier setting — PRD §8/§11 Open Questions, not this sprint.
 
 ## 9. Open items
@@ -307,6 +356,9 @@ DELETE /api/watchlist/{ticker}
 - **D1** DECISION: this spec conforms `MassiveMarketDataProvider` to Sprint 1's actual, now-written `MarketDataProvider` Protocol (§3.4 of `planning/specs/sprint-1.md`: `start()`, `stop()`, `get_price(ticker)`, `tracked_tickers()`, `track(ticker)`, `untrack(ticker)`) and `PriceCache` contract (`get`, `get_all`, `set`, `tickers`) — not a provisional/illustrative shape — per `writing-sprint-specs`' rule that facts about existing/sibling code are not product Gaps.
 - **A6** ASSUMPTION: the Massive tier is resolved from an env var `MASSIVE_TIER` (defaulting to `"free"` when unset), read inside `factory.py`'s Massive branch at the same startup moment the key is checked — because no PRD/sprint-plan source names a config mechanism for selecting among the paid tiers (PRD §8/§11 Open Questions explicitly defer Massive tier/pricing config); if wrong, the engineer substitutes whatever tier-config mechanism the user specifies, with no effect on FR-4.16/AC-4.12 beyond the source of the `tier` string passed into the constructor.
 - **D2** DECISION: watchlist tickers are normalized to uppercase (and trimmed) before all comparison, storage, and backend-call steps, so `"aapl"` and `"AAPL"` are treated as the same entry — internal engineering convenience consistent with real-world ticker conventions; no PRD text specifies case handling, so this is engineering-layer, not a product Gap.
+- **D3** DECISION (2026-10-10, user): router registration is one line in `app/main.py`, `app.include_router(watchlist_router)`, the same exception Sprint 3 got (S3-F7). Sprint 3 and Sprint 4 each add their own separate include line and never edit the same line; per the `planning/sprint.md` parallelism note their Touches intersect, so the scheduler never co-schedules them. Adds FR-4.17, AC-4.13, TC-4.22.
+- **D4** DECISION (2026-10-10, user): `GET /api/watchlist` is pinned: 200 JSON array, ordered by `added_at` then ticker, one element per `default` watchlist row, `{ticker, price, previous_price, timestamp, change_direction}` from the shared price cache with `null` quote fields when uncached, position-only tickers not listed, read-only. Adds FR-4.18-FR-4.20, AC-4.14-AC-4.17, EC-4.10-EC-4.13, TC-4.23-TC-4.28. The service helper name `list_watchlist(user_id, cache)` is an engineering choice.
+- **D5** DECISION (2026-10-10, user): `WatchlistNotFoundError(ticker)` carries `.message` = `Ticker '<ticker>' not found on watchlist`, built once from the module constant `NOT_FOUND_MESSAGE`; the DELETE route returns `404 {"error": exc.message}`; Sprint 7's chat executor reuses `exc.message`. Amends FR-4.10, AC-4.8, TC-4.9; adds FR-4.21, AC-4.18, TC-4.29.
 
 ## 10. Coverage
 
