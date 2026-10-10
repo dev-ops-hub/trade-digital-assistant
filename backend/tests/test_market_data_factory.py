@@ -1,14 +1,20 @@
 """TC-1.12, TC-1.13, TC-1.14: Market data factory selection tests."""
 import os
+from unittest.mock import patch
 
 from market_data.factory import _NotImplementedProvider, get_market_data_provider
 
 
 class TestMarketDataFactory:
+    def setup_method(self):
+        self.env_patcher = patch.dict(os.environ, {}, clear=True)
+        self.env_patcher.start()
+
+    def teardown_method(self):
+        self.env_patcher.stop()
+
     def test_unset_key_selects_simulator(self):
         """TC-1.12: MASSIVE_API_KEY unset -> simulator provider type."""
-        if "MASSIVE_API_KEY" in os.environ:
-            del os.environ["MASSIVE_API_KEY"]
         provider = get_market_data_provider()
         assert isinstance(provider, _NotImplementedProvider)
 

@@ -79,6 +79,14 @@ class TestDbSchema:
             }
             assert trades_cols["side"][0] == "TEXT", "trades.side should be TEXT"
 
+            # Verify trades.side CHECK constraint via CREATE TABLE SQL
+            sql_trades = conn.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND tbl_name='trades'"
+            ).fetchone()[0]
+            assert "CHECK (side IN ('buy', 'sell'))" in sql_trades, (
+                "Missing CHECK (side IN ('buy', 'sell')) on trades.side"
+            )
+
             conn.close()
         finally:
             db_path.unlink(missing_ok=True)

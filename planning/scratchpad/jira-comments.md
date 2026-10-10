@@ -1045,6 +1045,25 @@ Sprint 9 scripts and image.
 
 ---
 
+## Sprint 1 Review PR #9 (2026-10-10, iteration 1)
+- test-engineer on TS-6..TS-10: PASS, 23/23 pytest pass; TC-1.13 tautology (both branches return same type); TC-1.5 missing CHECK constraint check on trades.side; env variable pollution in factory tests.
+- security-auditor on TS-6..TS-10: ACCEPT, 0 Critical/High; Medium: httpx2 suspicious dev dependency (typo-squatting risk, never imported); Low: Docker root, no HEALTHCHECK; Info: fake keys in git history, sprint schedule in error message.
+- solution-architect: Accept. ADR-002/004/005/007/008 met. P3: return type annotation mismatch (-> None vs -> PriceQuote | None); P3: redundant connection in init_db(); P3: boilerplate frontend.
+- technical-product-manager: Accept. All 22 ACs, 13 FRs, 8 ECs met. No scope creep.
+- product-manager: Accept. Sprint goal achieved, PRD alignment confirmed.
+
+## Sprint 1 Review PR #9 fixes (2026-10-10, cycle 1 response)
+Author: software-engineer
+Posted: not posted (not key, Sprint 1 review fix round)
+
+1. **httpx2 removed** (Medium) — `backend/pyproject.toml` line 14 deleted; `uv lock` re-run. Dependency was never imported.
+2. **Return type annotation fixed** (P3) — `factory.py:26` `-> None` changed to `-> PriceQuote | None`; `type: ignore[return-value]` comments removed.
+3. **Redundant connection consolidated** (P3) — `db/__init__.py:init_db()` now opens one connection for validation + schema + seed instead of two.
+4. **Environment variable pollution fixed** — Factory tests use `unittest.mock.patch.dict` with `clear=True` to backup/restore `os.environ` per test.
+5. **Sprint schedule removed from error message** (Info) — Generic "Concrete providers are built in later sprints" replaces specific Sprint 2/4 references.
+6. **CHECK constraint test added** (TC-1.5) — Verifies `CHECK (side IN ('buy', 'sell'))` is present in trades table's CREATE TABLE SQL.
+7. **Left as-is:** TC-1.13 tautology (both branches return `_NotImplementedProvider` — will become meaningful in Sprint 2/4 when real providers land); Docker root/no HEALTHCHECK (v1 single-user, defer to Sprint 9 per Principle V); Frontend boilerplate (generic create-next-app, will be replaced Sprint 5/6).
+
 ## Sprint 1 fresh re-implementation (S1-1..S1-5 / TS-6..TS-10), 2026-10-10
 
 Author: software-engineer (implementation orchestrator)

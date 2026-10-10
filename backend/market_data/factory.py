@@ -2,28 +2,27 @@ from __future__ import annotations
 
 import os
 
-from market_data import MarketDataProvider
+from market_data import MarketDataProvider, PriceQuote
 
 
 class _NotImplementedProvider:
-    """Placeholder stub returned this sprint — raises on any real use.
+    """Placeholder stub — raises on any real use.
 
     The selection logic itself (which type is chosen based on env var) is
-    what this sprint delivers; the provider bodies are Sprint 2/4's work.
+    what this sprint delivers; the provider bodies are later sprints' work.
     """
 
     async def start(self) -> None:
         msg = (
             "No market-data provider is implemented yet. "
-            "The simulator provider is built in Sprint 2; "
-            "the Massive provider is built in Sprint 4."
+            "Concrete providers are built in later sprints."
         )
         raise NotImplementedError(msg)
 
     async def stop(self) -> None:
         pass
 
-    def get_price(self, ticker: str) -> None:
+    def get_price(self, ticker: str) -> PriceQuote | None:
         return None
 
     def tracked_tickers(self) -> set[str]:
@@ -41,6 +40,6 @@ def get_market_data_provider() -> MarketDataProvider:
     key = os.environ.get("MASSIVE_API_KEY", "").strip()
     if key:
         # Return a placeholder that will be replaced by MassiveMarketDataProvider in Sprint 4
-        return _NotImplementedProvider()  # type: ignore[return-value]
+        return _NotImplementedProvider()
     # Return a placeholder that will be replaced by SimulatorMarketDataProvider in Sprint 2
-    return _NotImplementedProvider()  # type: ignore[return-value]
+    return _NotImplementedProvider()
