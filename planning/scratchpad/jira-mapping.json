@@ -334,7 +334,74 @@
     "specs/sprint-10": {
       "pageId": "1868090",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868090/Spec+Sprint+10+E2E+Testing+Polish"
+    },
+    "reports": {
+      "sprint-1-test-report": {
+        "pageId": "1835134",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1835134/Sprint+1+Test+Report",
+        "version": 1
+      },
+      "sprint-1-security-audit-report": {
+        "pageId": "1966253",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966253/Sprint+1+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-1-acceptance-report": {
+        "pageId": "1868131",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1868131/Sprint+1+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-1-clarifications": {
+        "pageId": "1966270",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966270/Sprint+1+Clarifications",
+        "version": 1
+      }
     }
   },
-  "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)"
+  "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)",
+  "syncState": {
+    "stories": {
+      "S1-1": {
+        "updated": "2026-10-10T17:59:14.014+0800",
+        "storyPoints": 2,
+        "status": "Done"
+      },
+      "S1-2": {
+        "updated": "2026-10-10T17:59:27.857+0800",
+        "storyPoints": 3,
+        "status": "Done"
+      },
+      "S1-3": {
+        "updated": "2026-10-10T17:59:30.993+0800",
+        "storyPoints": 2,
+        "status": "Done"
+      },
+      "S1-4": {
+        "updated": "2026-10-10T17:59:34.073+0800",
+        "storyPoints": 2,
+        "status": "Done"
+      },
+      "S1-5": {
+        "updated": "2026-10-10T17:59:37.163+0800",
+        "storyPoints": 2,
+        "status": "Done"
+      }
+    },
+    "confluence": {
+      "reports": {
+        "sprint-1-test-report": {
+          "version": 1
+        },
+        "sprint-1-security-audit-report": {
+          "version": 1
+        },
+        "sprint-1-acceptance-report": {
+          "version": 1
+        },
+        "sprint-1-clarifications": {
+          "version": 1
+        }
+      }
+    }
+  }
 }
