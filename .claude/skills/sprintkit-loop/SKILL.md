@@ -90,6 +90,8 @@ Before coding begins, every cycle-1 implementation run must include:
 
 Across all cycles, implementations must record issue/decision/test evidence with author attribution in `planning/scratchpad/jira-comments.md`. If Jira is configured and approved, publish those entries via `sprintkit-jira` with `scope:comments`.
 
+**Jira publishing in the loop.** After each implementer cycle (full or feedback mode), if Jira is configured, invoke `sprintkit-jira` with `scope:points,status` to push updated story-point estimates and status transitions. After each reviewer cycle, if Confluence is configured, invoke `sprintkit-jira` with `scope:reports` to publish review board artifacts.
+
 The loop still relies on `sprintkit-review` for formal PR review and on `sprintkit-sync` for sprint-plan status updates.
 
 Because `sprintkit-review` now runs a multi-agent Sprint Review Board in Sprint Mode, each review cycle must also capture board artifacts (test report, security report, acceptance report, clarifications log), plus Jira/Confluence publication status where configured.
@@ -110,6 +112,8 @@ Track these variables throughout the loop:
 - `prd_file` — resolved PRD path
 - `sprint_file` — resolved sprint path
 - `base_branch` — resolved base branch for sprint PRs (defaults to `main`; epic mode passes `epic/<track>`)
+- `jira_configured` — whether Jira is configured (set once during preflight)
+- `confluence_configured` — whether Confluence is configured (set once during preflight)
 
 ---
 
@@ -165,7 +169,8 @@ prompt: |
   2. Identify Sprint <sprint_number> and read all its stories and acceptance criteria,
      plus the spec on its `**Spec:**` line if it has one (write one test per TC ID)
   3. Run sprint preflight before coding: story-point estimates, design-source
-     alignment, and story-status baseline
+     alignment, and story-status baseline. After estimation, if Jira is configured,
+     invoke `sprintkit-jira scope:points` to push estimates to Jira.
   4. Use sprintkit-implement's team model. You are the orchestrator; dispatch the
      specialists via the Agent tool with `subagent_type` set to the exact agent name
      (from `.claude/agents/`), never `general-purpose`:
@@ -194,6 +199,7 @@ prompt: |
   - **PR number** (critical — the orchestrator needs this)
   - **Branch name**
    - **Story-point estimates captured** (yes/no, with brief values)
+   - **Story points pushed to Jira** (yes/no — if configured and published)
    - **Design references used** (Confluence or local doc paths)
    - **Peer-review gate status** (passed/blocked + who reviewed)
   - **Stories implemented** (list with acceptance criteria status)
@@ -214,6 +220,10 @@ From the implementer's result, extract:
 - Any concerns
 
 Set `cycle_count = 1`.
+
+### Step 2b: Push Story Points and Status to Jira
+
+If Jira is configured, invoke `sprintkit-jira` with `scope:points,status` to push the implementer's story-point estimates and initial status (`in-progress` or `in-review`) to the corresponding Jira issues. This runs before the reviewer starts, so Jira reflects the latest state. If Jira is not configured, skip this step.
 
 ### Step 3: Dispatch Reviewer Subagent
 
@@ -253,6 +263,10 @@ prompt: |
 ```
 
 Save the returned `agent_id` as `reviewer_agent_id`.
+
+### Step 3b: Publish Review Reports to Confluence
+
+If Confluence is configured, invoke `sprintkit-jira` with `scope:reports` to publish the review board artifacts (test report, security report, acceptance report, clarifications log) to Confluence pages. The reports are already written locally by the reviewer subagent under `agent-docs/review-reports/<track>/`; this step publishes them to stable Confluence page titles. If Confluence is not configured, skip this step.
 
 ---
 
@@ -371,6 +385,10 @@ prompt: |
   If you have questions, ask them — don't guess.
 ```
 
+### Step 1b: Push Updated Status to Jira (Feedback Mode)
+
+After the implementer subagent returns, if Jira is configured, invoke `sprintkit-jira` with `scope:status` to push the updated story status (fixes addressed → `in-review`, completed → `done`) to the corresponding Jira issues. If Jira is not configured, skip this step.
+
 ### Step 2: Dispatch Reviewer Subagent (Re-Review Mode)
 
 Use the `Agent` tool with `subagent_type: "general-purpose"`:
@@ -406,6 +424,10 @@ prompt: |
    - **Publication updates:** Jira comments / Confluence upserts
   - **Summary** (2-3 sentences)
 ```
+
+### Step 2b: Publish Updated Reports to Confluence (Feedback Mode)
+
+After the reviewer subagent returns, if Confluence is configured, invoke `sprintkit-jira` with `scope:reports` to publish the updated review board artifacts. The reviewer overwrites the same local report files; this step upserts the corresponding Confluence pages. If Confluence is not configured, skip this step.
 
 ### Step 3: Check Verdict and Update State
 
@@ -486,7 +508,9 @@ When `reviewDecision = "APPROVED"` — or when the self-approval marker check ab
 > <recommended commit message from reviewer>
 > ```
 >
-> Merging is left to you."
+> Merging is left to you.
+
+**Final JIRA publishing pass.** If Jira is configured, invoke `sprintkit-jira` with `scope:status` one more time to ensure all stories that are now `done` in local tracking reflect that status in Jira. If Confluence is configured, invoke `sprintkit-jira` with `scope:reports` to publish the final review board artifacts.
 
 If approval was derived from the self-approval marker, append a one-line note to the message so the user understands why the host's approval state is empty:
 
@@ -503,6 +527,9 @@ Whatever the outcome — approval, cycle limit, blocked — end with these lines
 - **Cycle-limit warning reached:** yes | no
 - **Unresolved issues:** <short list> | none
 - **Status:** APPROVED | BLOCKED | NEEDS_CONTEXT | CYCLE_LIMIT
+- **Jira points pushed:** yes | no | not configured
+- **Jira status pushed:** yes | no | not configured
+- **Confluence reports published:** yes | no | not configured
 ```
 
 `Cycle-limit warning reached` must be `yes` if the cycle-7 warning fired at any point. Inside a runner that warning reaches no one, so the controller re-emits it to the user on your behalf — but only if you report it.
