@@ -2,16 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 3 synced (DONE), PR to main pending merge
+**Active skill:** sprintkit-sync  **Step:** Sprint 4 cycle 1 — implementer re-dispatched with spec amendment
 **Resume with:** `/sprintkit-loop track:default sprint:4` (after the sync PR merges)
 
 ## Where things stand
 Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + watchlist) is next. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 3 merged (PR #17, 854dba2). Sync done on sprintkit/default: Sprint 3 [DONE], ACs ticked, story points (5/3/7/3/3), summary table fixed, backlog updated (plan finding for Sprint 7 TC-7.44; question on no-quote positions; 2 improvements).
-- User decided (2026-10-14): defer the cleanup sprint (8 unchecked Improvements); commit + PR the sync; push Jira Done for TS-14..18.
-- Waiting on: merge of the sync PR; then start Sprint 4 (/sprintkit-loop sprint:4).
+- Loop state: sprint_number=4, cycle_count=1, pr_number=none yet, max_cycles=8, jira_configured=true, confluence_configured=true.
+- First implementer stopped (NEEDS_CONTEXT): sprint-4 spec pins `backend.`-prefixed imports. User chose (2026-10-14): amend spec to backend-root imports. Implementer re-dispatched to amend sprint-4 spec (+ sprint-7 TC-7.44 and other stale aliases) and implement; it must not push Jira points (orchestrator asks user first).
+- Open carry-over: no-quote held-position policy (unanswered; implementer to report if spec is silent).
+- Waiting on: implementer report (PR number); then ask user to approve Jira points push (TS keys for US-3, US-4, US-26).
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -31,3 +32,4 @@ Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + w
 - 2026-10-14 alex: sprintkit-loop sprint:3 started; switched to sprintkit/default, fast-forwarded to origin/main.
 - 2026-10-14 alex: Sprint 3 loop: cycle 1 B1 -> user chose spec amendment; cycle 2 APPROVED (self-approval marker); Jira status/Confluence reports pushed.
 - 2026-10-14 alex: sprintkit-sync sprint:3: Sprint 3 DONE, backlog updated, cleanup sprint deferred.
+- 2026-10-14 alex: Sprint 4: import-path spec amendment approved by user; implementer re-dispatched.
