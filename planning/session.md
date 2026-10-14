@@ -2,18 +2,18 @@
 
 **Status:** active
 **Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 5 synced (DONE); fix PR + sync PR pending user decision
+**Active skill:** sprintkit-sync  **Step:** Sprint 5 synced (DONE); PRs #22 (fixes) and #23 (sync) awaiting merge
 **Resume with:** `/sprintkit-plan track:default` (revise sprint-6 spec for Tailwind/daisyUI), then `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 5 merged by the user (PR #21, e8b1f4c) BUT main contains only cycle-1 code: the cycle-2 fix commit 70528d1 (stale-response guards, dot aria, vitest.config.mts, 3 tests) and report commit 8eedb05 are still only on origin/sprint-5-TS-frontend-watchlist-header (not in main). Needs a follow-up PR from that branch to main (awaiting user decision).
+- Sprint 5 merged by the user (PR #21, e8b1f4c) BUT main contains only cycle-1 code: the cycle-2 fix commit 70528d1 (stale-response guards, dot aria, vitest.config.mts, 3 tests) and report commit 8eedb05 are still only on origin/sprint-5-TS-frontend-watchlist-header (not in main). Follow-up PR #22 (branch sprint-5-review-fixes: cherry-picks of 70528d1 and 8eedb05 onto main, no session changes) opened; sync PR #23 opened.
 - Sync on sprintkit/default: Sprint 5 [DONE], points 7/3, backlog updated, Sprint 6 Touches widened for Tailwind/daisyUI (user decision 2026-10-15).
 - Jira: TS-22/TS-23 points set and Done. Confluence: four Sprint 5 report pages created (iteration-2 content).
 - Cleanup sprint deferred again (15 unchecked Improvements).
-- Waiting on: user decision on opening the fix PR (from sprint-5 branch) and the sync PR; then revise/audit sprint-6 spec.
+- Waiting on: user merges PR #22 and #23; then revise/audit sprint-6 spec (Tailwind/daisyUI), then Sprint 6 loop. Sprint 7 can run any time.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
