@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 6 marked DONE in sprint.md; awaiting user answers on Jira Done/Confluence, cleanup sprint, worktree removal
+**Active skill:** sprintkit-sync  **Step:** Sprint 6 marked DONE in sprint.md; Jira Done pushed; Confluence docs,reports publish running (subagent)
 **Resume with:** `/sprintkit-sync track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
@@ -12,8 +12,9 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - PR #25 merged (user, 2026-10-15). origin/main merged into sprintkit/default; sprint.md: Sprint 6 [DONE], ACs ticked, Story Points added (3/5/5/5/7/3), summary table updated. Backlog already holds the 5 Sprint 6 items (overhang -> follow-up per user).
 - Triage: unchecked Improvements now exceed the 8 threshold (about 20), which would trigger a cleanup sprint; user has deferred it repeatedly, so ask again rather than insert it.
 - Sprint 8 now needs only Sprint 7. Sprint 7 (AI chat backend) is unblocked but user said do NOT start it yet.
-- Not yet done (need user OK): Jira final status Done for TS-24..29 (scope:status), Confluence reports + sprint-plan (scope:reports,docs), remove worktree /Users/admin/Developer/github/test-trade-station-s6, retro (optional), PR from sprintkit/default to main to publish plan changes.
-- Waiting on: user answers.
+- User answers (2026-10-15): publish all (status,docs,reports): TS-24..29 moved to Done; Confluence docs/reports delegated to a subagent (result pending). Cleanup sprint deferred again. Worktree removed.
+- Remaining: confirm Confluence result; open a PR sprintkit/default -> main for plan/session changes (ask user); optional retro (`/sprintkit-retro`); Sprint 7 on hold per user.
+- Waiting on: Confluence subagent result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -58,3 +59,4 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: cycle 2 re-review: no blockers, host not approved; asked user how to close the loop.
 - 2026-10-15 alex: Sprint 6 loop closed at cycle 2; PR #25 ready for user merge; overhang and 4 other items added to backlog.
 - 2026-10-15 alex: PR #25 merged; sprintkit-sync sprint:6: Sprint 6 DONE in sprint.md, main merged into track branch.
+- 2026-10-15 alex: Jira TS-24..29 Done; worktree removed; cleanup sprint deferred; Confluence publish dispatched.
