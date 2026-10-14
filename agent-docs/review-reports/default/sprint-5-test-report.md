@@ -1,7 +1,7 @@
 ---
 sprint: 5
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-15
 pr: 21
 author: test-engineer (sprintkit-review board)
@@ -33,3 +33,12 @@ Not performed by the implementer. The reviewer could not obtain a browser render
 - vitest prints an ESM-in-CommonJS config warning (rename to `vitest.config.mts` or set `"type":"module"`; cosmetic).
 
 Test-engineer conclusion: PASS_WITH_RISK (risk limited to the unrendered 768px visual check).
+
+## Iteration 2 execution evidence (re-run by the reviewer)
+| Check | Result |
+|---|---|
+| `npx vitest run` | 8 files, 37 tests passed (VERIFIED); no ESM config warning |
+| `npm run lint` | clean (VERIFIED) |
+| `npm run build` | success, `/` static (VERIFIED) |
+New tests in `stale-and-a11y.test.tsx` use deferred promises to resolve the older request after the newer one for both hooks and assert the newer data stays; the dot test asserts pinned aria-label, aria-hidden, and the live label text. Oracles are meaningful (they fail without the guards). Gaps from iteration 1 for out-of-order responses and the vitest warning are closed. Remaining: no StrictMode test, TC-5.21 build-in-test, TC-5.23 manual glance (all non-blocking).
+Test-engineer conclusion: PASS_WITH_RISK (unchanged risk: unrendered 768px visual check).
