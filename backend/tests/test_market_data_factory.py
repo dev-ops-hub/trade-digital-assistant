@@ -3,7 +3,8 @@ import os
 from unittest.mock import patch
 
 from market_data.cache import PriceCache
-from market_data.factory import _NotImplementedProvider, get_market_data_provider
+from market_data.factory import get_market_data_provider
+from market_data.massive.client import MassiveMarketDataProvider
 from market_data.simulator.provider import SimulatorMarketDataProvider
 
 
@@ -32,7 +33,7 @@ class TestMarketDataFactory:
         """TC-1.13: MASSIVE_API_KEY='abc123' -> Massive provider type."""
         os.environ["MASSIVE_API_KEY"] = "abc123"
         provider = get_market_data_provider(cache=PriceCache())
-        assert isinstance(provider, _NotImplementedProvider)
+        assert isinstance(provider, MassiveMarketDataProvider)
 
     def test_whitespace_only_key_selects_simulator(self):
         """TC-1.14: MASSIVE_API_KEY=' ' (single space) -> simulator type."""
@@ -65,3 +66,16 @@ class TestMarketDataFactory:
         # provider_a remains the simulator and continues operating unchanged.
         assert isinstance(provider_a, SimulatorMarketDataProvider)
         assert provider_a.get_price("AAPL") is not None
+
+
+def test_tc_4_21_massive_branch_constructed_with_same_cache():
+    """TC-4.21: Massive branch builds a real provider with the identical cache."""
+    PriceCache._reset()
+    cache = PriceCache()
+    with patch.dict(os.environ, {"MASSIVE_API_KEY": "x"}, clear=True), patch.object(
+        MassiveMarketDataProvider, "__init__", return_value=None
+    ) as ctor:
+        provider = get_market_data_provider(cache)
+    assert isinstance(provider, MassiveMarketDataProvider)
+    assert ctor.call_args.kwargs["cache"] is cache
+    PriceCache._reset()

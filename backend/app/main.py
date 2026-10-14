@@ -10,6 +10,7 @@ from market_data.cache import PriceCache
 from market_data.factory import get_market_data_provider
 from portfolio.routes import router as portfolio_router
 from stream.routes import router as stream_router
+from watchlist.routes import router as watchlist_router
 
 
 @asynccontextmanager
@@ -28,3 +29,4 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(stream_router)
 app.include_router(portfolio_router)
+app.include_router(watchlist_router)
