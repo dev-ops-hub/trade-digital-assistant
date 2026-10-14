@@ -14,7 +14,7 @@ Sprints 1 and 2 DONE and merged (PRs #9/#10, #12). Sprint 3 (Portfolio & Trading
 - Jira: TS-14..18 In Progress, points set. Confluence: Sprint 3 report pages created (iteration-1 content; reports not regenerated in cycle 2). After merge: sprintkit-sync, then Jira status done.
 - Backlog for sprint file: sprint-7 TC-7.44 `backend.watchlist.service` alias (fix when Sprint 7 is implemented).
 - Uncommitted on sprintkit/default: planning/scratchpad/jira-mapping.json (new report page ids), agent-docs/review-reports/default/sprint-3-*.md.
-- Waiting on: human merge of PR #17.
+- Waiting on: human merge of PR #17 (user asked what is needed; told: merge, then run sprintkit-sync, optionally commit leftover files).
 
 ## Decisions made (not obvious from the files)
 - A3-A6 Sprint 3 spec assumptions confirmed by user 2026-10-09.
