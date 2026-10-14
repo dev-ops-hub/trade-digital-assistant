@@ -6,7 +6,7 @@
 
   "jira": {
     "_enabled": "true to export to Jira. false skips Jira entirely.",
-    "enabled": false,
+    "enabled": true,
 
     "_project-prefix": "Must equal the Jira project key. Jira builds issue keys from it (TDA gives TDA-12). It cannot be changed here without changing the Jira project.",
     "project-prefix": "TS",
@@ -20,7 +20,7 @@
 
   "confluence": {
     "_enabled": "true to publish the planning documents to Confluence. false (or deleting this section) skips Confluence; Jira links then point at the git host.",
-    "enabled": false,
+    "enabled": true,
 
     "_space-key": "Key of an existing Confluence space (the short code in .../wiki/spaces/<KEY>/...). Preflight stops if it does not exist.",
     "space-key": "TS",
