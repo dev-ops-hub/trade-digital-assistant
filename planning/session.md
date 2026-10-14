@@ -1,19 +1,20 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 4 synced (DONE); sync PR to main not yet opened
+**Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
+**Active skill:** sprintkit-sync  **Step:** Sprint 5 cycle 1 — PR #21 review in progress
 **Resume with:** `/sprintkit-loop track:default sprint:5` (after the sync is on main)
 
 ## Where things stand
 Sprints 1-4 DONE and merged (PRs #9/#10, #12, #17, #19). Sprint 5 (watchlist/header UI) and Sprint 7 (AI chat backend) are unblocked. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 4 merged (PR #19, e23e5ea). Sync on sprintkit/default: Sprint 4 [DONE], ACs ticked, points 7/5/3, summary table fixed, backlog updated (TC-7.44 finding resolved, new plan finding for Massive position tracking, 4 new Improvements).
-- Jira: TS-19/20/21 points set and Done. Confluence: four Sprint 4 report pages created (iteration-2 content).
-- User decision 2026-10-14: no-quote held position falls back to avg_cost; needs a PRD/spec line first (Constitution I), recorded in backlog.
-- Cleanup trigger: 12 unchecked Improvements (user deferred once at Sprint 3 sync); re-surface to user.
-- Waiting on: user decision on opening the sync PR to main and on the cleanup sprint.
+- Loop state: sprint_number=5, cycle_count=1, pr_number=21 (branch sprint-5-TS-frontend-watchlist-header), max_cycles=8, jira_configured=true, confluence_configured=true.
+- Implementer done (DONE_WITH_CONCERNS): US-11 (7 pts) and US-16 (3 pts); 34 vitest tests pass, build/lint clean. Concerns: Tailwind/daisyUI not installed (hand-written CSS modules, no dark theme, contrast unverified); frontend/tsconfig.json outside Touches; 5 high npm audit findings (dev deps); TC-5.23 manual check not run; backend suite not run.
+- Reviewer dispatched for PR #21.
+- Story points logged locally, NOT pushed to Jira (needs user approval, dry run first).
+- Open: cleanup sprint deferred (12 unchecked Improvements); no-quote avg_cost fallback needs PRD/spec line.
+- Waiting on: reviewer verdict; user approval for Jira/Confluence pushes.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -36,3 +37,4 @@ Sprints 1-4 DONE and merged (PRs #9/#10, #12, #17, #19). Sprint 5 (watchlist/hea
 - 2026-10-14 alex: sprintkit-loop sprint:4 started; implementer dispatched.
 - 2026-10-14 alex: Sprint 4 loop: cycle 1 blocker (TC-4.11 test), cycle 2 APPROVED via self-approval marker.
 - 2026-10-14 alex: sprintkit-sync sprint:4: Sprint 4 DONE, Jira/Confluence pushed, backlog updated.
+- 2026-10-15 alex: Sprint 5 cycle 1: PR #21 opened; review dispatched.
