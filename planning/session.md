@@ -2,20 +2,22 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1: implementer dispatched (running), no PR yet
+**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1 reviewed: CHANGES_REQUESTED on PR #25 (blocker TC-6.36); cycle 2 implementer dispatched (running)
 **Resume with:** `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprints 1-5 DONE and merged. Sprint 6 spec approved and on main (PR #24 merged). Jira/Confluence caught up (docs + 9 key comments, ids 10121-10129).
-- Sprint 6 loop: cycle 1 implementer dispatched 2026-10-15 (brief says: no Jira publish, no merge). Loop state: sprint_number=6, cycle_count=1, pr_number=none yet, base=main, jira/confluence configured. If this session dies before a PR exists, check `gh pr list --search "Sprint 6"` and local branches before re-dispatching.
-- After the implementer returns: ask the user before pushing points/status to Jira (scope:points,status), then dispatch the reviewer.
+- Sprint 6 loop: cycle_count=1 done. PR #25 (branch `sprint-6-frontend-trading-ui`, base main, not merged). Implementer: DONE_WITH_CONCERNS (118 FE tests, tsc, lint, build pass; peer review passed). Reviewer: CHANGES_REQUESTED (posted as a comment review; no self-approval marker). reviewDecision empty.
+- Only blocker B1: TC-6.36 manual browser check (768/1023/1024px, disclaimer placement, 12-col collapse, Sprint 5 look unchanged) not done; it needs a browser/human.
+- Non-blockers: no Playwright E2E for trade flow; selected ticker not cleared on watchlist removal (plan finding); heatmap tiles focusable but inert; weak TC-6.33 console.error assertion and untested chartAdapter strictlyAscending; keyboard row selection out of scope (needs user scope call).
+- Jira: user approved; points pushed (TS-24..29 = 3/5/5/5/7/3 via field "Story point estimate"; "Story Points" name fails) and all six moved to In Progress. sprint.md has no Sprint 6 Story Points lines (only jira-comments.md on the PR branch). Confluence reports NOT yet published (ask user).
+- Stash `sprint6-cycle1-review-artifacts` holds the reviewer's 4 reports (agent-docs/review-reports/default/sprint-6-*) and jira-comments.md appends; pop it on the PR branch.
+- Working tree was left on the PR branch by the subagents; orchestrator is back on sprintkit/default.
 - User said do NOT start Sprint 7 yet.
-- Notes for the Sprint 6 implementer brief: use backend-root imports; follow the approved spec (Tailwind/daisyUI D12, pinned disclaimer D21, no avg_cost fallback D17, Sprint 5 untouched D18, Geist D19, isolated build D20); do not push Jira (orchestrator asks the user first).
-- Open user items: cleanup sprint (15 unchecked Improvements, deferred repeatedly); TC-5.23 768px glance; optional widen-Touches for Sprint 5 static-export test; when to run Sprint 7.
-- Waiting on: implementer subagent result.
+- User chose (2026-10-15): agent drives a real browser for TC-6.36. Cycle 2 implementer dispatched with that brief (also pops the stash, fixes cheap non-blockers). Next: re-review (reviewer args `re-review pr:25 track:default`), then ask the user before publishing Confluence reports.
+- Waiting on: cycle 2 implementer result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -52,3 +54,5 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: Jira/Confluence docs,comments catch-up done; stale Sprint 6 Touches-note wording fixed.
 - 2026-10-15 alex: user stopped the session before Sprint 6 cycle 1; resume with /sprintkit-loop sprint:6.
 - 2026-10-15 alex: sprintkit-loop sprint:6 resumed; cycle 1 implementer dispatched.
+- 2026-10-15 alex: Sprint 6 cycle 1: PR #25 opened; reviewer CHANGES_REQUESTED (TC-6.36); Jira points/status pushed.
+- 2026-10-15 alex: user chose agent-driven browser check for TC-6.36; cycle 2 implementer dispatched.
