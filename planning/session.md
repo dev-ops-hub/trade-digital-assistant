@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1 reviewed: CHANGES_REQUESTED on PR #25 (blocker TC-6.36); cycle 2 implementer dispatched (running)
+**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1 reviewed: CHANGES_REQUESTED on PR #25 (blocker TC-6.36); cycle 2 implemented (commit 61504c6); cycle 2 re-review dispatched
 **Resume with:** `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
@@ -17,7 +17,12 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - Working tree was left on the PR branch by the subagents; orchestrator is back on sprintkit/default.
 - User said do NOT start Sprint 7 yet.
 - User chose (2026-10-15): agent drives a real browser for TC-6.36. Cycle 2 implementer dispatched with that brief (also pops the stash, fixes cheap non-blockers). Next: re-review (reviewer args `re-review pr:25 track:default`), then ask the user before publishing Confluence reports.
-- Waiting on: cycle 2 implementer result.
+- Cycle 2 implementer returned BLOCKED: Claude in Chrome extension not connected (no mcp__claude-in-chrome tools); it also could not switch branches because session.md was dirty. No code, commits or PR comments were made; stash still unpopped. Re-dispatch should use a git worktree for `sprint-6-frontend-trading-ui` so the track checkout stays on sprintkit/default.
+- User chose (2026-10-15): headless Playwright + screenshots for TC-6.36. Re-dispatched cycle 2 implementer to work in worktree ../test-trade-station-s6 (branch sprint-6-frontend-trading-ui); remove the worktree afterwards (`git worktree remove`). Reviewer should be told the check was automated headless, not manual.
+- Cycle 2 result (DONE_WITH_CONCERNS): headless TC-6.36 passed every item except human 'Sprint 5 looks unchanged' (computed-style compare vs origin/main showed only intended diffs). Heatmap tabIndex removed, TC-6.33 test strengthened (not mutation-checked), strictlyAscending tested; 120 FE tests, tsc, lint, build pass. Worktree ../test-trade-station-s6 still exists; stash popped.
+- OPEN USER DECISION: defect at 1024-~1150px: Sprint 5 watchlist row min-width 324px vs 289px panel, remove 'x' overhangs ~22px (still clickable). Fix needs a Sprint 5 CSS edit (D18) or column split change (FR-6.35). Also an empty shell-footer adds a 16px gap row (nit). Ask the user after the re-review.
+- Re-review dispatched (args `re-review pr:25 track:default`); then ask before publishing Confluence reports.
+- Waiting on: cycle 2 re-reviewer result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -56,3 +61,6 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: sprintkit-loop sprint:6 resumed; cycle 1 implementer dispatched.
 - 2026-10-15 alex: Sprint 6 cycle 1: PR #25 opened; reviewer CHANGES_REQUESTED (TC-6.36); Jira points/status pushed.
 - 2026-10-15 alex: user chose agent-driven browser check for TC-6.36; cycle 2 implementer dispatched.
+- 2026-10-15 alex: cycle 2 implementer BLOCKED on browser tooling; asked the user how to close TC-6.36.
+- 2026-10-15 alex: user chose headless Playwright for TC-6.36; cycle 2 implementer re-dispatched in a worktree.
+- 2026-10-15 alex: cycle 2 done (headless TC-6.36); re-review dispatched; 1024px watchlist overhang awaits user decision.
