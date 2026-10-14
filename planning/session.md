@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1 NOT started (user stopped the session before dispatching the implementer)
+**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1: implementer dispatched (running), no PR yet
 **Resume with:** `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
@@ -10,11 +10,12 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 
 ## In progress
 - Sprints 1-5 DONE and merged. Sprint 6 spec approved and on main (PR #24 merged). Jira/Confluence caught up (docs + 9 key comments, ids 10121-10129).
-- Sprint 6 loop: NOT started. No implementer dispatched, no branch, no PR. User stopped this session to start a new one. Loop state if resumed: sprint_number=6, cycle_count=1, pr_number=none, base=main, jira/confluence configured.
+- Sprint 6 loop: cycle 1 implementer dispatched 2026-10-15 (brief says: no Jira publish, no merge). Loop state: sprint_number=6, cycle_count=1, pr_number=none yet, base=main, jira/confluence configured. If this session dies before a PR exists, check `gh pr list --search "Sprint 6"` and local branches before re-dispatching.
+- After the implementer returns: ask the user before pushing points/status to Jira (scope:points,status), then dispatch the reviewer.
 - User said do NOT start Sprint 7 yet.
 - Notes for the Sprint 6 implementer brief: use backend-root imports; follow the approved spec (Tailwind/daisyUI D12, pinned disclaimer D21, no avg_cost fallback D17, Sprint 5 untouched D18, Geist D19, isolated build D20); do not push Jira (orchestrator asks the user first).
 - Open user items: cleanup sprint (15 unchecked Improvements, deferred repeatedly); TC-5.23 768px glance; optional widen-Touches for Sprint 5 static-export test; when to run Sprint 7.
-- Waiting on: user to resume in a new session.
+- Waiting on: implementer subagent result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -50,3 +51,4 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: user approved docs,comments catch-up to Jira/Confluence; agent dispatched.
 - 2026-10-15 alex: Jira/Confluence docs,comments catch-up done; stale Sprint 6 Touches-note wording fixed.
 - 2026-10-15 alex: user stopped the session before Sprint 6 cycle 1; resume with /sprintkit-loop sprint:6.
+- 2026-10-15 alex: sprintkit-loop sprint:6 resumed; cycle 1 implementer dispatched.
