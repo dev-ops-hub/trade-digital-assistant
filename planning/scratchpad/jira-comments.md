@@ -1112,3 +1112,19 @@ Request for user sign-off: approve backend/pyproject.toml and backend/uv.lock de
 
 ## Story ID renumbering (2026-10-14)
 Legacy → current story IDs: S1-1..S1-5 → US-34..US-38; S7-1..S7-5 → US-39..US-43. Entries above this line, and the posted Jira comments they correspond to, keep the legacy IDs (this log is append-only). Decision IDs such as S7-2-1 are unchanged because they are used as comment markers.
+
+## Sprint 3 implementation (2026-10-14)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-6 5, US-7 3, US-8 7, US-9 3, US-10 3. Pushed to Jira TS-14..TS-18 (field "Story point estimate"; "Story Points" is not on this project's issue metadata).
+Design sources: none apply (backend-only sprint).
+Decision: modules import as `trading.validation` / `portfolio.*` (project convention: backend/ is the import root, as `db`, `market_data`), not the spec's `backend.trading.validation`; a `backend.` alias would create a second class object for TradeRejectedError and break isinstance across callers.
+Decision: app/main.py gets the include_router line plus its matching import line (an import is unavoidable for the one-line exception).
+Decision: route reads the JSON body manually (no Pydantic model) so missing/non-numeric/NaN/bool/numeric-string quantity maps to 0.0 and yields the pinned 400 (S3-F10, audit F1: JSON numbers only); malformed JSON body also 400.
+Decision: run_snapshot_loop gained keyword `get_price` (default shared PriceCache) so it needs no app handle; lazy once-guarded start restarts if its loop changed/closed.
+Decision: tests/test_health.py TC-1.3 forbidden-prefix list drops /api/portfolio (Sprint 3 adds it, same pattern as Sprint 2 with /api/stream).
+Test evidence: backend 102 passed, 7 skipped (uv run pytest); Sprint 3 TCs TC-3.1..TC-3.35 all covered. No formatter/linter configured in the repo.
+
+## Sprint 3 peer review (2026-10-14, pre-PR gate)
+Author: software-engineer (peer reviewer)
+Verdict: no blockers. Major (fixed): snapshot writer read state before taking the write lock (stale periodic snapshot possible) -> now BEGIN IMMEDIATE first. Major (fixed): float dust left a position after a full sell (0.1+0.2 then sell 0.3) -> delete when remaining <= 1e-9 (deviation from literal ==0, documented; test added). Minor (fixed): quotes memoised in GET /api/portfolio; logger.exception on 500; docstring on no-open-transaction precondition. Minor (not changed): TC-3.24/3.26 use tolerant row-count bounds for timing stability; TC-3.21 threads may not truly race; lazy snapshot task orphaned per request under non-context TestClient (test-only noise).
+Test evidence after fixes: backend 103 passed, 7 skipped.
