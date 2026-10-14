@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 6 cycle 1 reviewed: CHANGES_REQUESTED on PR #25 (blocker TC-6.36); cycle 2 implemented (commit 61504c6); cycle 2 re-review dispatched
-**Resume with:** `/sprintkit-loop track:default sprint:6`
+**Active skill:** sprintkit-loop  **Step:** Sprint 6 loop closed at cycle 2 (user: ready, user merges PR #25); awaiting merge
+**Resume with:** after PR #25 is merged, `/sprintkit-sync track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -22,7 +22,11 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - Cycle 2 result (DONE_WITH_CONCERNS): headless TC-6.36 passed every item except human 'Sprint 5 looks unchanged' (computed-style compare vs origin/main showed only intended diffs). Heatmap tabIndex removed, TC-6.33 test strengthened (not mutation-checked), strictlyAscending tested; 120 FE tests, tsc, lint, build pass. Worktree ../test-trade-station-s6 still exists; stash popped.
 - OPEN USER DECISION: defect at 1024-~1150px: Sprint 5 watchlist row min-width 324px vs 289px panel, remove 'x' overhangs ~22px (still clickable). Fix needs a Sprint 5 CSS edit (D18) or column split change (FR-6.35). Also an empty shell-footer adds a 16px gap row (nit). Ask the user after the re-review.
 - Re-review dispatched (args `re-review pr:25 track:default`); then ask before publishing Confluence reports.
-- Waiting on: cycle 2 re-reviewer result.
+- Cycle 2 re-review: B1/TC-6.36 resolved (headless evidence); no blockers, no new blocker class. Posted as COMMENTED review on PR #25, reviewDecision empty, self-approval marker NOT emitted (reviewer reserves it for zero-finding reviews). Remaining non-blockers: 1024-1150px watchlist remove-x overhang (reviewer recommends Non-blocking Review Backlog follow-up; fixing breaches FR-6.38/D18), TC-6.33 test cannot detect alive.current guard (equivalent mutant), no trade E2E (accepted), selected ticker not cleared (EC-6.12). Review reports iteration 2 committed to the PR branch. Residual: human has not judged 'Sprint 5 looks unchanged'.
+- Per loop rules this is NOT approval; a cycle 3 may only fix already-named blockers (none). Asked the user how to proceed. Not yet done: Jira status push, Confluence reports (ask), worktree ../test-trade-station-s6 removal, sprintkit-sync after merge.
+- User decided (2026-10-15): treat PR #25 as ready; the user merges. Overhang -> backlog (added to sprint.md Non-blocking Review Backlog with 4 other Sprint 6 items; uncommitted-edit saved by the Stop hook on sprintkit/default). 
+- Not done (ask the user when relevant): Jira final status (Done) after merge, Confluence review reports (scope:reports), removal of worktree /Users/admin/Developer/github/test-trade-station-s6 (`git worktree remove`), then sprintkit-sync.
+- Waiting on: user to merge PR #25.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -64,3 +68,5 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: cycle 2 implementer BLOCKED on browser tooling; asked the user how to close TC-6.36.
 - 2026-10-15 alex: user chose headless Playwright for TC-6.36; cycle 2 implementer re-dispatched in a worktree.
 - 2026-10-15 alex: cycle 2 done (headless TC-6.36); re-review dispatched; 1024px watchlist overhang awaits user decision.
+- 2026-10-15 alex: cycle 2 re-review: no blockers, host not approved; asked user how to close the loop.
+- 2026-10-15 alex: Sprint 6 loop closed at cycle 2; PR #25 ready for user merge; overhang and 4 other items added to backlog.
