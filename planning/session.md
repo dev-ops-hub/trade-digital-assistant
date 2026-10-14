@@ -2,18 +2,21 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop (between sprints)  **Step:** Jira/Confluence catch-up done; PR to main pending merge
-**Resume with:** `/sprintkit-loop track:default sprint:6` (Sprint 7 on hold per user)
+**Active skill:** sprintkit-sync  **Step:** Sprint 6 marked DONE in sprint.md; Jira Done pushed; 4 Sprint 6 report pages published; sprint plan page update retry dispatched; PR #26 opened
+**Resume with:** `/sprintkit-sync track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
-Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
+Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 6 spec APPROVED (audit round 3 PASS). Jira/Confluence catch-up (docs,comments) DONE 2026-10-15: plan + specs 3,4,6,7,9,10 updated; 9 key decision comments posted (ids 10121-10129; Sprint 3/4 agent decisions 10121-10126 are marked 'agent, not confirmed by user'; S4-N1/N2/HTTP comments partly inferred).
-- PR sprintkit/default -> main opened for the approved spec/plan/mapping; Sprint 6 implementer reads main, so it must merge before `/sprintkit-loop sprint:6`.
-- User said do NOT start Sprint 7 yet.
-- Open user items: run Sprint 6 after the PR merges; when to run Sprint 7; cleanup sprint (15 unchecked Improvements, deferred); TC-5.23 768px glance; optional widen-Touches for Sprint 5 static-export test.
-- Waiting on: user merge of the PR, then `/sprintkit-loop track:default sprint:6`.
+- PR #25 merged (user, 2026-10-15). origin/main merged into sprintkit/default; sprint.md: Sprint 6 [DONE], ACs ticked, Story Points added (3/5/5/5/7/3), summary table updated. Backlog already holds the 5 Sprint 6 items (overhang -> follow-up per user).
+- Triage: unchecked Improvements now exceed the 8 threshold (about 20), which would trigger a cleanup sprint; user has deferred it repeatedly, so ask again rather than insert it.
+- Sprint 8 now needs only Sprint 7. Sprint 7 (AI chat backend) is unblocked but user said do NOT start it yet.
+- User answers (2026-10-15): publish all (status,docs,reports): TS-24..29 moved to Done; Confluence docs/reports delegated to a subagent (result pending). Cleanup sprint deferred again. Worktree removed.
+- Remaining: confirm Confluence result; open a PR sprintkit/default -> main for plan/session changes (ask user); optional retro (`/sprintkit-retro`); Sprint 7 on hold per user.
+- Confluence result: 4 report pages published (Sprint Report folder 3276814): Test 3637313, Security 3670137, Acceptance 3637329, Clarifications 3670153. Sprint plan page 1966123 (v9) NOT updated: the permission classifier denied the update write; no workaround attempted. Mapping hash for the sprint plan left stale so the next `sprintkit-jira scope:docs` run retries it. `planning/ux/` docs were never published (no mapping entry).
+- User said yes (2026-10-15) to retrying the sprint plan Confluence update and to opening the plan PR; no retro wanted. Branch pushed; PR #26 (sprintkit/default -> main) opened, not merged. Retry subagent dispatched (told to stop if denied again).
+- Waiting on: Confluence retry result; user to merge PR #26.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -48,3 +51,16 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: Sprint 6 spec audit round 3 PASS; spec approved.
 - 2026-10-15 alex: user approved docs,comments catch-up to Jira/Confluence; agent dispatched.
 - 2026-10-15 alex: Jira/Confluence docs,comments catch-up done; stale Sprint 6 Touches-note wording fixed.
+- 2026-10-15 alex: user stopped the session before Sprint 6 cycle 1; resume with /sprintkit-loop sprint:6.
+- 2026-10-15 alex: sprintkit-loop sprint:6 resumed; cycle 1 implementer dispatched.
+- 2026-10-15 alex: Sprint 6 cycle 1: PR #25 opened; reviewer CHANGES_REQUESTED (TC-6.36); Jira points/status pushed.
+- 2026-10-15 alex: user chose agent-driven browser check for TC-6.36; cycle 2 implementer dispatched.
+- 2026-10-15 alex: cycle 2 implementer BLOCKED on browser tooling; asked the user how to close TC-6.36.
+- 2026-10-15 alex: user chose headless Playwright for TC-6.36; cycle 2 implementer re-dispatched in a worktree.
+- 2026-10-15 alex: cycle 2 done (headless TC-6.36); re-review dispatched; 1024px watchlist overhang awaits user decision.
+- 2026-10-15 alex: cycle 2 re-review: no blockers, host not approved; asked user how to close the loop.
+- 2026-10-15 alex: Sprint 6 loop closed at cycle 2; PR #25 ready for user merge; overhang and 4 other items added to backlog.
+- 2026-10-15 alex: PR #25 merged; sprintkit-sync sprint:6: Sprint 6 DONE in sprint.md, main merged into track branch.
+- 2026-10-15 alex: Jira TS-24..29 Done; worktree removed; cleanup sprint deferred; Confluence publish dispatched.
+- 2026-10-15 alex: Confluence: 4 Sprint 6 reports published; sprint plan page update denied by permissions, pending user.
+- 2026-10-15 alex: pushed sprintkit/default, opened PR #26; sprint plan Confluence retry dispatched; retro declined.

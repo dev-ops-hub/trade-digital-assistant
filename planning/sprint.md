@@ -505,7 +505,7 @@
 
 ---
 
-## Sprint 6 — Frontend Trading UI (Days 10–12.5) [NOT STARTED]
+## Sprint 6 — Frontend Trading UI (Days 10–12.5) [DONE]
 
 **Goal:** Build the main chart, portfolio heatmap, positions table, trade bar, P&L history chart, and the simulated-money disclaimer.
 
@@ -518,10 +518,12 @@
 
 *Epic: EP-3. As a trader, I want to click a ticker to see a larger chart so I can study its price action in detail.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Click selects ticker as main chart subject, at minimum price-over-time
-- [ ] Selecting a new ticker replaces the prior selection entirely
-- [ ] Canvas-based charting library (Lightweight Charts or Recharts) per idea.md §10 preference
+- [x] Click selects ticker as main chart subject, at minimum price-over-time
+- [x] Selecting a new ticker replaces the prior selection entirely
+- [x] Canvas-based charting library (Lightweight Charts or Recharts) per idea.md §10 preference
 
 **Functional requirements**
 
@@ -535,10 +537,12 @@
 
 *Epic: EP-3. As a trader, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Rectangle area proportional to `(qty*price)/total_value`
-- [ ] Color: green = positive unrealized P&L, red = negative
-- [ ] Empty-portfolio state shown when no positions held
+- [x] Rectangle area proportional to `(qty*price)/total_value`
+- [x] Color: green = positive unrealized P&L, red = negative
+- [x] Empty-portfolio state shown when no positions held
 
 **Functional requirements**
 
@@ -552,10 +556,12 @@
 
 *Epic: EP-3. As a trader, I want a positions table so I can review my holdings precisely.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Columns: ticker, quantity, avg cost, current price, unrealized P&L, % change
-- [ ] Unrealized P&L matches `(current_price - avg_cost) * quantity` from `GET /api/portfolio` exactly, no client-side recalculation drift
-- [ ] Full sell removes the row entirely (not a zero-quantity row)
+- [x] Columns: ticker, quantity, avg cost, current price, unrealized P&L, % change
+- [x] Unrealized P&L matches `(current_price - avg_cost) * quantity` from `GET /api/portfolio` exactly, no client-side recalculation drift
+- [x] Full sell removes the row entirely (not a zero-quantity row)
 
 **Functional requirements**
 
@@ -576,10 +582,12 @@
 
 *Epic: EP-3. As a trader, I want a simple trade bar so I can execute a trade in one step with no confirmation dialog. **Must call Sprint 3's shared validation function — never a parallel client-only validation path (Constitution Principle II).***
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Ticker + quantity input, separate Buy/Sell buttons, instant market order, no confirmation dialog
-- [ ] Failed trade (insufficient cash/over-sell/unknown ticker) surfaces the backend's 400 `{"error":...}` verbatim, no partial UI state
-- [ ] Double-click does not submit duplicate orders (debounced during in-flight request)
+- [x] Ticker + quantity input, separate Buy/Sell buttons, instant market order, no confirmation dialog
+- [x] Failed trade (insufficient cash/over-sell/unknown ticker) surfaces the backend's 400 `{"error":...}` verbatim, no partial UI state
+- [x] Double-click does not submit duplicate orders (debounced during in-flight request)
 
 **Functional requirements**
 
@@ -601,11 +609,13 @@
 
 *Epic: EP-3. As a user, I want a persistent but unobtrusive disclaimer that this is simulated money and not financial advice, so I'm never confused about the stakes. (Added during the PRD interview, not in the original idea doc — resolved 2026-10-09.)*
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] Disclaimer visible on every load, not a one-time dismissible modal
-- [ ] Persists across all in-app interaction (no route changes exist in this SPA)
-- [ ] Unobtrusive — does not block or require dismissal before trading
-- [ ] Survives page refresh / container restart (static element, no backend state)
+- [x] Disclaimer visible on every load, not a one-time dismissible modal
+- [x] Persists across all in-app interaction (no route changes exist in this SPA)
+- [x] Unobtrusive — does not block or require dismissal before trading
+- [x] Survives page refresh / container restart (static element, no backend state)
 
 **Functional requirements**
 
@@ -625,9 +635,11 @@
 
 *Epic: EP-3. As a trader, I want a line chart showing total portfolio value over time so I can see my P&L trend. (Added during sprint drafting — FR-18 was part of EP-3's scope but had no story assigned in the original PRD epic breakdown; folded in here alongside the rest of the EP-3 visualization surface.)*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Line chart plots `portfolio_snapshots.total_value` over time from `GET /api/portfolio/history`
-- [ ] Renders correctly against an unbounded, never-pruned snapshot series (no numeric cap specified — flag if performance becomes an issue)
+- [x] Line chart plots `portfolio_snapshots.total_value` over time from `GET /api/portfolio/history`
+- [x] Renders correctly against an unbounded, never-pruned snapshot series (no numeric cap specified — flag if performance becomes an issue)
 
 **Functional requirements**
 
@@ -1098,7 +1110,7 @@
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Done |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Done |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Done |
-| 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
+| 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Done |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
 | 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
@@ -1163,3 +1175,8 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 5)** Run the manual 768px visual check (TC-5.23). `globals.css` sets `overflow-x: hidden`, which would mask a horizontal overflow, so verify by eye before relying on tablet-width support.
 - [ ] **(Sprint 5)** `npm audit` reports 5 high findings, all in the dev-only `eslint-config-next` > `braces` chain (`npm audit --omit=dev` reports 0). Bump the dev dependency when convenient.
 - [ ] **(Sprint 5)** Watchlist history is copied per SSE event and every row re-renders (O(n)); fine at v1 scale. Revisit with the Sprint 6 charts. Also React StrictMode opens a second `EventSource` in dev only; production unaffected.
+- [ ] **(Sprint 6)** At viewports of 1024 to about 1150px the Sprint 5 watchlist row has a 324px minimum width but the 4-column panel is about 289px, so the remove "x" overhangs the panel border by about 22px and overlaps the main-stage card edge by about 6px (still clickable). Fixing it needs a Sprint 5 CSS change (`watchlist.module.css` `.row`, outside Sprint 6 per D18/FR-6.38) or a different column split (FR-6.35). User decision 2026-10-15: backlog follow-up, not fixed in Sprint 6.
+- [ ] **(Sprint 6)** The `shell-footer` grid cell is empty and adds a 16px gap row at every width (footer height 0).
+- [ ] **(Sprint 6)** Heights other than 900px and real-device rendering were not covered by the TC-6.36 check, which was run as an automated headless Chromium substitute (user-approved 2026-10-15), not by a human. A person has not judged that Sprint 5 components "look unchanged"; do a quick manual glance (also covers the open TC-5.23 768px check).
+- [ ] **(Sprint 6)** The TC-6.33 test cannot detect removal of the `alive.current` guard in `PortfolioDataProvider.refresh` (React 19 makes setState after unmount a no-op, so the mutant is behaviourally equivalent); consider dropping the guard or accepting it as defensive.
+- [ ] **(Sprint 6)** No Playwright E2E for the manual trade flow (spec scoped Sprint 6 to component tests); cover it in the Sprint 10 suite. Accepted: a selected ticker is not cleared when removed from the watchlist (EC-6.12), and watchlist rows are not keyboard-selectable (out of scope per spec section 8; needs a scope decision if wanted).
