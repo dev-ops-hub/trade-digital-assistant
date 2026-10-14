@@ -2,18 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-plan (Sprint 6 spec approved)  **Step:** Sprint 6 spec approved; ready for implementation
+**Active skill:** sprintkit-jira (docs,comments catch-up)  **Step:** publishing approved docs/comments to Jira/Confluence
 **Resume with:** `/sprintkit-loop track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 6 spec (planning/specs/sprint-6.md) APPROVED: audit round 3 PASS 2026-10-15, checker OK; only P3 S6-F23 (TC-6.54 row order) open. Sprint 6 Touches note in sprint.md records the accent approval.
-- Sprint 6 decisions: pinned disclaimer, Tailwind/daisyUI (D12), no avg_cost fallback (D17), Sprint 5 untouched (D18), Geist kept (D19), isolated build (D20).
-- User said do NOT start Sprint 7 yet. Sprints 1-5 DONE.
-- Open user items: cleanup sprint (15 unchecked Improvements, deferred), TC-5.23 768px glance, optional widen-Touches for Sprint 5 static-export test timeout risk.
-- Waiting on: user to say run Sprint 6 (and when to run Sprint 7).
+- Sprint 6 spec APPROVED (audit round 3 PASS, committed 89546af on sprintkit/default; not yet merged to main). Sprints 1-5 DONE. User said do NOT start Sprint 7 yet.
+- User approved (2026-10-15) the Jira/Confluence catch-up `scope:docs,comments`: update Confluence pages (sprint plan; specs 3,4,6,7,10 and any changed others) and post key decision comments; a general-purpose agent is executing it, will update local export/comments/mapping files and commit+push on sprintkit/default.
+- Open user items: run Sprint 6 (`/sprintkit-loop track:default sprint:6`; needs a sprintkit/default -> main PR first so the implementer sees the approved spec), when to run Sprint 7, cleanup sprint (15 unchecked Improvements, deferred), TC-5.23 768px glance, optional widen-Touches for Sprint 5 static-export test.
+- Waiting on: catch-up agent report.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -46,3 +45,4 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: sprint-6 spec audit round 2 PASS; polish pass dispatched.
 - 2026-10-15 alex: sprint-6 spec polish done; audit round 3 dispatched; sprint.md Touches note synced.
 - 2026-10-15 alex: Sprint 6 spec audit round 3 PASS; spec approved.
+- 2026-10-15 alex: user approved docs,comments catch-up to Jira/Confluence; agent dispatched.
