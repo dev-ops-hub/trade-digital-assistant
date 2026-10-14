@@ -19,8 +19,8 @@ class TestHealth:
         Sprint-2 note: `/api/stream` is intentionally added this sprint
         (FR-2.10, backend/stream/routes.py) and is dropped from the
         forbidden-prefix list below; the other out-of-scope-for-v1-so-far
-        feature routes (portfolio, watchlist, chat — later sprints) remain
-        forbidden.
+        feature routes (watchlist, chat — later sprints) remain
+        forbidden. Sprint 3 adds /api/portfolio* (backend/portfolio/routes.py).
         """
         # Collect all route paths from the FastAPI app, including nested routers
         def _collect_paths(routes):
@@ -36,7 +36,7 @@ class TestHealth:
         # /api/health should be present
         assert any("/api/health" in p for p in paths), f"Routes found: {paths}"
         # No feature routes should be registered (except /api/stream, this sprint)
-        forbidden_prefixes = ["/api/portfolio", "/api/watchlist", "/api/chat"]
+        forbidden_prefixes = ["/api/watchlist", "/api/chat"]
         for path in paths:
             for prefix in forbidden_prefixes:
                 assert not path.startswith(prefix), f"Forbidden route found: {path}"

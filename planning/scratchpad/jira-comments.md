@@ -1112,3 +1112,34 @@ Request for user sign-off: approve backend/pyproject.toml and backend/uv.lock de
 
 ## Story ID renumbering (2026-10-14)
 Legacy → current story IDs: S1-1..S1-5 → US-34..US-38; S7-1..S7-5 → US-39..US-43. Entries above this line, and the posted Jira comments they correspond to, keep the legacy IDs (this log is append-only). Decision IDs such as S7-2-1 are unchanged because they are used as comment markers.
+
+## Sprint 3 implementation (2026-10-14)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-6 5, US-7 3, US-8 7, US-9 3, US-10 3. Pushed to Jira TS-14..TS-18 (field "Story point estimate"; "Story Points" is not on this project's issue metadata).
+Design sources: none apply (backend-only sprint).
+Decision: modules import as `trading.validation` / `portfolio.*` (project convention: backend/ is the import root, as `db`, `market_data`), not the spec's `backend.trading.validation`; a `backend.` alias would create a second class object for TradeRejectedError and break isinstance across callers.
+Decision: app/main.py gets the include_router line plus its matching import line (an import is unavoidable for the one-line exception).
+Decision: route reads the JSON body manually (no Pydantic model) so missing/non-numeric/NaN/bool/numeric-string quantity maps to 0.0 and yields the pinned 400 (S3-F10, audit F1: JSON numbers only); malformed JSON body also 400.
+Decision: run_snapshot_loop gained keyword `get_price` (default shared PriceCache) so it needs no app handle; lazy once-guarded start restarts if its loop changed/closed.
+Decision: tests/test_health.py TC-1.3 forbidden-prefix list drops /api/portfolio (Sprint 3 adds it, same pattern as Sprint 2 with /api/stream).
+Test evidence: backend 102 passed, 7 skipped (uv run pytest); Sprint 3 TCs TC-3.1..TC-3.35 all covered. No formatter/linter configured in the repo.
+
+## Sprint 3 peer review (2026-10-14, pre-PR gate)
+Author: software-engineer (peer reviewer)
+Verdict: no blockers. Major (fixed): snapshot writer read state before taking the write lock (stale periodic snapshot possible) -> now BEGIN IMMEDIATE first. Major (fixed): float dust left a position after a full sell (0.1+0.2 then sell 0.3) -> delete when remaining <= 1e-9 (deviation from literal ==0, documented; test added). Minor (fixed): quotes memoised in GET /api/portfolio; logger.exception on 500; docstring on no-open-transaction precondition. Minor (not changed): TC-3.24/3.26 use tolerant row-count bounds for timing stability; TC-3.21 threads may not truly race; lazy snapshot task orphaned per request under non-context TestClient (test-only noise).
+Test evidence after fixes: backend 103 passed, 7 skipped.
+
+## Sprint 3 review iteration 1 (PR #17)
+- [TS-14..TS-18] author: test-engineer. 103 passed / 7 skipped; all TC-3.1..3.35 present. Findings: import path deviation (blocker pending user decision), TC-3.24 tolerance, float-dust mirror case.
+- [TS-14..TS-18] author: security-auditor. No Critical/High/Medium; 2 Low (unbounded ticker echo, silent snapshot-loop failure).
+- [TS-17, TS-16] author: product-manager. Accept with conditions: AC-3.21 partial until import-path decision is made.
+
+## Sprint 3 review iteration 1 fixes (PR #17, 2026-10-14)
+- [TS-14..TS-18] author: software-engineer. Decision (user-approved 2026-10-14, B1): specs amended, `backend.trading.validation` -> `trading.validation` in sprint-3 (FR-3.17, AC-3.21, TC-3.32, TC-3.35, others), sprint-7 and sprint-10 (same alias; Sprint 10 added for consistency). Reason: repo imports from backend/ root; a `backend.` alias would create two TradeRejectedError classes. Recorded as Sprint 3 D10, Sprint 7 D16. No code change needed.
+- [TS-16, TS-17] author: software-engineer. Issue fixed: float-dust full sell (0.7 + 0.1, sell 0.8 rejected). `validate_trade` now rejects only quantity > held + 1e-9; service deletes position when remaining <= 1e-9. Real oversell (+1e-6) still rejected. Decision recorded as Sprint 3 D12; FR-3.10 wording amended.
+- [TS-16] author: software-engineer. Decision: numeric-string quantity `"10"` stays rejected (JSON numbers only, audit F1); EC-3.17 wording and D11 now say so explicitly.
+- [TS-16] author: software-engineer. Fixed (Low): unknown-ticker echo bounded to 32 chars + "..."; pinned text otherwise unchanged.
+- [TS-18] author: software-engineer. Fixed (Low): snapshot loop logs failed ticks via logger.exception and continues. Not wired to shutdown (spec D4; main.py edits barred) - left as-is.
+- [TS-18] author: software-engineer. Test updates: TC-3.24 tightened to 4-6 (6 consecutive runs stable); new TC-3.22-style test drives the loop against an open BEGIN IMMEDIATE transaction (no snapshot while held, error logged, loop alive, only committed state snapshotted afterwards); new dust and ticker-truncation tests.
+- Test evidence: backend 108 passed, 7 skipped.
+- Accepted/recorded (Sprint 3 D13): app/main.py one include line plus import; tests/test_health.py TC-1.3 edit and tests/conftest.py.
