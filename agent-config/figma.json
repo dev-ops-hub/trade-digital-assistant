@@ -1,0 +1,21 @@
+{
+  "_comment": "Figma publishing for the ux-designer agent. When enabled, ux-designer renders the design in planning/ux/ into a Figma file at the end of every Design or Revise run (skill: publish-to-figma). Markdown in planning/ux/ stays the source of truth; the Figma file is overwritten from it, so edit the markdown, not the file. When enabled is false, or this file is missing or incomplete, ux-designer never connects to Figma. No credentials here: login goes through the Figma MCP (OAuth).",
+
+  "_enabled": "true to publish the design to Figma after each ux-designer Design or Revise run. false skips Figma entirely. Off by default because publishing sends the design outside the repo.",
+  "enabled": true,
+
+  "_file-url": "URL of the existing Figma design file to update, e.g. https://www.figma.com/design/<fileKey>/<name>. Leave empty to have ux-designer create a new file on the first run (needs team-id or plan-key) and write the URL back into planning/ux/README.md.",
+  "file-url": "https://www.figma.com/design/n7tTnTcMUY9CNB4aLWhg20",
+
+  "_file-name": "Name given to a newly created file. Ignored when file-url is set.",
+  "file-name": "Trade Digital Assistant - UX Design",
+
+  "_plan-key": "Figma plan/team key used only when creating a new file. Ignored when file-url is set.",
+  "plan-key": "",
+
+  "_pages": "Which pages to build, in order: tokens (variables from design-tokens.md), components (from ux-design.md), screens (one frame per screen file, at each breakpoint the spec names). Remove any you do not want.",
+  "pages": ["tokens", "components", "screens"],
+
+  "_export-renders": "true: after publishing, export each screen frame as a PNG into planning/ux/assets/ and link it from the screen file. false: skip the export.",
+  "export-renders": true
+}
