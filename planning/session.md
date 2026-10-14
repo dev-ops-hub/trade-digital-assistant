@@ -2,17 +2,19 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** sprint-6 spec audit round 2 PASS; polish pass (F14-F22) in progress, round 3 confirmation next
+**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** sprint-6 spec audit round 3 (final) in progress
 **Resume with:** `/sprintkit-plan track:default` (finish sprint-6 spec audit), then `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 6 spec audit round 2: PASS (no P0/P1; 5 P2 + 4 P3 AUTHOR findings F14-F22). technical-product-manager polishing the spec to close them; then product-auditor round 3 confirmation. User said do NOT start Sprint 7 yet.
-- After spec approval: sync sprint.md Sprint 6 Touches note with the user's 2026-10-15 selected-row accent approval; then `/sprintkit-loop track:default sprint:6`.
-- Optional user decision: widen Sprint 6 Touches to fix Sprint 5's static-export test timeout risk at source (default: accept risk, D20).
-- Waiting on: TPM polish report, auditor round 3.
+- Sprint 6 spec: round-2 PASS; polish pass closed S6-F14..F22 (checker OK, A24 added, D20 extended). product-auditor round 3 (final) dispatched. Spec status stays "revised, pending round-3 confirmation" until it passes.
+- planning/sprint.md: Sprint 6 Touches note now records the user's 2026-10-15 selected-row accent approval (uncommitted on sprintkit/default, with the spec).
+- User said do NOT start Sprint 7 yet.
+- After PASS: TPM/orchestrator flips the spec Status to approved, commit + push sprintkit/default, then `/sprintkit-loop track:default sprint:6`.
+- Optional user decision: widen Sprint 6 Touches to fix Sprint 5's static-export test timeout risk (default accepted, D20).
+- Waiting on: auditor round 3 verdict.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -43,3 +45,4 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: sprint-6 spec audit round 1 REVISE; user answered F1/F8/F9; TPM revision dispatched.
 - 2026-10-15 alex: sprint-6 spec revised (round 1 closed); audit round 2 dispatched.
 - 2026-10-15 alex: sprint-6 spec audit round 2 PASS; polish pass dispatched.
+- 2026-10-15 alex: sprint-6 spec polish done; audit round 3 dispatched; sprint.md Touches note synced.
