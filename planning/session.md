@@ -2,16 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 4 cycle 1 — implementer dispatched
-**Resume with:** `/sprintkit-loop track:default sprint:4`
+**Active skill:** sprintkit-loop  **Step:** Sprint 4 APPROVED (PR #19, cycle 2), awaiting human merge
+**Resume with:** `/sprintkit-sync track:default sprint:4` (after PR #19 is merged)
 
 ## Where things stand
 Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + watchlist) is next. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Loop state: sprint_number=4, cycle_count=1, pr_number=none yet, max_cycles=8, jira_configured=true, confluence_configured=true. Sync PR #18 merged; Sprint 3 DONE.
-- Sprint 4 cycle 1 implementer dispatched (full implementation + PR to main). Open carry-over: no-quote position policy (unanswered).
-- Waiting on: nothing from the user.
+- Sprint 4 loop result: PR #19 (branch sprint-4-TS-massive-watchlist), 2 of 8 cycles, approved via self-approval marker. 155 passed, 7 skipped. Specs amended to backend-root imports (sprint-4, sprint-7 TC-7.44) with user approval 2026-10-14.
+- Not yet done (need user approval): Jira points push (US-3 7/TS-19, US-4 5/TS-20, US-26 3/TS-21), Jira status, Confluence Sprint 4 report pages.
+- For sync backlog: N6 plan finding (position-only tickers not tracked in Massive mode; sold-to-zero never untracked); N5 Massive endpoints unpinned (fakes only; try a real key manually); stale `backend.` imports in sprint-2 and sprint-7 specs (backend.db.connection, backend.chat.store); no-quote held-position policy (user decision pending).
+- Waiting on: human merge of PR #19; user approval for Jira/Confluence pushes.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -32,3 +33,4 @@ Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + w
 - 2026-10-14 alex: Sprint 3 loop: cycle 1 B1 -> user chose spec amendment; cycle 2 APPROVED (self-approval marker); Jira status/Confluence reports pushed.
 - 2026-10-14 alex: sprintkit-sync sprint:3: Sprint 3 DONE, backlog updated, cleanup sprint deferred.
 - 2026-10-14 alex: sprintkit-loop sprint:4 started; implementer dispatched.
+- 2026-10-14 alex: Sprint 4 loop: cycle 1 blocker (TC-4.11 test), cycle 2 APPROVED via self-approval marker.
