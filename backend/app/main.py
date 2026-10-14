@@ -8,6 +8,7 @@ from app.api.health import router as health_router
 from db import init_db
 from market_data.cache import PriceCache
 from market_data.factory import get_market_data_provider
+from portfolio.routes import router as portfolio_router
 from stream.routes import router as stream_router
 
 
@@ -26,3 +27,4 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(stream_router)
+app.include_router(portfolio_router)
