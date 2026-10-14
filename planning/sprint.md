@@ -137,7 +137,7 @@
 
 ---
 
-## Sprint 2 — Market Simulator & SSE Streaming (Days 2.5–5) [NOT STARTED]
+## Sprint 2 — Market Simulator & SSE Streaming (Days 2.5–5) [DONE]
 
 **Goal:** Implement the GBM price simulator, the shared in-memory price cache, and the SSE streaming endpoint — the first live, observable behavior in the system.
 
@@ -150,13 +150,15 @@
 
 *Epic: EP-1. As a trader, I want watchlist prices to update live every ~500ms so the app feels like a real trading terminal.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Simulator generates and holds an initial price for each of the ten default tickers on startup
-- [ ] Each ticker's GBM step uses its own drift/volatility parameters
-- [ ] Correlated moves applied via sector grouping (resolved 2026-10-09): tech group (AAPL, GOOGL, MSFT, AMZN, META, NVDA) biased to move together; finance group (JPM, V) biased together; auto (TSLA) and media (NFLX) are singleton groups
-- [ ] Occasional 2-5% event jumps occur and are distinguishable from normal GBM noise
-- [ ] Price cache updates at ~500ms intervals (qualitative tolerance, no numeric band specified)
-- [ ] GBM never produces a non-positive price (implementation must floor/clamp; no PRD-specified exact rule)
+- [x] Simulator generates and holds an initial price for each of the ten default tickers on startup
+- [x] Each ticker's GBM step uses its own drift/volatility parameters
+- [x] Correlated moves applied via sector grouping (resolved 2026-10-09): tech group (AAPL, GOOGL, MSFT, AMZN, META, NVDA) biased to move together; finance group (JPM, V) biased together; auto (TSLA) and media (NFLX) are singleton groups
+- [x] Occasional 2-5% event jumps occur and are distinguishable from normal GBM noise
+- [x] Price cache updates at ~500ms intervals (qualitative tolerance, no numeric band specified)
+- [x] GBM never produces a non-positive price (implementation must floor/clamp; no PRD-specified exact rule)
 
 **Functional requirements**
 
@@ -178,10 +180,12 @@
 
 *Epic: EP-1. As a trader, I want the app to run with realistic simulated data out of the box, no API key required, so I can start practicing immediately.*
 
+**Story Points:** 1
+
 **Acceptance criteria**
-- [ ] `MASSIVE_API_KEY` unset or empty string → simulator mode selected, no external API call attempted
-- [ ] Seed prices exist for all ten default tickers with no manual migration step
-- [ ] Mode selection happens once at startup, not re-evaluated per request
+- [x] `MASSIVE_API_KEY` unset or empty string → simulator mode selected, no external API call attempted
+- [x] Seed prices exist for all ten default tickers with no manual migration step
+- [x] Mode selection happens once at startup, not re-evaluated per request
 
 **Functional requirements**
 
@@ -196,12 +200,14 @@
 
 *Epic: EP-1. As a trader, I want a continuously-updating backend stream of live prices, so the connection-status indicator (Sprint 5) can reflect whether the stream is up.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] `GET /api/stream/prices` pushes ticker/price/previous-price/timestamp/change-direction for every tracked ticker via native `EventSource`
-- [ ] One shared cache serves multiple simultaneous clients — simulator computes once per cycle regardless of client count
-- [ ] Pushes occur at ~500ms cadence
-- [ ] Long-lived connection stays open (server doesn't unilaterally close it) so native `EventSource` reconnection is meaningful
-- [ ] Scope for Sprint 2: watchlist tickers only (position-held-but-removed-from-watchlist tickers, EC-11, revisited once EP-2/Sprint 3 lands)
+- [x] `GET /api/stream/prices` pushes ticker/price/previous-price/timestamp/change-direction for every tracked ticker via native `EventSource`
+- [x] One shared cache serves multiple simultaneous clients — simulator computes once per cycle regardless of client count
+- [x] Pushes occur at ~500ms cadence
+- [x] Long-lived connection stays open (server doesn't unilaterally close it) so native `EventSource` reconnection is meaningful
+- [x] Scope for Sprint 2: watchlist tickers only (position-held-but-removed-from-watchlist tickers, EC-11, revisited once EP-2/Sprint 3 lands)
 
 **Functional requirements**
 
@@ -1067,8 +1073,8 @@
 
 | Sprint | Days | Depends on | Focus | Key Output | Status |
 |--------|------|-----------|-------|------------|--------|
-| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Done |
-| 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Not Started |
+| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Not Started |
+| 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Done |
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Not Started |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
@@ -1099,3 +1105,27 @@
 | Short selling | Excluded by PRD §7 Trading Rules |
 | AWS App Runner / Terraform cloud deployment | idea.md §11 names this a stretch goal only |
 | Analytics / usage-metrics instrumentation | v1 success is functional completeness, not KPIs |
+
+## Non-blocking Review Backlog
+
+This section collects non-blocking feedback from sprint reviews. Questions need human answers (edit inline). Improvements accumulate until triaged into a sprint.
+
+### Plan findings
+Defects in the plan, not the code. Each names the sprint it will break and must be resolved **before that sprint starts** — these do not wait for a cleanup sprint.
+
+_None yet._
+
+### Questions
+Items needing human judgment. Answer inline by replacing the `_awaiting answer_` text, then check the box.
+
+_None yet._
+
+### Improvements
+Concrete items with clear implementation direction. Will be triaged into a cleanup sprint periodically.
+
+- [ ] **(Sprint 2)** `backend/stream/routes.py`'s `_current_watchlist_tickers()` opens and closes a brand-new SQLite connection on every ~500ms SSE tick, for every open connection, forever — no pooling, no cap, no reuse. Combined with the simulator's own 500ms writer touching the same file, this is a real resource-contention risk (`sqlite3.OperationalError: database is locked`) once more than a handful of concurrent streams are open. Security audit rated this Medium. Fix: reuse a pooled/long-lived read connection, or cap concurrent SSE connections.
+- [ ] **(Sprint 2)** `GET /api/stream/prices` has no rate limit or connection cap, amplifying the SQLite-contention risk above. Low severity given the single-user, self-hosted deployment model, but should be addressed alongside the fix above.
+- [ ] **(Sprint 2)** Neither `_event_stream` nor `_current_watchlist_tickers` in `backend/stream/routes.py` wraps its DB read in try/except. A transient DB error (e.g. triggered by the contention above) propagates out of the async generator; `StreamingResponse` catches it and silently terminates only that one client's connection with no logging. Add a try/except around the DB read with a logged warning so a failure is observable.
+- [ ] **(Sprint 2)** `backend/stream/routes.py::stream_prices` (the `@router.get`-decorated function itself) has no test that positively asserts `/api/stream/prices` is registered and returns `text/event-stream` — `test_health.py`'s route-listing test only exempts it from a forbidden-prefix list, it never asserts the route exists. Add a cheap test using a bounded read from httpx2's `.stream()` context manager (a few chunks, not unbounded) to close this gap.
+- [ ] **(Sprint 2)** `test_market_data_factory.py`'s TC-2.22 (`test_resolution_not_reevaluated_per_call`) is tautological as written — it never calls `get_market_data_provider()` a second time, so it cannot fail regardless of correctness. Rewrite it to actually call the factory twice (once before, once after mutating `os.environ`) and assert the same provider instance is returned.
+- [ ] **(Sprint 2)** EC-2.2's second clause (an uncurated, later-`track()`-ed ticker is treated as a correlation singleton) is implemented correctly but has no dedicated test — `test_gbm_engine.py`/`test_simulator_provider.py` only cover the random-seed-price half of EC-2.2. Add an assertion for the singleton-correlation behavior.
