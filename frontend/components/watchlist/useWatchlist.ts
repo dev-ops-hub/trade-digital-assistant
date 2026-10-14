@@ -23,13 +23,16 @@ export function useWatchlist() {
   const [addError, setAddError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const alive = useRef(false);
+  const refreshSeq = useRef(0);
 
   const refresh = useCallback(async () => {
+    // Only the most recently started read may update the list (ignore out-of-order responses).
+    const seq = ++refreshSeq.current;
     try {
       const res = await fetch("/api/watchlist", { cache: "no-store" });
       if (!res.ok) return;
       const body: unknown = await res.json();
-      if (!Array.isArray(body) || !alive.current) return;
+      if (!Array.isArray(body) || !alive.current || seq !== refreshSeq.current) return;
       const list = body
         .map((el) => (el as { ticker?: unknown } | null)?.ticker)
         .filter((t): t is string => typeof t === "string");

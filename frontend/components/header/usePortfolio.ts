@@ -14,13 +14,16 @@ export function usePortfolio(): PortfolioFigures {
 
   useEffect(() => {
     let alive = true;
+    let seq = 0;
 
     async function load() {
+      // Only the most recently started poll may update the figures (ignore out-of-order responses).
+      const mine = ++seq;
       try {
         const res = await fetch("/api/portfolio", { cache: "no-store" });
         if (!res.ok) return;
         const body = (await res.json()) as { total_value?: unknown; cash_balance?: unknown };
-        if (!alive) return;
+        if (!alive || mine !== seq) return;
         if (typeof body.total_value !== "number" || typeof body.cash_balance !== "number") return;
         setFigures({ totalValue: body.total_value, cash: body.cash_balance });
       } catch {

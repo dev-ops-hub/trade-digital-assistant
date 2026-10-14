@@ -1,7 +1,7 @@
 ---
 sprint: 5
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-15
 pr: 21
 author: security-auditor (sprintkit-review board)
@@ -20,3 +20,6 @@ Scope: frontend components, hooks, config, package.json/lock. No backend, IaC or
 | S4 | Info | Observation | No client-side ticker validation beyond empty/whitespace; validation stays in the backend (Principle II). |
 
 No Critical, High or Medium findings in shipped code. New dev dependencies: vitest, jsdom, @testing-library/*, @vitejs/plugin-react, typescript, @types/* (all dev-only).
+
+## Iteration 2
+Fix commit 70528d1 adds a request-ordering guard, an aria attribute, a config rename and tests. No new inputs, sinks, dependencies or network surface. No new findings; iteration 1 status unchanged (dev-only audit findings remain non-blocking, `--omit=dev` clean).
