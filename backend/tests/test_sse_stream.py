@@ -210,22 +210,58 @@ class TestSSEStream:
 
     @pytest.mark.asyncio
     async def test_three_staggered_connections_do_not_interfere(self, provider_and_cache):
-        """TC-2.23: 3 staggered SSE connections; closing one doesn't affect others."""
+        """TC-2.23: 3 SSE connections opened at staggered times while genuinely
+        overlapping (conn1 opens first and is still streaming when conn2 opens,
+        conn2 is still streaming when conn3 opens; conn1 is then closed early),
+        and each still-open connection keeps receiving correct, independent
+        events unaffected by another client's connect/disconnect — not a
+        sequential open/close/open/close chain."""
         provider, cache = provider_and_cache
         await provider.start()
         try:
             request1 = FakeRequest(cache)
-            events1 = await _read_n_events(request1, cache, 2)
-
             request2 = FakeRequest(cache)
-            events2 = await _read_n_events(request2, cache, 2)
-
             request3 = FakeRequest(cache)
-            events3 = await _read_n_events(request3, cache, 2)
+
+            events1: list[list[dict]] = []
+            events2: list[list[dict]] = []
+            events3: list[list[dict]] = []
+
+            async def _collect(request: FakeRequest, cache: PriceCache, target: list) -> None:
+                async for raw in _event_stream(request, cache):
+                    payload = raw[len("data: ") : -2]
+                    import json
+
+                    target.append(json.loads(payload))
+                    if len(target) >= 4:
+                        request.disconnect()
+
+            task1 = asyncio.create_task(_collect(request1, cache, events1))
+            # conn1 has had time to stream before conn2 opens — genuinely
+            # overlapping, not sequential.
+            await asyncio.sleep(0.6)
+            task2 = asyncio.create_task(_collect(request2, cache, events2))
+            await asyncio.sleep(0.6)
+            task3 = asyncio.create_task(_collect(request3, cache, events3))
+
+            # All three are concurrently open at this point. Let conn1 run to
+            # its own disconnect (closing early) while conn2/conn3 are still
+            # live, then let conn2/conn3 finish independently.
+            await asyncio.wait_for(task1, timeout=5)
+            await asyncio.wait_for(task2, timeout=5)
+            await asyncio.wait_for(task3, timeout=5)
 
             for events in (events1, events2, events3):
-                assert len(events) == 2
+                assert len(events) == 4
                 assert len(events[0]) == 10
+                for obj in events[0]:
+                    assert set(obj.keys()) == {
+                        "ticker",
+                        "price",
+                        "previous_price",
+                        "timestamp",
+                        "change_direction",
+                    }
         finally:
             await provider.stop()
 

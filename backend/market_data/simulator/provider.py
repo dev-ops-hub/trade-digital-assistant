@@ -124,7 +124,9 @@ class SimulatorMarketDataProvider:
         def _sector_shock_for(ticker: str) -> float:
             for sector, members in SECTOR_GROUPS.items():
                 if ticker in members:
-                    return sector_shocks.get(sector, random.gauss(0.0, 1.0))
+                    if sector in sector_shocks:
+                        return sector_shocks[sector]
+                    return random.gauss(0.0, 1.0)
             # Uncurated/singleton ticker: its own sector of one.
             return random.gauss(0.0, 1.0)
 
