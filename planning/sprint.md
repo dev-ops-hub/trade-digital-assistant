@@ -434,7 +434,7 @@
 
 ---
 
-## Sprint 5 — Frontend Watchlist & Header UI (Days 7.5–10) [NOT STARTED]
+## Sprint 5 — Frontend Watchlist & Header UI (Days 7.5–10) [DONE]
 
 **Goal:** Build the frontend's watchlist panel and header, consuming the SSE stream and portfolio endpoint.
 
@@ -449,14 +449,16 @@
 
 *Epic: EP-3. As a trader, I want a watchlist panel with flashing prices and sparklines so I can scan the market at a glance.*
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] Per ticker: symbol, current price, daily change %, green/red flash fading ~500ms on change; daily change % is measured against the first price received since page load (the stream carries no day-open price; user decision 2026-10-10)
-- [ ] The panel lists only watchlist tickers, read from `GET /api/watchlist` (Sprint 4); a ticker removed from the watchlist disappears from the panel even while its position stays open
-- [ ] An add-ticker control calls `POST /api/watchlist` and shows the backend's 400 `{"error"}` text verbatim; a duplicate add (200) shows no error (user decision 2026-10-10: manual add/remove UI is in v1, in this sprint)
-- [ ] Each row has a remove control calling `DELETE /api/watchlist/{ticker}`; a 404 is shown as a failure notice
-- [ ] Client-accumulated sparkline since page load; resets empty on reload
-- [ ] Functional at tablet widths (not mobile-optimized)
-- [ ] Rapid successive updates restart the flash/fade rather than stacking/glitching
+- [x] Per ticker: symbol, current price, daily change %, green/red flash fading ~500ms on change; daily change % is measured against the first price received since page load (the stream carries no day-open price; user decision 2026-10-10)
+- [x] The panel lists only watchlist tickers, read from `GET /api/watchlist` (Sprint 4); a ticker removed from the watchlist disappears from the panel even while its position stays open
+- [x] An add-ticker control calls `POST /api/watchlist` and shows the backend's 400 `{"error"}` text verbatim; a duplicate add (200) shows no error (user decision 2026-10-10: manual add/remove UI is in v1, in this sprint)
+- [x] Each row has a remove control calling `DELETE /api/watchlist/{ticker}`; a 404 is shown as a failure notice
+- [x] Client-accumulated sparkline since page load; resets empty on reload
+- [x] Functional at tablet widths (not mobile-optimized) <!-- Partial: manual 768px check (TC-5.23) not performed; automated proxy TC-5.28 passes; a human glance at 768px is advised -->
+- [x] Rapid successive updates restart the flash/fade rather than stacking/glitching
 
 **Functional requirements**
 
@@ -477,11 +479,13 @@
 
 *Epic: EP-3. As a trader, I want a header showing live total portfolio value, cash balance, and connection status so I always know where I stand.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Total portfolio value and cash balance sourced from `GET /api/portfolio`, matching its calculation exactly
-- [ ] Connection dot: green (connected) / yellow (reconnecting, via `EventSource` auto-retry) / red (disconnected: the `EventSource` is CLOSED, or it has been reconnecting for more than 10 seconds) / back to green on recovery (user decision 2026-10-10)
-- [ ] Total value and cash are re-fetched from `GET /api/portfolio` every 2 seconds (user decision 2026-10-10)
-- [ ] Functional at tablet widths
+- [x] Total portfolio value and cash balance sourced from `GET /api/portfolio`, matching its calculation exactly
+- [x] Connection dot: green (connected) / yellow (reconnecting, via `EventSource` auto-retry) / red (disconnected: the `EventSource` is CLOSED, or it has been reconnecting for more than 10 seconds) / back to green on recovery (user decision 2026-10-10)
+- [x] Total value and cash are re-fetched from `GET /api/portfolio` every 2 seconds (user decision 2026-10-10)
+- [x] Functional at tablet widths <!-- Partial: manual 768px check (TC-5.23) not performed; automated proxy TC-5.28 passes; a human glance at 768px is advised -->
 
 **Functional requirements**
 
@@ -506,8 +510,8 @@
 **Goal:** Build the main chart, portfolio heatmap, positions table, trade bar, P&L history chart, and the simulated-money disclaimer.
 
 **Dependencies:** Sprint 3, Sprint 5
-**Touches:** `frontend/components/chart/**`, `frontend/components/heatmap/**`, `frontend/components/positions/**`, `frontend/components/tradebar/**`, `frontend/components/disclaimer/**`, `frontend/components/pnlchart/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/components/watchlist/WatchlistRow.tsx`
-**Touches note:** `frontend/app/page.tsx`: wiring of the new components only, user-approved 2026-10-10. `frontend/package.json` and `frontend/package-lock.json`: one charting library (Lightweight Charts or Recharts), user-approved 2026-10-10. `frontend/components/watchlist/WatchlistRow.tsx`: a minimal select-on-click (with stopPropagation on the remove control), user-approved 2026-10-10. Trade bar ticker: trimmed and uppercased before sending (user decision 2026-10-10).
+**Touches:** `frontend/components/chart/**`, `frontend/components/heatmap/**`, `frontend/components/positions/**`, `frontend/components/tradebar/**`, `frontend/components/disclaimer/**`, `frontend/components/pnlchart/**`, `frontend/app/page.tsx`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/components/watchlist/WatchlistRow.tsx`, `frontend/app/globals.css`, `frontend/app/layout.js`, `frontend/tailwind.config.*`, `frontend/postcss.config.*`
+**Touches note:** `frontend/app/page.tsx`: wiring of the new components only, user-approved 2026-10-10. `frontend/package.json` and `frontend/package-lock.json`: one charting library (Lightweight Charts or Recharts), user-approved 2026-10-10. `frontend/components/watchlist/WatchlistRow.tsx`: a minimal select-on-click (with stopPropagation on the remove control), user-approved 2026-10-10. Trade bar ticker: trimmed and uppercased before sending (user decision 2026-10-10). **Styling (user decision 2026-10-15):** Sprint 6 adopts Tailwind/daisyUI per `planning/ux/` (dark `data-theme`, 12-column shell, contrast checks); `globals.css`, `layout.js` and the Tailwind/PostCSS config are added to Touches for that. The Sprint 6 spec (`planning/specs/sprint-6.md`) must be revised and re-audited before the sprint starts.
 **Spec:** `planning/specs/sprint-6.md` (written in Step 10)
 
 ### US-12 — Click Ticker to View Main Chart
@@ -1093,7 +1097,7 @@
 | 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Done |
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Done |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Done |
-| 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
+| 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Done |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
@@ -1133,6 +1137,9 @@ Defects in the plan, not the code. Each names the sprint it will break and must 
 
 - [ ] **(raised in Sprint 4 → affects Sprint 5/6)** Position-only tickers acquired through trades are never `track()`ed in Massive mode at runtime, and a ticker sold to zero is never untracked, so real quotes for held-but-unwatched tickers can go stale/missing. Needs a spec line (and ties to the no-quote `avg_cost` fallback) before Sprint 5/6 rely on portfolio valuation in Massive mode.
 
+- [x] **(raised in Sprint 5 → affects Sprint 6)** Design conformance gap: `planning/ux/` is written in Tailwind/daisyUI vocabulary (dark theme via `data-theme`, 12-column shell, contrast targets), but Sprint 5 shipped hand-written CSS modules because the spec mandates CSS modules and Tailwind/daisyUI are outside its `Touches:`. The dark theme is not applied, the 12-column shell is not built, contrast is unverified, and in light mode the dark panels sit on a white page (`globals.css`). Sprint 6 (chart, heatmap, positions, trade bar, disclaimer) builds on this shell: decide before it starts whether it adopts Tailwind/daisyUI (widen its `Touches:` to `frontend/package.json`, `frontend/app/globals.css`, `frontend/app/layout.js`) or restyles to the CSS-module approach. — _User decision 2026-10-15: Sprint 6 adopts Tailwind/daisyUI; Touches widened above. Still to do: revise and re-audit `planning/specs/sprint-6.md` before Sprint 6 starts._
+- [x] **(raised in Sprint 5 → affects Sprint 6)** `Touches:` amendments for what Sprint 5 had to change: `frontend/tsconfig.json` added; `frontend/jsconfig.json`, `frontend/app/page.js`, `frontend/app/page.module.css` removed in the TypeScript move. `frontend/app/layout.js` still has the "Create Next App" title/metadata (outside Sprint 5's Touches): assign it to Sprint 6. — _Sprint 6 Touches now include `frontend/app/layout.js`; the removed files are recorded here (no further action)._
+
 ### Questions
 Items needing human judgment. Answer inline by replacing the `_awaiting answer_` text, then check the box.
 
@@ -1153,3 +1160,6 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 4)** The Massive REST base URL (`https://api.massive.com`), snapshot paths and field names are not pinned by the PRD/spec and were verified only against fakes. Do one manual run with a real `MASSIVE_API_KEY` and pin them in the spec.
 - [ ] **(Sprint 4)** `_lookup` in `backend/market_data/massive/client.py` returns the same "could not be resolved" for 5xx, network, 401/403 (only 429 is mandated by FR-4.9a); real cause is now logged only. Consider distinct user-facing handling, plus a ticker length/charset cap on `POST /api/watchlist`.
 - [ ] **(Sprint 4)** Stale `backend.`-prefixed imports remain in `planning/specs/sprint-2.md` (`backend.market_data.*`) and `planning/specs/sprint-7.md` (`backend.db.connection`, `backend.chat.store`); fix them (backend-root form, user decision 2026-10-14) before those specs are used.
+- [ ] **(Sprint 5)** Run the manual 768px visual check (TC-5.23). `globals.css` sets `overflow-x: hidden`, which would mask a horizontal overflow, so verify by eye before relying on tablet-width support.
+- [ ] **(Sprint 5)** `npm audit` reports 5 high findings, all in the dev-only `eslint-config-next` > `braces` chain (`npm audit --omit=dev` reports 0). Bump the dev dependency when convenient.
+- [ ] **(Sprint 5)** Watchlist history is copied per SSE event and every row re-renders (O(n)); fine at v1 scale. Revisit with the Sprint 6 charts. Also React StrictMode opens a second `EventSource` in dev only; production unaffected.
