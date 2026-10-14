@@ -1,7 +1,7 @@
 ---
 sprint: 4
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-14
 pr: 19
 author: test-engineer (sprintkit-review board)
@@ -30,6 +30,10 @@ All TC-4.1 .. TC-4.29 are present as tests with the ID in the function name, EXC
 - Factory initial-tracked-tickers seeding (`_initial_tracked_tickers`: watchlist UNION positions, plus its swallow-on-error branch) has no test.
 - No test for non-429 lookup failures (5xx, network 0, 401/403) and no test for add/remove race ordering.
 - `db_file` fixture deletes all watchlist rows, so tests never run against seeded defaults.
+
+## Iteration 2 (re-review of 26df0db)
+
+Re-run: backend pytest 155 passed, 7 skipped. TC-4.10 and TC-4.11 each have a dedicated, spec-conformant test. New tests cover the add/remove race (orphan and position-held cases), untrack failure after commit, TC-4.14 IntegrityError branch, provider precedence, lifespan InvalidApiKey, loop survival and factory seeding. Residual: TC-4.11 test asserts on the simulator provider, not Massive (matches spec wording; non-blocking).
 
 ## Iteration 2 (re-review of 26df0db)
 

@@ -1,7 +1,7 @@
 ---
 sprint: 4
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-14
 pr: 19
 author: product-manager (sprintkit-review board)
@@ -33,3 +33,7 @@ FR-4.1..4.21 / AC-4.* implemented and tested. Files stay within Touches. app/mai
 
 ## Blocking
 - B1 TC-4.11 has no test carrying its ID/spec input (see test report).
+
+## Iteration 2 (re-review of 26df0db)
+
+Verdict: Accept. B1 resolved: TC-4.10 matches its spec steps; `test_tc_4_11_position_only_ticker_stays_tracked` matches TC-4.11 (positions row, no watchlist row, tracked set keeps AAPL), plus a remove_ticker-driven variant. N1-N4, N7 verified in code. Left open by agreement: N5 (unpinned Massive endpoints) and N6 (plan finding, sprint backlog).

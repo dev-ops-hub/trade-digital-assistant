@@ -1,7 +1,7 @@
 ---
 sprint: 4
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-14
 pr: 19
 author: product-manager (sprintkit-review board)
@@ -16,6 +16,10 @@ No clarification was routed to delivery agents this iteration; each reviewer que
 | C2 | Peer-review major 2 (concurrent remove between insert and track()) | Unresolved, non-blocking | Window remains (see acceptance report N1). |
 | C3 | Lookup error mapping, ticker length cap | Unresolved, non-blocking | See security report S1/S3. |
 | C4 | Massive base URL / snapshot paths | Open, non-blocking | Not pinned by PRD/idea.md (only "Massive REST API"; idea.md line 127 says Polygon.io). Verified only against fakes. |
+
+## Iteration 2
+
+No new clarifications. None unresolved.
 
 ## Iteration 2
 
