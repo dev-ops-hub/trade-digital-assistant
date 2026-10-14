@@ -1168,3 +1168,11 @@ Story points (scale 1/3/5/7/13, estimated pre-code): US-11 7, US-16 3. NOT pushe
 Design sources: planning/ux/ux-design.md, planning/ux/screens/S01-terminal.md (Sprint 5 slice), design-tokens.md, decisions.md UXD-1..10.
 Decision: design is daisyUI/Tailwind vocabulary but Tailwind is not installed and not in Sprint 5 Touches; look implemented as hand-written CSS modules (spec mandates CSS modules, TC-5.22/5.28 read them).
 Decision: TypeScript added (typescript, @types/*, tsconfig.json) because spec files are .ts/.tsx; tsconfig.json is not listed in Touches.
+
+## Sprint 5 review iteration 1 fixes (PR #21, 2026-10-15)
+- [TS-22, TS-23] author: frontend-developer. Issue fixed (N2): stale-response guards (request sequence counter) on `refresh()` in useWatchlist.ts and on the portfolio poll in usePortfolio.ts; an older slow response no longer overwrites a newer one.
+- [TS-23] author: frontend-developer. Issue fixed (N3): connection dot announced once; dot keeps spec-pinned `role="img"` and `aria-label` (status word) and gains `aria-hidden="true"`, the `aria-live="polite"` label text is the single announcement. Pinned text unchanged.
+- [TS-22, TS-23] author: frontend-developer. Issue fixed (N9): vitest ESM-in-CJS warning removed by renaming frontend/vitest.config.ts to vitest.config.mts (covered by Touches `frontend/vitest.config.*`); package.json untouched.
+- Test updates: new components/watchlist/__tests__/stale-and-a11y.test.tsx (3 tests; the two stale tests fail without the fix). Evidence: vitest 37 passed, lint clean, `npm run build` ok (static export).
+- Left as-is: N4 StrictMode double EventSource (dev-only; effect already has full cleanup, first source closed at once; a module singleton would be hackier and risk NFR-5.4 tests); N5 watchlist-notice persistence (spec FR-5.18/5.19 pin when it shows, silent on dismissal; it already clears on the next add/remove, changing it is a behaviour change); N8 history copy per event (fine at v1 scale; revisit in Sprint 6 charts).
+- Backlog for sprintkit-sync (not this PR): Touches amendments (tsconfig.json, removed jsconfig.json/page.js/page.module.css); Tailwind/daisyUI/dark-theme/12-column/contrast design conformance; layout.js title (outside Touches); npm audit dev-only findings; TC-5.23 manual 768px visual check (human glance advised).
