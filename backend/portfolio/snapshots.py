@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import sqlite3
 import uuid
 from collections.abc import Callable
@@ -10,6 +11,8 @@ from datetime import datetime, timezone
 from db.connection import get_connection
 from market_data import PriceQuote
 from market_data.cache import PriceCache
+
+logger = logging.getLogger(__name__)
 
 USER_ID = "default"
 
@@ -81,8 +84,8 @@ async def run_snapshot_loop(interval_seconds: float = 30.0, *, get_price: PriceL
         await asyncio.sleep(interval_seconds)
         try:
             await asyncio.to_thread(write_snapshot_now, lookup)
-        except Exception:  # a failed tick must not kill the loop
-            pass
+        except Exception:  # a failed tick must not kill the loop, but must be visible
+            logger.exception("portfolio snapshot tick failed; will retry next interval")
 
 
 _task: asyncio.Task | None = None

@@ -139,3 +139,33 @@ def test_float_dust_full_sell_deletes_position(client, provider):
     buy(client, "AAPL", 0.2)
     assert sell(client, "AAPL", 0.3).status_code == 200
     assert counts()["positions"] == 0
+
+
+def test_float_dust_mirror_case_full_sell_of_0_8(client, provider):
+    """0.7 + 0.1 == 0.7999999999999999 < 0.8: selling 0.8 must be a full sell."""
+    provider.set("AAPL", 1.0)
+    buy(client, "AAPL", 0.7)
+    buy(client, "AAPL", 0.1)
+    assert db_rows("SELECT quantity FROM positions")[0]["quantity"] != 0.8
+    assert sell(client, "AAPL", 0.8).status_code == 200
+    assert counts()["positions"] == 0
+
+
+def test_dust_tolerance_does_not_allow_real_oversell(client, provider):
+    provider.set("AAPL", 1.0)
+    buy(client, "AAPL", 1.0)
+    r = sell(client, "AAPL", 1.0 + 1e-6)
+    assert r.status_code == 400
+    assert r.json()["error"].startswith("Insufficient shares")
+    assert counts()["positions"] == 1
+
+
+def test_validate_trade_dust_boundary():
+    assert validate_trade(TradeIntent("A", "sell", 0.8), {"A": 0.7999999999999999}, 0.0, 1.0) is None
+    assert validate_trade(TradeIntent("A", "sell", 1.0 + 1e-6), {"A": 1.0}, 0.0, 1.0) is not None
+
+
+def test_unknown_ticker_echo_is_bounded():
+    msg = err_unknown_ticker("X" * 5000)
+    assert msg == "Unknown ticker: " + "X" * 32 + "..."
+    assert err_unknown_ticker("ZZZZ") == "Unknown ticker: ZZZZ"

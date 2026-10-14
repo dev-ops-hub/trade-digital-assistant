@@ -77,7 +77,7 @@ def execute_trade(
         else:
             new_cash = cash + quantity * fill_price
             remaining = existing["quantity"] - quantity
-            if remaining <= _DUST:  # float dust from fractional buys counts as fully sold (FR-3.10)
+            if remaining <= _DUST:  # |held - sold| <= 1e-9 (either direction) counts as fully sold (FR-3.10)
                 conn.execute("DELETE FROM positions WHERE user_id = ? AND ticker = ?", (USER_ID, ticker))
             else:
                 conn.execute(

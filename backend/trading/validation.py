@@ -13,8 +13,14 @@ ERR_SIDE = "Side must be 'buy' or 'sell'"
 ERR_QUANTITY = "Quantity must be greater than 0"
 
 
+MAX_TICKER_ECHO = 32
+# Held/sold quantities within this many shares count as equal (float dust, FR-3.10).
+QUANTITY_EPSILON = 1e-9
+
+
 def err_unknown_ticker(ticker: str) -> str:
-    return f"Unknown ticker: {ticker}"
+    shown = ticker if len(ticker) <= MAX_TICKER_ECHO else ticker[:MAX_TICKER_ECHO] + "..."
+    return f"Unknown ticker: {shown}"
 
 
 def err_insufficient_cash(cost: float, cash_balance: float) -> str:
@@ -61,7 +67,7 @@ def validate_trade(
             return err_insufficient_cash(cost, cash_balance)
         return None
     held = positions.get(intent.ticker, 0.0)
-    if intent.quantity > held:
+    if intent.quantity > held + QUANTITY_EPSILON:  # tolerate float dust in both directions
         return err_insufficient_shares(intent.quantity, intent.ticker, held)
     return None
 
