@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 7 NOT started (user stopped to begin it in a new session)
+**Active skill:** sprintkit-loop  **Step:** Sprint 7 cycle 1: implementer dispatched (running), no PR yet
 **Resume with:** `/sprintkit-loop track:default sprint:7`
 
 ## Where things stand
@@ -15,7 +15,9 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - Lessons from Sprint 6 for the briefs: the Jira story-point field name is "Story point estimate" ("Story Points" fails); implementers must NOT publish to Jira/Confluence (orchestrator asks the user first); give implementers/reviewers a separate git worktree for the PR branch so the track checkout (with the orchestrator's uncommitted session.md) stays on sprintkit/default; the Chrome extension is not connected here.
 - Sprint 7 Touches: `backend/chat/**`, `backend/llm/**`, `app/main.py`. Deps: Sprint 3, 4 (done). Spec: `planning/specs/sprint-7.md`.
 - Open user items: cleanup sprint (about 20 unchecked Improvements, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence.
-- Waiting on: user to run `/sprintkit-loop track:default sprint:7` in a new session.
+- Sprint 7 cycle 1 implementer dispatched 2026-10-15 (new session) with a worktree (../test-trade-station-s7, branch sprint-7-ai-chat-backend), no Jira publish, no merge, backend-root imports. If this session dies before a PR exists, check `gh pr list --search "Sprint 7"`, the worktree and local branches before re-dispatching.
+- After it returns: ask the user before pushing points/status to Jira (scope:points,status; field "Story point estimate"), then dispatch the reviewer (tell it to use the worktree).
+- Waiting on: implementer result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -66,3 +68,4 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: Confluence sprint plan page updated to v10.
 - 2026-10-15 alex: PR #26 merged; track branch synced with main; Sprint 6 closed out.
 - 2026-10-15 alex: sprintkit-loop sprint:7 invoked, preflight done (stale backend. imports noted); user stopped to start Sprint 7 in a new session.
+- 2026-10-15 alex: new session: sprintkit-loop sprint:7 resumed; cycle 1 implementer dispatched.
