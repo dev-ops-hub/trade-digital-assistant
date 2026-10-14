@@ -98,29 +98,6 @@ than doing the work themselves.
 | `sprintkit-loop` | Implement → review → fix → re-review, until approved or a human is genuinely needed. Hard-stops at 8 cycles. |
 | `sprintkit-autopilot` | The whole PRD, end to end — as a **scheduler**, not a list walk. Reads the plan as a dependency graph, runs every unblocked sprint (up to four at once, in separate worktrees), merges each PR itself, and refills the freed runner with whatever just became unblocked. A failed sprint blocks only its own subtree; the rest of the graph keeps building. Supports epic-branch mode so `main` stays releasable. |
 
-### Run one sprint with the loop
-
-Use `sprintkit-loop` when you want to implement and review a single sprint,
-including follow-up fixes based on review feedback:
-
-```text
-/sprintkit-loop sprint:2
-```
-
-`sprint:2` selects Sprint 2 explicitly, so the loop does not need to infer
-which sprint you mean from the sprint plan's `[IN PROGRESS]` marker. If the
-repository has multiple tracks, name the track too:
-
-```text
-/sprintkit-loop sprint:2 track:default
-```
-
-The loop implements the sprint, opens a PR, and repeats review/fix cycles until
-the PR is approved or it needs human input (maximum 8 cycles). It does **not**
-merge the PR; merge it yourself, then run `sprintkit-sync` to update the sprint
-plan. Use `sprintkit-autopilot` instead when you want the dependency scheduler
-to build multiple unblocked sprints.
-
 ## Evals
 
 Five skills carry an eval harness under `evals/`:
