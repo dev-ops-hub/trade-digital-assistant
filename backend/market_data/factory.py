@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 
 from market_data import MarketDataProvider, PriceQuote
+from market_data.cache import PriceCache
+from market_data.simulator.provider import SimulatorMarketDataProvider
 
 
 class _NotImplementedProvider:
@@ -35,11 +37,10 @@ class _NotImplementedProvider:
         pass
 
 
-def get_market_data_provider() -> MarketDataProvider:
+def get_market_data_provider(cache: PriceCache) -> MarketDataProvider:
     """Resolved exactly once at process startup, not re-evaluated per request."""
     key = os.environ.get("MASSIVE_API_KEY", "").strip()
     if key:
         # Return a placeholder that will be replaced by MassiveMarketDataProvider in Sprint 4
         return _NotImplementedProvider()
-    # Return a placeholder that will be replaced by SimulatorMarketDataProvider in Sprint 2
-    return _NotImplementedProvider()
+    return SimulatorMarketDataProvider(cache=cache)

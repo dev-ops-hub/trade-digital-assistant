@@ -79,7 +79,16 @@ class TestMarketDataContract:
         provider.get_price("ZZZZ-nonstandard")
 
     def test_no_gbm_or_massive_code(self):
-        """TC-1.21: No GBM or Massive implementation code exists yet."""
+        """TC-1.21 (Sprint 2 scope note): as of Sprint 2, GBM math is
+        intentionally implemented in backend/market_data/simulator/** (a
+        separate directory this test does not scan). This test's remaining
+        purpose is narrower than its Sprint-1 framing: factory.py itself
+        (the no-key/with-key *selection* logic) must stay a thin dispatcher
+        with no inline GBM/correlation math or direct HTTP client calls —
+        only an import of, and return from, the concrete provider classes.
+        __init__.py and cache.py (the Protocol/cache contracts) must also
+        stay free of such implementation detail.
+        """
         market_data_dir = Path(__file__).parents[1] / "market_data"
         # Search for prohibited patterns
         result = subprocess.run(

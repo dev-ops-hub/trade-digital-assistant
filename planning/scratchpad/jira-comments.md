@@ -1086,3 +1086,12 @@ Context: leftover untracked docs/adr/0001-money-representation.md is unrelated d
 - test-engineer on TS-6..TS-10: delta is .gitignore only; prior evidence (24 pytest, 2 slow Docker, build ok) still valid. PASS_WITH_RISK unchanged (TC-1.19/1.20 manual per spec). Supersedes iteration 1.
 - security-auditor on TS-6..TS-10: tsbuildinfo ignore verified; npm audit Next/PostCSS accepted build-time debt for static export; Dockerfile root/no HEALTHCHECK accepted v1. No new findings.
 - acceptance board (solution-architect, technical-product-manager, product-manager, ux-designer): Accept; S1-1..S1-5 only.
+
+## Sprint 2 implementation (2026-10-14)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-1 5, US-2 1, US-5 3.
+Design sources: no agent-docs/planning/ux content applies (Sprint 2 is backend-only market data + SSE).
+Decision: factory.py no-key branch now returns SimulatorMarketDataProvider(cache=cache); signature gained `cache` param (Sprint 4's with-key branch unaffected).
+Decision: SSE integration tests (TC-2.11-2.15, 2.23, 2.24) drive the real stream._event_stream generator directly against a fake Request rather than through TestClient/ASGITransport, since both buffer the full response body and cannot support a genuinely long-lived stream in this sandbox. Same production code path, cadence, cache reads, and disconnect handling exercised; HTTP route registration covered separately via test_health.py.
+Decision: dev dependencies httpx2/pytest-asyncio/pytest-httpx2/respx added to backend/pyproject.toml and uv.lock — pre-existing environment gap (installed starlette required httpx2 for TestClient), not new Sprint 2 scope; needed to make the suite runnable at all.
+Test evidence: backend 54 passed, 7 skipped (uv run pytest from backend/); Sprint 1 baseline was 30 passed/7 skipped, net new coverage added, nothing regressed.
