@@ -173,7 +173,7 @@ describe("PortfolioDataProvider", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
     const late = deferred();
     let n = 0;
-    installFetch({
+    const fetchMock = installFetch({
       "GET /api/portfolio": () => (++n === 1 ? one(100) : late.promise),
       "GET /api/portfolio/history": {
         status: 200,
@@ -194,8 +194,15 @@ describe("PortfolioDataProvider", () => {
     unmount();
     expect(adapter.dispose).toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+    // React 19 no longer warns on a state update after unmount, so a console.error check alone
+    // cannot fail: assert the observable effects instead (no further requests, no chart redraw).
+    const callsAtUnmount = fetchMock.calls().length;
+    const drawsAtUnmount = adapter.setSeries.mock.calls.length;
     late.resolve(one(300));
     await flush();
+    await advance(10000);
+    expect(fetchMock.calls().length).toBe(callsAtUnmount);
+    expect(adapter.setSeries.mock.calls.length).toBe(drawsAtUnmount);
     expect(errors).not.toHaveBeenCalled();
   });
 });

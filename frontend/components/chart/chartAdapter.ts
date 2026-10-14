@@ -35,7 +35,7 @@ export interface ChartHandle {
 }
 
 /** The library requires strictly ascending times; keep every point, nudging equal times apart. */
-function strictlyAscending(points: ChartPoint[]): Array<{ time: UTCTimestamp; value: number }> {
+export function strictlyAscending(points: ChartPoint[]): Array<{ time: UTCTimestamp; value: number }> {
   let prev = Number.NEGATIVE_INFINITY;
   return points.map((p) => {
     let t = p.time;

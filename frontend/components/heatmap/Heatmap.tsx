@@ -69,7 +69,6 @@ export default function Heatmap() {
                 <div
                   key={rect.ticker}
                   role="group"
-                  tabIndex={0}
                   aria-label={signed !== null ? `${rect.ticker} ${signed}` : rect.ticker}
                   data-testid={`heatmap-tile-${rect.ticker}`}
                   data-weight={rect.weight.toFixed(6)}
