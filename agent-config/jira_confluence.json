@@ -28,8 +28,15 @@
     "_parent-page": "Title of the page every document is created under. Created in the space if missing.",
     "parent-page": "Trade Digital Assistant",
 
-    "_documents": "Which documents to publish: prd, constitution, sprint-plan, specs, sprint-graph, retros, ux, adr. Remove any you do not want. Markdown stays the source of truth; pages are overwritten on every run, so edit the markdown, not the page.",
-    "documents": ["prd", "constitution", "sprint-plan", "specs", "sprint-graph", "retros", "ux", "adr"],
+    "_documents": "Which documents to publish: prd, constitution, sprint-plan, specs, sprint-graph, retros, ux, architecture, adr. Remove any you do not want. Markdown stays the source of truth; pages are overwritten on every run, so edit the markdown, not the page.",
+    "documents": ["prd", "constitution", "sprint-plan", "specs", "sprint-graph", "retros", "ux", "architecture", "adr"],
+
+    "_folders": "Confluence folders (in the space) that hold a kind of document. A document or report kind listed here is published as a page inside that folder instead of directly under parent-page. Matched by exact folder title; created in the space if missing. ux = every planning/ux file, architecture = planning/architecture/design.md, reports = the sprint review reports (test, security, acceptance, clarifications).",
+    "folders": {
+      "ux": "User Interface Design",
+      "architecture": "Architecture Design",
+      "reports": "Sprint Report"
+    },
 
     "_link-from-jira": "true: Jira web links to a document use the Confluence page URL. false, or no page yet: they use the git host permalink.",
     "link-from-jira": true

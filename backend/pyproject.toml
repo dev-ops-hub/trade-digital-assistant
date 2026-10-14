@@ -13,3 +13,8 @@ dependencies = [
 dev = [
     "pytest>=9.1.1",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "docker: slow integration tests that build/run the project image (skipped when Docker is unavailable)",
+]

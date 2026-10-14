@@ -31,7 +31,7 @@
 | FR-9.6 | Start and stop scripts, on both macOS/Linux and Windows, MUST be idempotent and use the bind-mount form | PRD FR-32; US-25/3 |
 | FR-9.7 | The stop scripts MUST remove the container and MUST NOT delete or modify `db/` or its contents | PRD FR-32; US-25/1 |
 | FR-9.8 | The Node stage MUST install frontend dependencies and run `npm run build` in `frontend/`, and the Python stage MUST contain the resulting static export at `/app/frontend/out` (D2), with no Node runtime or Next.js server in the final image | idea.md §11; ADR-002 |
-| FR-9.9 | The Python stage MUST install uv and run `uv sync --frozen` against `backend/` (committed `uv.lock`) at build time, and the container command MUST use `uv run --no-sync` (D5) so the container needs no network at start, and MUST start exactly one uvicorn process serving `app.main:app` on `0.0.0.0:8000` | idea.md §11; ADR-005; Sprint 1 §3.5; D5 |
+| FR-9.9 | The Python stage MUST install uv and run `uv sync --frozen` against `backend/` (committed `uv.lock`) at build time, and the container command MUST run `uvicorn` directly from the prebuilt venv on `PATH`, with no `uv run` (D5), so the container needs no network at start, and MUST start exactly one uvicorn process serving `app.main:app` on `0.0.0.0:8000` | idea.md §11; ADR-005; Sprint 1 §3.5; D5 |
 | FR-9.10 | `app/main.py` MUST gain exactly one edit: `app.mount("/", StaticFiles(directory=<export dir>, html=True), name="static")`, registered LAST (after every router and route) and only when `<export dir>` exists, where `<export dir>` is `Path(__file__).resolve().parents[2] / "frontend" / "out"` (`/app/frontend/out` in the container, `<repo>/frontend/out` in dev). When it exists, `GET /` MUST return `index.html` and every `/api/*` route (including `GET /api/health` and the SSE stream) MUST stay reachable and unshadowed, same origin and port. When it is absent, the app MUST start normally, `GET /` MUST return 404 and `/api/health` MUST work. The edit MUST NOT change any other line of `app/main.py` | PRD FR-30; ADR-002; idea.md §11; D2, D6 |
 | FR-9.11 | The start script MUST build the image only when it does not already exist or when `--build` is passed (`-Build` on Windows, A3), and MUST NOT rebuild on a plain re-run. With `--build` it MUST build exactly once and then replace any running or stopped container so the container runs from the newly built image | US-22/3, US-22/4; idea.md §11 |
 | FR-9.12 | The start script MUST pass the project-root `.env` to the container with `--env-file` so `OPENROUTER_API_KEY`, `MASSIVE_API_KEY`, `LLM_MOCK` and `MASSIVE_TIER` reach the backend, and MUST NOT bake any of them into the image | idea.md §5, §11; PRD NFR-9 |
@@ -81,16 +81,29 @@ COPY frontend/ ./
 RUN npm run build   # -> /build/frontend/out
 
 FROM python:3.12-slim
+ARG APP_UID=1000
+ARG APP_GID=1000
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    PATH="/app/backend/.venv/bin:${PATH}"
 WORKDIR /app
 RUN pip install --no-cache-dir uv
 COPY backend/ /app/backend/
 RUN cd /app/backend && uv sync --frozen
-COPY --from=frontend /build/frontend/out /app/frontend/out    # D2: resolves to Path(__file__).parents[2]/frontend/out
+COPY --from=frontend /build/frontend/out /app/frontend/out    # D2: resolves to Path(__file__).parents[2]/frontend/out; root-owned, read-only to app
+RUN groupadd --gid "${APP_GID}" app \
+    && useradd --uid "${APP_UID}" --gid "${APP_GID}" --no-create-home \
+       --home-dir /nonexistent --shell /usr/sbin/nologin app \
+    && mkdir -p /app/db && chown app:app /app/db      # D8: /app/db is the only writable path
+USER app:app
 EXPOSE 8000
-CMD ["uv", "run", "--no-sync", "--project", "/app/backend", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/backend"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/backend"]
 ```
 
-The `CMD` is carried over from Sprint 1 §3.5 with `--no-sync` added (D5): dependencies are installed at build time, so starting the container needs no network. The static destination is `/app/frontend/out` (D2). The `.dockerignore` (D7) keeps `COPY frontend/` from overwriting the container's `node_modules` with host binaries and `COPY backend/` from pulling a host `.venv`.
+The non-root user, build args and direct-`uvicorn` `CMD` are carried over from Sprint 1 §3.5 (FR-1.10, FR-1.11, D8); the `CMD` replaces Sprint 1's `uv run` form (D5): dependencies are installed into the venv at build time and the venv is on `PATH`, so starting the container syncs nothing and needs no network or `HOME`. The static destination is `/app/frontend/out` (D2). The `.dockerignore` (D7) keeps `COPY frontend/` from overwriting the container's `node_modules` with host binaries and `COPY backend/` from pulling a host `.venv`.
+
+Start-script behaviour (D8, under FR-9.2 and FR-9.3): the start scripts MUST create `db/` as the invoking user before `docker run` (never let Docker create it), and on Linux (`uname -s` = `Linux`) MUST pass `--user "$(id -u):$(id -g)"` to `docker run` so the container can write the bind mount at any host uid. On Docker Desktop (macOS) and on Windows (PowerShell) the scripts MUST NOT pass `--user`, because Docker Desktop maps bind-mount ownership. The image-side user setup falls under FR-9.1 and FR-9.9.
 
 **`.dockerignore` content (D7):**
 
@@ -115,7 +128,7 @@ if _STATIC.is_dir():
 **Script contract (macOS/Linux; Windows is the same in PowerShell, A3):**
 
 - Image name `trade-digital-assistant`, container name `trade-digital-assistant`, host port 8000 (A2).
-- `start`: resolve the project root from the script location (so it runs from any cwd); create `db/` if missing; if `--build` or image absent, run `docker build -t trade-digital-assistant <root>` exactly once; then, without `--build`, if the container is running print the URL and exit 0; with `--build`, `docker stop` and `docker rm` any running container so the new image is used; if a stopped container exists, `docker rm` it; `docker run -d --name trade-digital-assistant -p 8000:8000 -v "<root>/db:/app/db" --env-file <root>/.env trade-digital-assistant`; print `http://localhost:8000`.
+- `start`: resolve the project root from the script location (so it runs from any cwd); create `db/` if missing, as the invoking user (`mkdir -p`, before any `docker run`; D8); if `--build` or image absent, run `docker build -t trade-digital-assistant <root>` exactly once; then, without `--build`, if the container is running print the URL and exit 0; with `--build`, `docker stop` and `docker rm` any running container so the new image is used; if a stopped container exists, `docker rm` it; `docker run -d --name trade-digital-assistant -p 8000:8000 -v "<root>/db:/app/db" [--user "$(id -u):$(id -g)"] --env-file <root>/.env trade-digital-assistant`, where the bracketed flag is added by `start_mac.sh` only when `uname -s` is `Linux` (D8); `start_windows.ps1` never adds it, and Docker Desktop on macOS needs none; print `http://localhost:8000`.
 - `stop`: `docker stop` then `docker rm` of the container if it exists; never touches `db/`; exit 0 if absent.
 - Exit non-zero with a one-line message if Docker is unavailable, or if `.env` is missing (A1).
 
@@ -141,6 +154,8 @@ if _STATIC.is_dir():
 | AC-9.14 | US-24/1 | Given `frontend/out` does not exist, when the app is started (pytest `TestClient` or dev run), then it starts without error, `GET /` returns `404` and `GET /api/health` returns `200`, `app.routes` contains no `Mount` and no `/` route, and the route set equals the set registered before Sprint 9's mount; and given the directory exists, the only route added is the `/` mount | FR-9.10 |
 | AC-9.15 | US-22/1 | Given `app/main.py` as it was before Sprint 9's commit, when this sprint's diff is read, then it contains only the conditional `StaticFiles` mount (import plus mount block) registered after all routers, and no other line changed | FR-9.10 |
 | AC-9.16 | US-22/1 | Given the repo, when the root `.dockerignore` is read, then it lists `**/node_modules`, `**/.next`, `**/.venv`, `**/__pycache__` and `db/`, and does not exclude `backend/db`; and given a host with local `frontend/node_modules` and `backend/.venv`, when the image is built, then neither host directory's marker file is present in the Node build stage or in the final image, `backend/db` (the Python package) is present in the final image, and the host database file is not | FR-9.17 |
+| AC-9.17 | US-22/1 hardening (user-approved) | Given the final image, when its config and a running container are inspected, then the image `USER` is `app:app`, the `Dockerfile` declares `ARG APP_UID=1000` and `ARG APP_GID=1000` and a direct `uvicorn` `CMD` (no `uv run`), the serving process uid is not `0`, `/app/backend` and `/app/frontend/out` are not writable by it, and `/app/db` is | FR-9.1, FR-9.9, FR-1.10, FR-1.11 |
+| AC-9.18 | US-22/2 hardening (user-approved) | Given the start scripts, when `start_mac.sh` runs on a host where `uname -s` is `Linux`, then `db/` exists (created by the invoking user) when `docker run` is invoked and `docker run` receives `--user "$(id -u):$(id -g)"`; when `uname -s` is `Darwin`, then no `--user` is passed; and `start_windows.ps1` creates `db/` before `docker run` and passes no `--user` | FR-9.2, FR-9.3, FR-9.14 |
 
 ## 5. Edge cases
 
@@ -148,7 +163,7 @@ if _STATIC.is_dir():
 |---|---|---|---|---|
 | EC-9.1 | Missing input | `.env` file absent at start | Script exits non-zero with a one-line message naming `.env`; no container started | A1; FR-9.12 |
 | EC-9.2 | Dependency failure | Docker not installed or daemon not running | Start and stop print a one-line error and exit non-zero (stop with nothing to stop on a healthy Docker still exits 0) | A1; FR-9.2 |
-| EC-9.3 | State consistency | `db/` directory does not exist on first run | Start creates `db/` before `docker run` so the bind mount is a host folder, not a root-created one | FR-9.3 |
+| EC-9.3 | State consistency | `db/` directory does not exist on first run | Start creates `db/` as the invoking user before `docker run` so the bind mount is a host folder owned by that user, not a root-created one (on Linux, together with `--user` this is what lets the non-root container write it) | FR-9.2; FR-9.3 |
 | EC-9.4 | State consistency | A stopped container named `trade-digital-assistant` exists | Start removes it and runs a fresh one | FR-9.15; A2 |
 | EC-9.5 | Concurrency | Port 8000 already used by another process | `docker run` fails; script surfaces Docker's error and exits non-zero; no `db/` change | FR-9.2; A1 |
 | EC-9.6 | Environment | Script run from a directory other than the project root | Script resolves the root from its own location and behaves the same | FR-9.2 |
@@ -157,6 +172,7 @@ if _STATIC.is_dir():
 | EC-9.9 | Input boundary | `--build` passed when no image exists | Image is built once, not twice | FR-9.11 |
 | EC-9.10 | Dependency failure | `frontend/out` missing (backend pytest, dev run) | App starts; `GET /` is 404; API unaffected; no `StaticFiles` startup error | FR-9.10 |
 | EC-9.11 | Input boundary | Request for `/api/does-not-exist` with the mount present | Not found response from the app; routes registered before the mount (e.g. `/api/health`) still win | FR-9.10 |
+| EC-9.12 | Environment | Native Linux host, invoking uid is not 1000 | Start passes `--user "$(id -u):$(id -g)"`; the container serves and the DB file is owned by the invoking user; without the flag it would exit at startup with `unable to open database file` (Sprint 1 EC-1.9) | FR-9.2; FR-9.3 |
 
 ## 6. Test cases
 
@@ -174,7 +190,7 @@ if _STATIC.is_dir():
 | TC-9.10 | integration | `scripts/tests/test_scripts_docker.py` | Run `stop_mac.sh` twice, then `start_mac.sh` twice | All four exit 0 | AC-9.13, FR-9.6, FR-9.16 |
 | TC-9.11 | unit | `scripts/tests/test_script_contents.py` | Read the four script files | No occurrence of `docker rm -v`, `volume rm`, `system prune`, `-v trade` named-volume form; mac and Windows scripts both contain `8000:8000`, `/app/db`, `--env-file`, `trade-digital-assistant` and a build flag | AC-9.12, FR-9.14, FR-9.12, NFR-9.2, FR-9.3 |
 | TC-9.12 | integration | `scripts/tests/test_scripts_docker.py` | Run `start_mac.sh` with `.env` absent (temp project copy) | Non-zero exit; stderr names `.env`; no container | EC-9.1 |
-| TC-9.13 | integration | `scripts/tests/test_scripts_docker.py` | Delete `db/`; run `start_mac.sh` from `/` as cwd with `docker` wrapped by the TC-9.25 shim extended with one extra behaviour (it needs this to record the state), which on a `docker run` call records whether the project `db/` directory exists at that moment | Exit 0; the shim recorded `db/` as existing when `docker run` was invoked (so the script created it, not Docker); the script worked from `/` as cwd; app serves health. Ownership of files inside `db/` is not asserted (A5) | EC-9.3, EC-9.6 |
+| TC-9.13 | integration | `scripts/tests/test_scripts_docker.py` | Delete `db/`; run `start_mac.sh` from `/` as cwd with `docker` wrapped by the TC-9.25 shim extended with one extra behaviour (it needs this to record the state), which on a `docker run` call records whether the project `db/` directory exists at that moment | Exit 0; the shim recorded `db/` as existing when `docker run` was invoked (so the script created it, not Docker); the script worked from `/` as cwd; app serves health. The `db/` directory is owned by the invoking uid (D8). Ownership of files inside `db/` is not asserted off Linux (A5) | EC-9.3, EC-9.6, FR-9.2, FR-9.3 |
 | TC-9.14 | integration | `scripts/tests/test_scripts_docker.py` | Create a stopped container named `trade-digital-assistant`; run `start_mac.sh` | Exit 0; one running container | EC-9.4 |
 | TC-9.15 | integration | `scripts/tests/test_scripts_docker.py` | Occupy host port 8000 with `python3 -m http.server 8000`; run `start_mac.sh` | Non-zero exit; `db/` unchanged | EC-9.5 |
 | TC-9.16 | integration | `scripts/tests/test_scripts_docker.py` | `.env` with `MASSIVE_API_KEY=` empty and `LLM_MOCK=true`; start; call `/api/health` | `200` | EC-9.7 |
@@ -195,6 +211,10 @@ if _STATIC.is_dir():
 | TC-9.31 | unit | `scripts/tests/test_static_mount.py` | `git diff` of `backend/app/main.py` against its content before Sprint 9's commit (the baseline is `app/main.py` at the parent of that commit, not a separate "Sprint 8 version") | Only the `StaticFiles`/`Path` import and the conditional mount block were added, located after all `include_router` calls; no other line changed | AC-9.15, FR-9.10 |
 | TC-9.32 | unit | `scripts/tests/test_dockerfile.py` | Read root `.dockerignore` | Lines `**/node_modules`, `**/.next`, `**/.venv`, `**/__pycache__`, `db/` all present; no line excludes `backend/db` (no `**/db`, `db` at depth, or `backend/db`) | AC-9.16, FR-9.17 |
 | TC-9.33 | integration | `scripts/tests/test_scripts_docker.py` | With host marker files `frontend/node_modules/.tda-marker` and `backend/.venv/.tda-marker` (create if absent) and a host `db/trade-digital-assistant.db` placeholder, build with `docker build --target frontend -t tda-frontend-probe .` and run `docker run --rm tda-frontend-probe sh -c 'test ! -e /build/frontend/node_modules/.tda-marker'` (the marker check runs in the Node stage, where `/build` exists); then build the final image and run `docker run --rm trade-digital-assistant sh -c 'test ! -e /app/backend/.venv/.tda-marker && test -d /app/backend/db && test ! -e /app/db/trade-digital-assistant.db'` | Both commands exit 0: markers absent from the Node stage and the final image, `backend/db` package present, host database file not copied | AC-9.16, FR-9.17 |
+| TC-9.34 | unit | `scripts/tests/test_dockerfile.py` | Parse the final stage of `Dockerfile` (after the last `FROM`) | `ARG APP_UID=1000`, `ARG APP_GID=1000`, `USER app:app` after `uv sync --frozen` and before `CMD`, `PYTHONDONTWRITEBYTECODE=1`; `CMD` is JSON argv starting with `uvicorn` and contains no `uv`/`run`; no `uv run --no-sync` anywhere | AC-9.17, FR-9.1, FR-9.9 |
+| TC-9.35 | integration | `scripts/tests/test_scripts_docker.py` (needs Docker) | On the final image: `docker image inspect -f '{{.Config.User}}'`; run it and read `/proc/1/status` `Uid:`; `docker run --rm --entrypoint sh <image> -c` with `touch /app/backend/p`, `touch /app/frontend/out/p` (both must fail) and `touch /app/db/p && rm /app/db/p` (must pass) | User `app:app`; uid `1000`, not `0`; the two code-dir writes fail, the `/app/db` write succeeds. Sprint 1 TC-1.24 and TC-1.25 cover the same checks against the Sprint 1 skeleton | AC-9.17, FR-9.1, FR-9.9 |
+| TC-9.36 | unit | `scripts/tests/test_script_contents.py` | Read the four scripts | `start_mac.sh`: `mkdir -p` of `db` appears before the `docker run` line, `uname` check and `--user` with `id -u` and `id -g` appear, and `--user` is only on the Linux branch. `start_windows.ps1`: a `New-Item`/`mkdir` of `db` appears before `docker run`, and `--user` is absent. Neither contains `--user root` or `-u 0` | AC-9.18, FR-9.2, FR-9.3, FR-9.14 |
+| TC-9.37 | integration | `scripts/tests/test_scripts_docker.py` | Run `start_mac.sh` with `docker` wrapped by the TC-9.25 recording shim and a `uname` shim first on `PATH`: once printing `Linux`, once `Darwin` (shim `docker` records the `run` argv and whether `db/` existed; it need not start a container) | Linux: argv contains `--user <id -u>:<id -g>` and `db/` existed; Darwin: argv has no `--user`, `db/` existed | AC-9.18, EC-9.12, FR-9.2, FR-9.3 |
 
 ## 7. Constitution and non-functional checks
 
@@ -209,6 +229,7 @@ if _STATIC.is_dir():
 | VI. Test-Gated Delivery | Packaging checks run against the real image | TC-9.1 to TC-9.33 |
 | NFR-9.1 | One image, port 8000, no compose | TC-9.2, TC-9.23 |
 | NFR-9.2 | Durable across stop/start | TC-9.7, TC-9.18 |
+| I. Fixed v1 Scope — non-root hardening (traces to FR-9.1, FR-9.2, FR-9.3) | Not in the PRD; added by explicit user decision 2026-10-14 (D8), which resolves the Principle I scope question. No auth or multi-tenancy is added | TC-9.34 to TC-9.37 |
 
 ## 8. Out of scope
 
@@ -226,16 +247,17 @@ if _STATIC.is_dir():
 - **A2** ASSUMPTION Image and container are both named `trade-digital-assistant`, host port 8000, running as `-d`, and an already-running container is left alone — because idea.md §11 uses the image name `trade-digital-assistant` and the PRD names no container name; if wrong, rename the constant in the four scripts and tests.
 - **A3** ASSUMPTION The macOS/Linux flag is `--build` (idea.md) and the Windows equivalent is `-Build` — because PowerShell convention uses single-dash parameters; if wrong, accept `--build` there.
 - **A4** ASSUMPTION The scripts do not open the browser — because idea.md says "Optionally opens the browser", the PRD and plan do not require it, and Constitution I forbids adding behaviour without a source; if wrong, add an `open`/`xdg-open`/`Start-Process` line.
-- **A5** ASSUMPTION File ownership of `db/` on Linux: the container runs as root, so the SQLite file it creates in the bind mount is root-owned on a native Linux host; the target is Docker Desktop on macOS/Windows where ownership maps to the user, and no `--user` flag is passed — because the PRD names no Linux requirement; if wrong, add `--user $(id -u):$(id -g)` to `docker run` and assert ownership in TC-9.13.
+- **A5** ASSUMPTION (revised 2026-10-14, D8) File ownership of `db/` on native Linux is handled by `--user "$(id -u):$(id -g)"` from `start_mac.sh`, so the SQLite file is owned by the invoking user; Docker Desktop (macOS/Windows) maps ownership and gets no flag. Native-Linux behaviour is verified only by the recording-shim test (TC-9.37) and by Sprint 1's volume-based ownership approximation (TC-1.29), not on a real Linux host; if wrong, add a Linux CI run.
 - **A6** ASSUMPTION Windows behaviour is verified statically only (substring and parse checks in TC-9.11, TC-9.22, TC-9.24), not by running PowerShell against Docker, because the test environment is macOS/Linux; if wrong, add a Windows CI run.
 - **D1** DECISION The Node stage uses `npm ci` if a `package-lock.json` exists, else `npm install` — verify against `frontend/` and follow the code; rationale: reproducible builds.
 - **D2** DECISION The static export is copied to `/app/frontend/out`, so `Path(__file__).resolve().parents[2] / "frontend" / "out"` finds it both in the container and in a dev checkout (replaces the earlier `/app/static` placeholder) — rationale: one path expression, no env var.
 - **D3** DECISION Tests for this sprint live in `scripts/tests/` (inside `scripts/**`) as Python files run with pytest; Docker-dependent tests are marked slow/requires Docker, following Sprint 1 TC-1.18.
 - **D4** DECISION Scripts resolve the project root from their own path, and use `docker image inspect` to decide whether an image exists — rationale: works from any cwd and needs no state file.
-- **D5** DECISION The container `CMD` uses `uv run --no-sync` — rationale: dependencies are installed at build time by `uv sync --frozen`, so the container needs no network access to start (TC-9.27).
+- **D5** DECISION (revised 2026-10-14) The container `CMD` runs `uvicorn` directly from the venv on `PATH` (no `uv run`, no `--no-sync`) — rationale: dependencies are installed at build time by `uv sync --frozen`, so the container needs no network access, `HOME` or writable cache to start (TC-9.27), and the non-root user needs no write access outside `/app/db`.
 
 - **D6** DECISION (user, 2026-10-10, answers C1) Sprint 9 owns the static mount: exactly one edit to `app/main.py`, a `StaticFiles(directory=<frontend/out path>, html=True)` mount registered LAST at `/` and only when the directory exists, so backend pytest and dev runs without a built frontend start; with the directory absent `app.routes` has no `Mount` and no `/` route and the route set equals the pre-mount set, and with it present only the `/` mount is added (TC-9.29, TC-9.30). Sprint 1 TC-1.3 ("exactly /api/health") cannot literally pass at Sprint 9 because Sprints 2, 3, 4 and 7 add routes and none amended it, and it depends on the filesystem; that test is stale for later sprints and sits outside Sprint 9 Touches. Tests that enumerate routes (e.g. Sprint 7 TC-7.45) must run with `frontend/out` absent or account for the `/` mount. No other edit to `app/main.py`.
 - **D7** DECISION (user, 2026-10-10, answers Q1) A root `.dockerignore` (`**/node_modules`, `**/.next`, `**/.venv`, `**/__pycache__`, root-only `db/`) is in Sprint 9 Touches; `backend/db/` (Python package) is not excluded.
+- **D8** DECISION (user, 2026-10-14) Non-root container as a user-approved v1 hardening (resolves the Principle I scope question; no PRD FR number, no new requirement number introduced; traces to FR-9.1, FR-9.2, FR-9.3 and Sprint 1 FR-1.10, FR-1.11). Image user `app` (`APP_UID`/`APP_GID`, default 1000). `start_mac.sh` creates `db/` as the invoking user and passes `--user "$(id -u):$(id -g)"` only on Linux; Docker Desktop and Windows PowerShell pass none. The Windows variant is verified statically only (A6).
 
 ## 10. Coverage
 
