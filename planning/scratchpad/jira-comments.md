@@ -1176,3 +1176,268 @@ Decision: TypeScript added (typescript, @types/*, tsconfig.json) because spec fi
 - Test updates: new components/watchlist/__tests__/stale-and-a11y.test.tsx (3 tests; the two stale tests fail without the fix). Evidence: vitest 37 passed, lint clean, `npm run build` ok (static export).
 - Left as-is: N4 StrictMode double EventSource (dev-only; effect already has full cleanup, first source closed at once; a module singleton would be hackier and risk NFR-5.4 tests); N5 watchlist-notice persistence (spec FR-5.18/5.19 pin when it shows, silent on dismissal; it already clears on the next add/remove, changing it is a behaviour change); N8 history copy per event (fine at v1 scale; revisit in Sprint 6 charts).
 - Backlog for sprintkit-sync (not this PR): Touches amendments (tsconfig.json, removed jsconfig.json/page.js/page.module.css); Tailwind/daisyUI/dark-theme/12-column/contrast design conformance; layout.js title (outside Touches); npm audit dev-only findings; TC-5.23 manual 768px visual check (human glance advised).
+
+## Sprint 3/4/6 key decisions published to Jira (2026-10-15, sprintkit-jira scope comments)
+The import-path decision S3-D10 also covers Sprint 4 D6, Sprint 7 D16/D17 and Sprint 10 (one comment on TS-16). Entries are appended; Jira comment text carries the same sections.
+
+## S3-D10 | TS-16 | software-engineer | 2026-10-15
+Title: Backend modules imported from the backend root (trading.validation)
+Decided by: user-confirmed, confirmed by the user on 2026-10-14
+Supersedes: none
+Posted: 10121 on TS-16 (2026-10-15)
+
+Context
+Sprint 3 spec pinned backend.trading.validation but the repo imports from the backend/ root; PR #17 blocker B1.
+
+Decision
+Pinned import path is `from trading.validation import TradeRejectedError`; same change applied to Sprint 4, 7 and 10 specs.
+
+Example
+Sprint 7 chat executor and the trade route catch one TradeRejectedError class.
+
+Why
+A backend. alias loads a second module object and creates two exception classes (silent except misses) and duplicate cache singletons.
+
+Rejected
+Keeping the backend. prefix. No other option recorded.
+
+Impact
+Sprint 3 FR-3.17, AC-3.21, TC-3.32, TC-3.35; Sprint 4 D6; Sprint 7 D16/D17; Sprint 10 text.
+
+Dependencies
+US-8 (TS-16) shared validation; Sprint 7 US-40; Sprint 4 US-3/US-4/US-26.
+
+---
+
+## S3-D12 | TS-16 | software-engineer | 2026-10-15
+Title: Float-dust full-sell tolerance (1e-9, both directions)
+Decided by: agent, assumption, not yet confirmed by the user (user approved publishing)
+Supersedes: none
+Posted: 10122 on TS-16 (2026-10-15)
+
+Context
+0.7 + 0.1 = 0.7999999999999999 made a sell of 0.8 fail; dust could also remain after a full sell.
+
+Decision
+validate_trade rejects only quantity > held + 1e-9; position deleted when remaining <= 1e-9; real oversell (+1e-6) still rejected.
+
+Example
+Hold 0.7+0.1, sell 0.8 succeeds and deletes the position.
+
+Why
+Without tolerance valid full sells failed or left dust, breaking FR-10.
+
+Rejected
+Exact equality (literal == 0). No other option recorded.
+
+Impact
+Sprint 3 FR-3.10, D12; test_float_dust_*, test_dust_tolerance_does_not_allow_real_oversell.
+
+Dependencies
+US-8 shared validation path; Sprint 7 US-40 inherits it.
+
+---
+
+## S3-D11 | TS-16 | software-engineer | 2026-10-15
+Title: Numeric-string quantity stays rejected (JSON numbers only)
+Decided by: agent, assumption, not yet confirmed by the user (user approved publishing)
+Supersedes: none
+Posted: 10123 on TS-16 (2026-10-15)
+
+Context
+The trade route reads the JSON body by hand; a quantity sent as a string such as "10" had to be accepted or rejected.
+
+Decision
+Rejected with 400 `Quantity must be greater than 0`; only JSON numbers accepted (audit F1).
+
+Example
+Body quantity "10" returns 400; quantity 10 succeeds.
+
+Why
+Audit finding F1: one pinned 400 for every malformed quantity.
+
+Rejected
+None recorded.
+
+Impact
+Sprint 3 EC-3.17, D11, TC-3.31.
+
+Dependencies
+US-8 (TS-16), US-6 (TS-14); shared validation path used by Sprint 7.
+
+---
+
+## S4-N2 | TS-20 | software-engineer | 2026-10-15
+Title: _resolve_provider precedence: provider= > app.state > set_provider() global
+Decided by: agent, assumption, not yet confirmed by the user (user approved publishing)
+Supersedes: none
+Posted: 10124 on TS-20 (2026-10-15)
+
+Context
+add_ticker/remove_ticker need the active provider; the one-line main.py exception forbids a lifespan edit.
+
+Decision
+Precedence is explicit provider= keyword, then app.state.market_data_provider, then set_provider() global; signature unchanged.
+
+Example
+provider=fake wins even if app.state is set.
+
+Why
+Callers and tests can override explicitly while routes use app.state.
+
+Rejected
+None recorded.
+
+Impact
+Sprint 4 watchlist service/routes (US-4, US-26); tests updated.
+
+Dependencies
+Sprint 7 chat route must resolve the provider the same way.
+
+---
+
+## S4-N1 | TS-20 | software-engineer | 2026-10-15
+Title: add_ticker re-checks membership after track() (add/remove race fix)
+Decided by: agent, assumption, not yet confirmed by the user (user approved publishing)
+Supersedes: none
+Posted: 10125 on TS-20 (2026-10-15)
+
+Context
+An add racing a remove could leave an orphan tracked ticker.
+
+Decision
+add_ticker re-checks watchlist/position membership after track() and untracks if neither exists; remove_ticker logs untrack failures.
+
+Example
+Add and remove of the same ticker overlap: the re-check untracks it unless a position exists.
+
+Why
+Without it the provider kept tracking a ticker nobody held or watched.
+
+Rejected
+None recorded.
+
+Impact
+Sprint 4 US-4 (TS-20), US-26 (TS-21); race tests added.
+
+Dependencies
+S4-N2; US-26 EC-7.
+
+---
+
+## S4-HTTP | TS-19 | software-engineer | 2026-10-15
+Title: Massive HTTP via injectable stdlib urllib (no new runtime dependency)
+Decided by: agent, assumption, not yet confirmed by the user (user approved publishing)
+Supersedes: none
+Posted: 10126 on TS-19 (2026-10-15)
+
+Context
+The Massive client needs HTTP; httpx2 is dev-only.
+
+Decision
+Injectable async http_get, default stdlib urllib in a worker thread; tests inject a fake.
+
+Example
+Tests pass a fake http_get; production uses urllib.
+
+Why
+Avoids a new runtime dependency.
+
+Rejected
+httpx2 at runtime (dev-only dependency).
+
+Impact
+Sprint 4 client.py for US-3 (TS-19); review item N5 (endpoints unpinned) left as-is.
+
+Dependencies
+Sprint 1 market-data interface US-36; shared cache of Sprint 2.
+
+---
+
+## S6-D12 | TS-24 | technical-product-manager | 2026-10-15
+Title: Sprint 6 adopts Tailwind CSS 4 and daisyUI 5
+Decided by: user-confirmed, confirmed by the user on 2026-10-15
+Supersedes: none
+Posted: 10127 on TS-24 (2026-10-15)
+
+Context
+planning/ux/ is written in Tailwind/daisyUI vocabulary but Sprint 5 shipped CSS modules (white page, Create Next App title).
+
+Decision
+Tailwind 4 + daisyUI 5 for all new components and shell: dark terminal theme, 12-column shell, contrast check; globals.css, layout.js, tailwind/postcss config added to Touches; accent and pinned strip approved under it.
+
+Example
+layout.js sets data-theme="terminal"; components use bg-base-200, btn, table-xs.
+
+Why
+The design assumes Tailwind/daisyUI.
+
+Rejected
+One *.module.css per component directory (superseded).
+
+Impact
+Sprint 6 FR-6.31 to FR-6.38, TC-6.34, TC-6.43 to TC-6.49; sprint.md Touches.
+
+Dependencies
+Sprint 5 components unchanged (D14, D18); Sprint 8 chat dock.
+
+---
+
+## S6-D21 | TS-28 | technical-product-manager | 2026-10-15
+Title: Disclaimer is a strip pinned to the viewport bottom
+Decided by: user-confirmed, confirmed by the user on 2026-10-15
+Supersedes: none
+Posted: 10128 on TS-28 (2026-10-15)
+
+Context
+US-16b placement of the disclaimer; audit finding S6-F1.
+
+Decision
+Disclaimer footer is fixed bottom-0 inset-x-0 z-10; shell reserves pb-14; static, non-dismissible, no overlay or modal.
+
+Example
+At scroll end the trade bar sits above the strip.
+
+Why
+UXD-3/UXD-16 pin the strip; always visible without blocking trading.
+
+Rejected
+None recorded.
+
+Impact
+Sprint 6 FR-6.30, FR-6.35, NFR-6.3; TC-6.26, TC-6.54, TC-6.36.
+
+Dependencies
+S6-D12; US-15 trade bar.
+
+---
+
+## S6-D17 | TS-26 | technical-product-manager | 2026-10-15
+Title: No avg_cost fallback for a position without a cached quote
+Decided by: user-confirmed, confirmed by the user on 2026-10-15
+Supersedes: none
+Posted: 10129 on TS-26 (2026-10-15)
+
+Context
+Backend omits price/P&L when no quote is cached; the user's 2026-10-14 intent was an avg_cost fallback not in the PRD.
+
+Decision
+Show dashes for price, P&L and % change, no heatmap tile (FR-6.41); client never substitutes avg_cost; fallback goes to a separate PRD / Sprint 3 amendment.
+
+Example
+10 XYZ at 100.00 with no quote: row shows 10, 100.00, then three dashes.
+
+Why
+Not traceable to a PRD requirement (Constitution Principle I).
+
+Rejected
+avg_cost fallback in the client.
+
+Impact
+Sprint 6 FR-6.41, EC-6.30, A20, TC-6.51; US-14, US-13.
+
+Dependencies
+Sprint 3 GET /api/portfolio shape; later PRD amendment would replace FR-6.41.
+
+---
+

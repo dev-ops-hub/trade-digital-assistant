@@ -1,23 +1,24 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 5 synced (DONE); PRs #22 (fixes) and #23 (sync) awaiting merge
-**Resume with:** `/sprintkit-plan track:default` (revise sprint-6 spec for Tailwind/daisyUI), then `/sprintkit-loop track:default sprint:6`
+**Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
+**Active skill:** sprintkit-loop (between sprints)  **Step:** Jira/Confluence catch-up done; PR to main pending merge
+**Resume with:** `/sprintkit-loop track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 5 merged by the user (PR #21, e8b1f4c) BUT main contains only cycle-1 code: the cycle-2 fix commit 70528d1 (stale-response guards, dot aria, vitest.config.mts, 3 tests) and report commit 8eedb05 are still only on origin/sprint-5-TS-frontend-watchlist-header (not in main). Follow-up PR #22 (branch sprint-5-review-fixes: cherry-picks of 70528d1 and 8eedb05 onto main, no session changes) opened; sync PR #23 opened.
-- Sync on sprintkit/default: Sprint 5 [DONE], points 7/3, backlog updated, Sprint 6 Touches widened for Tailwind/daisyUI (user decision 2026-10-15).
-- Jira: TS-22/TS-23 points set and Done. Confluence: four Sprint 5 report pages created (iteration-2 content).
-- Cleanup sprint deferred again (15 unchecked Improvements).
-- Waiting on: user merges PR #22 and #23; then revise/audit sprint-6 spec (Tailwind/daisyUI), then Sprint 6 loop. Sprint 7 can run any time.
+- Sprint 6 spec APPROVED (audit round 3 PASS). Jira/Confluence catch-up (docs,comments) DONE 2026-10-15: plan + specs 3,4,6,7,9,10 updated; 9 key decision comments posted (ids 10121-10129; Sprint 3/4 agent decisions 10121-10126 are marked 'agent, not confirmed by user'; S4-N1/N2/HTTP comments partly inferred).
+- PR sprintkit/default -> main opened for the approved spec/plan/mapping; Sprint 6 implementer reads main, so it must merge before `/sprintkit-loop sprint:6`.
+- User said do NOT start Sprint 7 yet.
+- Open user items: run Sprint 6 after the PR merges; when to run Sprint 7; cleanup sprint (15 unchecked Improvements, deferred); TC-5.23 768px glance; optional widen-Touches for Sprint 5 static-export test.
+- Waiting on: user merge of the PR, then `/sprintkit-loop track:default sprint:6`.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
 - 2026-10-15 user: Sprint 6 adopts Tailwind/daisyUI (Touches widened); cleanup sprint deferred again.
+- 2026-10-15 user: Sprint 6 Q1 keep as-is, Q2 leave Sprint 5 untouched, Q3 keep Geist.
 - A3-A6 Sprint 3 spec assumptions confirmed by user 2026-10-09.
 - S3-F10: missing/non-numeric quantity -> 400 with pinned A6 message (US-6-2).
 - S3-F7: one-line `app.include_router(portfolio_router)` in `app/main.py` allowed as sole exception to Sprint 2 ownership (US-6-3).
@@ -39,3 +40,11 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-14 alex: sprintkit-sync sprint:4: Sprint 4 DONE, Jira/Confluence pushed, backlog updated.
 - 2026-10-14 alex: sprintkit-loop sprint:5 started; implementer dispatched.
 - 2026-10-15 alex: sprintkit-sync sprint:5: Sprint 5 DONE; found cycle-2 fixes missing from main; Jira/Confluence pushed.
+- 2026-10-15 alex: sprint-6 spec revised for Tailwind/daisyUI; audit dispatched; Q1-Q3 answered.
+- 2026-10-15 alex: sprint-6 spec audit round 1 REVISE; user answered F1/F8/F9; TPM revision dispatched.
+- 2026-10-15 alex: sprint-6 spec revised (round 1 closed); audit round 2 dispatched.
+- 2026-10-15 alex: sprint-6 spec audit round 2 PASS; polish pass dispatched.
+- 2026-10-15 alex: sprint-6 spec polish done; audit round 3 dispatched; sprint.md Touches note synced.
+- 2026-10-15 alex: Sprint 6 spec audit round 3 PASS; spec approved.
+- 2026-10-15 alex: user approved docs,comments catch-up to Jira/Confluence; agent dispatched.
+- 2026-10-15 alex: Jira/Confluence docs,comments catch-up done; stale Sprint 6 Touches-note wording fixed.
