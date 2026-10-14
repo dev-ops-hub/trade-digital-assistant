@@ -227,24 +227,26 @@
 
 ---
 
-## Sprint 3 — Portfolio & Trading Engine (Days 5–7.5) [NOT STARTED]
+## Sprint 3 — Portfolio & Trading Engine (Days 5–7.5) [DONE]
 
 **Goal:** Implement the trade-execution/validation engine and portfolio endpoints — the single shared validation path (Constitution Principle II) that Sprint 7's AI chat will later reuse, not duplicate.
 
 **Dependencies:** Sprint 2
 **Touches:** `backend/portfolio/**`, `backend/trading/**`, `app/main.py`
-**Touches note:** `app/main.py`: exactly one line, `app.include_router(portfolio_router)`, user-approved 2026-10-09 as the only exception to Sprint 2's main.py ownership.
+**Touches note:** `app/main.py`: one `app.include_router(portfolio_router)` line plus its import line (wording corrected after Sprint 3 review), user-approved 2026-10-09 as the only exception to Sprint 2's main.py ownership.
 **Spec:** `planning/specs/sprint-3.md` (written in Step 10)
 
 ### US-6 — Buy/Sell Market Orders
 
 *Epic: EP-2. As a trader, I want to buy or sell shares instantly at the current market price so I can practice without friction.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] `POST /api/portfolio/trade` fills instantly at the ticker's current cached price, no fees, no confirmation
-- [ ] Buy with exactly enough cash succeeds, resulting cash_balance = 0.0 (EC-2)
-- [ ] Fractional-share quantities accepted (EC-4)
-- [ ] `GET /api/portfolio` returns current positions, cash balance, total portfolio value, and unrealized P&L per position (`(current_price - avg_cost) * quantity`)
+- [x] `POST /api/portfolio/trade` fills instantly at the ticker's current cached price, no fees, no confirmation
+- [x] Buy with exactly enough cash succeeds, resulting cash_balance = 0.0 (EC-2)
+- [x] Fractional-share quantities accepted (EC-4)
+- [x] `GET /api/portfolio` returns current positions, cash balance, total portfolio value, and unrealized P&L per position (`(current_price - avg_cost) * quantity`)
 
 **Functional requirements**
 
@@ -259,10 +261,12 @@
 
 *Epic: EP-2. As a trader, I want my average cost basis to update correctly on each buy so my unrealized P&L is accurate.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Buy into existing position: `avg_cost = (old_avg*old_qty + fill*buy_qty)/(old_qty+buy_qty)` exactly
-- [ ] Buy with no existing position sets `avg_cost` to fill price directly
-- [ ] Sell leaves remaining position's `avg_cost` bit-for-bit unchanged
+- [x] Buy into existing position: `avg_cost = (old_avg*old_qty + fill*buy_qty)/(old_qty+buy_qty)` exactly
+- [x] Buy with no existing position sets `avg_cost` to fill price directly
+- [x] Sell leaves remaining position's `avg_cost` bit-for-bit unchanged
 
 **Functional requirements**
 
@@ -277,13 +281,15 @@
 
 *Epic: EP-2. As a trader, I want to be blocked from selling more than I own or buying with insufficient cash so my simulated portfolio behaves realistically. **This story builds Constitution Principle II's load-bearing shared validation function — Sprint 7 reuses it, never duplicates it.***
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] Sell qty > held qty → 400 `{"error": ...}`, identical for trade-bar and (future) LLM-issued trades
-- [ ] Sell qty == held qty succeeds, position deleted (not zeroed) at qty=0, next buy is a fresh INSERT (FR-10, EC-1, EC-5)
-- [ ] Validation failure (insufficient cash, over-sell, unknown ticker) → 400 `{"error": ...}`, no partial state change
-- [ ] **No-short-sell/no-overspend logic built as one reusable function/module, invoked identically by the manual endpoint and any future AI-initiated trade path — not duplicated per caller**
-- [ ] Each trade commits as a single atomic DB transaction (cash, position, trade-history, snapshot together) — no partial trade ever observable
-- [ ] `execute_trade` reports a validation failure to its caller through a dedicated typed exception that carries the exact `validate_trade` message, so a caller (the route now, Sprint 7's chat executor later) can tell a rejected trade from an unexpected error (user decision 2026-10-10)
+- [x] Sell qty > held qty → 400 `{"error": ...}`, identical for trade-bar and (future) LLM-issued trades
+- [x] Sell qty == held qty succeeds, position deleted (not zeroed) at qty=0, next buy is a fresh INSERT (FR-10, EC-1, EC-5)
+- [x] Validation failure (insufficient cash, over-sell, unknown ticker) → 400 `{"error": ...}`, no partial state change
+- [x] **No-short-sell/no-overspend logic built as one reusable function/module, invoked identically by the manual endpoint and any future AI-initiated trade path — not duplicated per caller**
+- [x] Each trade commits as a single atomic DB transaction (cash, position, trade-history, snapshot together) — no partial trade ever observable
+- [x] `execute_trade` reports a validation failure to its caller through a dedicated typed exception that carries the exact `validate_trade` message, so a caller (the route now, Sprint 7's chat executor later) can tell a rejected trade from an unexpected error (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -300,10 +306,12 @@
 
 *Epic: EP-2. As a trader, I want my total portfolio value recorded over time so I can see a P&L chart later (Sprint 6).*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] `GET /api/portfolio/history` returns `portfolio_snapshots`
-- [ ] Background task writes a snapshot every 30s, plus immediately after every trade
-- [ ] No pruning/retention — unbounded growth accepted
+- [x] `GET /api/portfolio/history` returns `portfolio_snapshots`
+- [x] Background task writes a snapshot every 30s, plus immediately after every trade
+- [x] No pruning/retention — unbounded growth accepted
 
 **Functional requirements**
 
@@ -323,10 +331,12 @@
 
 *Epic: EP-2. As a trader, I want my trades to commit reliably so I never see a half-applied trade. **Scope narrowed by user decision 2026-10-09: this story covers DB-commit atomicity only — the full container-restart durability test is deferred to Sprint 10 (US-33).***
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Each trade execution (cash debit/credit, position upsert/delete, trade-history append, snapshot write) commits as a single atomic DB transaction
-- [ ] No partially applied trade is ever observable, even mid-transaction
-- [ ] Explicitly out of scope here: full container-restart E2E check (Sprint 10, US-33)
+- [x] Each trade execution (cash debit/credit, position upsert/delete, trade-history append, snapshot write) commits as a single atomic DB transaction
+- [x] No partially applied trade is ever observable, even mid-transaction
+- [x] Explicitly out of scope here: full container-restart E2E check (Sprint 10, US-33)
 
 **Functional requirements**
 
@@ -1073,9 +1083,9 @@
 
 | Sprint | Days | Depends on | Focus | Key Output | Status |
 |--------|------|-----------|-------|------------|--------|
-| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Not Started |
+| 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Done |
 | 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Done |
-| 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Not Started |
+| 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Done |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
@@ -1113,12 +1123,12 @@ This section collects non-blocking feedback from sprint reviews. Questions need 
 ### Plan findings
 Defects in the plan, not the code. Each names the sprint it will break and must be resolved **before that sprint starts** — these do not wait for a cleanup sprint.
 
-_None yet._
+- [ ] **(raised in Sprint 3 → affects Sprint 7)** `planning/specs/sprint-7.md` TC-7.44 references `backend.watchlist.service` (Sprint 4 module), the same `backend.` import-alias problem resolved for `trading.validation` in Sprint 3 (user-approved amendment 2026-10-14: the repo imports from the `backend/` root, and a `backend.` alias creates a second module copy). Fix the path in the spec before Sprint 7 starts.
 
 ### Questions
 Items needing human judgment. Answer inline by replacing the `_awaiting answer_` text, then check the box.
 
-_None yet._
+- [ ] **(Sprint 3)** What should `GET /api/portfolio` and snapshots do for a held position whose ticker has no cached quote? Sprint 3 deferred the policy to Sprint 4. — _awaiting answer_
 
 ### Improvements
 Concrete items with clear implementation direction. Will be triaged into a cleanup sprint periodically.
@@ -1129,3 +1139,5 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 2)** `backend/stream/routes.py::stream_prices` (the `@router.get`-decorated function itself) has no test that positively asserts `/api/stream/prices` is registered and returns `text/event-stream` — `test_health.py`'s route-listing test only exempts it from a forbidden-prefix list, it never asserts the route exists. Add a cheap test using a bounded read from httpx2's `.stream()` context manager (a few chunks, not unbounded) to close this gap.
 - [ ] **(Sprint 2)** `test_market_data_factory.py`'s TC-2.22 (`test_resolution_not_reevaluated_per_call`) is tautological as written — it never calls `get_market_data_provider()` a second time, so it cannot fail regardless of correctness. Rewrite it to actually call the factory twice (once before, once after mutating `os.environ`) and assert the same provider instance is returned.
 - [ ] **(Sprint 2)** EC-2.2's second clause (an uncurated, later-`track()`-ed ticker is treated as a correlation singleton) is implemented correctly but has no dedicated test — `test_gbm_engine.py`/`test_simulator_provider.py` only cover the random-seed-price half of EC-2.2. Add an assertion for the singleton-correlation behavior.
+- [ ] **(Sprint 3)** `stop_snapshot_task` in `backend/portfolio/snapshots.py` exists but is not wired to app shutdown (Sprint 3 could not edit `app/main.py` beyond the router line; teardown currently relies on event-loop teardown, spec D4). Wire it to a shutdown hook in whichever later sprint owns `app/main.py`.
+- [ ] **(Sprint 3)** TC-3.22 timing-adjacent tests (snapshot loop vs open transaction, 0.05s busy timeout) and TC-3.21 threads that may not truly race could flake on slow CI. Revisit during Sprint 10's backend suite (US-30).
