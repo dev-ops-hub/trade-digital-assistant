@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, type MouseEvent } from "react";
+import { useSelectedTicker } from "../chart/SelectedTickerProvider";
 import type { FlashState, StreamQuote } from "./PriceStreamProvider";
 import { formatChangePct, formatPrice, NO_VALUE } from "./format";
 import Sparkline from "./Sparkline";
@@ -15,12 +16,20 @@ interface Props {
 }
 
 const NO_POINTS: number[] = [];
+const SELECTED_ACCENT = "bg-primary/15 border-l-2 border-primary";
 
 function WatchlistRow({ ticker, quote, history, baseline, flash, busy, onRemove }: Props) {
+  const { selected, select } = useSelectedTicker();
+  const isSelected = selected === ticker;
   const priceText = quote ? formatPrice(quote.price) : NO_VALUE;
   const changeText = quote && baseline !== undefined ? formatChangePct(quote.price, baseline) : NO_VALUE;
   return (
-    <li className={styles.row} data-testid={`watchlist-row-${ticker}`}>
+    <li
+      className={isSelected ? `${styles.row} ${SELECTED_ACCENT}` : styles.row}
+      data-testid={`watchlist-row-${ticker}`}
+      data-selected={isSelected ? "true" : "false"}
+      onClick={() => select(ticker)}
+    >
       <span className={styles.symbol}>{ticker}</span>
       <span
         key={flash?.count ?? 0}
@@ -42,7 +51,10 @@ function WatchlistRow({ ticker, quote, history, baseline, flash, busy, onRemove 
         data-testid={`watchlist-remove-${ticker}`}
         aria-label={`Remove ${ticker} from watchlist`}
         disabled={busy}
-        onClick={() => onRemove(ticker)}
+        onClick={(event: MouseEvent) => {
+          event.stopPropagation();
+          onRemove(ticker);
+        }}
       >
         <span aria-hidden="true">&times;</span>
       </button>
