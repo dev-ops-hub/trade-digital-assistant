@@ -2,17 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** audit of revised sprint-6 spec in progress
+**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** sprint-6 spec revise round 1 in progress (author closing audit findings S6-F1..F13)
 **Resume with:** `/sprintkit-plan track:default` (finish sprint-6 spec audit), then `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- PRs #22 (Sprint 5 fixes) and #23 (Sprint 5 sync) opened; user to merge. User said do NOT start Sprint 7 yet.
-- Sprint 6 spec (planning/specs/sprint-6.md) revised by technical-product-manager for Tailwind/daisyUI (coverage checker OK; status NOT approved). product-auditor dispatched to re-audit.
-- User answers 2026-10-15: Q1 keep Sprint 6 as-is (no avg_cost fallback; no-quote shows a dash, FR-6.41; avg_cost fallback to be handled later via a separate PRD/Sprint 3 amendment); Q2 leave Sprint 5 components untouched (no Touches widening); Q3 keep Geist. These still need to be recorded in the spec (§9 Q1-Q3 resolved) by the spec author after the audit.
-- Waiting on: auditor findings; then TPM Revise to close findings + record Q1-Q3, re-audit until PASS.
+- PRs #22 and #23 merged (Sprint 5 fixes + sync); sprintkit/default merged with main. User said do NOT start Sprint 7 yet.
+- Sprint 6 spec audit round 1: REVISE (S6-F1 P1 disclaimer pinned-vs-in-flow, S6-F2 P1 parallel `next build` race, plus P2/P3). User answers 2026-10-15: disclaimer = pinned bottom strip; selected-row accent approved; gate on PR #22 (satisfied); Q1 keep as-is (no avg_cost fallback), Q2 leave Sprint 5 untouched, Q3 keep Geist.
+- technical-product-manager dispatched (Revise, round 1 of 3) to close findings and record D17-D19.
+- Waiting on: TPM report; then product-auditor re-audit (round 2) until PASS or 3 rounds; then `/sprintkit-loop sprint:6`.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -40,3 +40,4 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-14 alex: sprintkit-loop sprint:5 started; implementer dispatched.
 - 2026-10-15 alex: sprintkit-sync sprint:5: Sprint 5 DONE; found cycle-2 fixes missing from main; Jira/Confluence pushed.
 - 2026-10-15 alex: sprint-6 spec revised for Tailwind/daisyUI; audit dispatched; Q1-Q3 answered.
+- 2026-10-15 alex: sprint-6 spec audit round 1 REVISE; user answered F1/F8/F9; TPM revision dispatched.
