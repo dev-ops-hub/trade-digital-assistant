@@ -227,6 +227,17 @@ class MassiveMarketDataProvider:
         if status == 429:
             raise RateLimited(f"Massive lookup for {ticker} was rate-limited")
         if status != 200 or not isinstance(body, dict):
+            # Same outcome for the caller (unresolved), but log the real cause (N3).
+            if status in (401, 403):
+                logger.warning("Massive lookup for %s rejected the API key (HTTP %s)", ticker, status)
+            elif status == 0:
+                logger.warning("Massive lookup for %s failed at the network level", ticker)
+            elif status >= 500:
+                logger.warning("Massive lookup for %s hit a server error (HTTP %s)", ticker, status)
+            elif status == 404:
+                logger.info("Massive lookup for %s: ticker not found (HTTP 404)", ticker)
+            else:
+                logger.warning("Massive lookup for %s returned unexpected HTTP %s", ticker, status)
             return QuoteResult(resolved=False)
         item = body.get("ticker")
         if not isinstance(item, dict):

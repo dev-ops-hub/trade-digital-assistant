@@ -128,3 +128,42 @@ def test_tier_intervals():
     assert poll_interval_for_tier("5") == 5.0
     assert poll_interval_for_tier("0.5") == 2.0
     assert poll_interval_for_tier("99") == 15.0
+
+
+@pytest.mark.asyncio
+async def test_poll_loop_survives_exception(cache):
+    http = FakeHttp()
+    calls = {"n": 0}
+
+    def responder(url, params):
+        calls["n"] += 1
+        if calls["n"] == 2:  # first poll cycle (call 1 is the auth check)
+            raise RuntimeError("boom")
+        return 200, {"tickers": [snapshot_item("AAPL", 10.0)]}
+
+    http.responder = responder
+    p = make(cache, http)
+    p._interval = 0.01
+    p.track("AAPL")
+    await p.start()
+    try:
+        for _ in range(100):
+            if cache.get("AAPL") is not None:
+                break
+            await asyncio.sleep(0.02)
+        assert cache.get("AAPL") is not None
+        assert not p._task.done()
+    finally:
+        await p.stop()
+
+
+@pytest.mark.asyncio
+async def test_lookup_logs_real_cause_but_stays_unresolved(cache, caplog):
+    http = FakeHttp()
+    p = make(cache, http)
+    for status, needle in ((401, "rejected the API key"), (503, "server error"), (0, "network level")):
+        http.responder = lambda u, q, s=status: (s, None)
+        caplog.clear()
+        with caplog.at_level("INFO"):
+            assert (await p._lookup("AAPL")).resolved is False
+        assert needle in caplog.text

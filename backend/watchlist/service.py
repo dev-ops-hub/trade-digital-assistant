@@ -53,13 +53,13 @@ def set_provider(provider: MarketDataProvider) -> None:
 
 
 def _resolve_provider(provider: MarketDataProvider | None) -> MarketDataProvider:
-    p = provider or _provider
+    # Precedence: explicit argument, then the app's lifespan-built provider (the
+    # live source of truth; avoids a stale module-global), then set_provider().
+    p = provider
     if p is None:
-        # Fresh process, no route has registered one yet (e.g. Sprint 7 chat calling
-        # add_ticker(user_id, ticker)): use the app's lifespan-built provider.
         from app.main import app
 
-        p = getattr(app.state, "market_data_provider", None)
+        p = getattr(app.state, "market_data_provider", None) or _provider
     if p is None:
         raise RuntimeError("No market-data provider available; call watchlist.service.set_provider()")
     return p
@@ -143,6 +143,19 @@ def _delete_sync(user_id: str, ticker: str) -> bool | None:
         conn.close()
 
 
+def _still_needed_sync(user_id: str, ticker: str) -> bool:
+    """True if the ticker is on the watchlist or has an open position."""
+    conn = get_connection()
+    try:
+        return conn.execute(
+            "SELECT 1 FROM watchlist WHERE user_id = ? AND ticker = ? "
+            "UNION SELECT 1 FROM positions WHERE user_id = ? AND ticker = ?",
+            (user_id, ticker, user_id, ticker),
+        ).fetchone() is not None
+    finally:
+        conn.close()
+
+
 async def add_ticker(
     user_id: str, ticker: str, provider: MarketDataProvider | None = None
 ) -> WatchlistResult:
@@ -171,6 +184,14 @@ async def add_ticker(
         p.track(symbol)  # simulator seeds uncurated tickers here (FR-4.7)
     except Exception:
         logger.exception("track(%s) failed after the watchlist row was committed", symbol)
+    else:
+        # Close the add/remove race: a remove_ticker committed between the insert and
+        # track() would have found nothing to untrack, leaving an orphan tracked ticker.
+        try:
+            if not await asyncio.to_thread(_still_needed_sync, user_id, symbol):
+                p.untrack(symbol)
+        except Exception:
+            logger.exception("post-track membership re-check for %s failed", symbol)
     return WatchlistResult("added" if inserted else "already_present", symbol)
 
 
@@ -183,7 +204,11 @@ async def remove_ticker(
     if held is None:
         raise WatchlistNotFoundError(symbol)
     if not held:
-        p.untrack(symbol)  # position-only tickers stay tracked (FR-4.12)
+        try:
+            p.untrack(symbol)  # position-only tickers stay tracked (FR-4.12)
+        except Exception:
+            # The row is already deleted and committed: do not false-500 (mirrors track()).
+            logger.exception("untrack(%s) failed after the watchlist row was deleted", symbol)
     return WatchlistResult("removed", symbol)
 
 

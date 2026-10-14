@@ -1152,3 +1152,12 @@ Decision (user-approved 2026-10-14): specs amended `backend.X` -> `X` (backend-r
 Decision: Massive HTTP is a small injectable async `http_get` (default stdlib urllib in a worker thread) so no new runtime dependency is added (httpx2 is dev-only); tests inject a fake.
 Decision: `add_ticker`/`remove_ticker` keep the pinned positional signature and gain an optional `provider=` keyword; the active provider is otherwise taken from a module-level `set_provider()` that the watchlist routes call from `request.app.state` (the one-line main.py exception forbids a lifespan edit). Sprint 7's chat route must do the same.
 Decision: the placeholder `_NotImplementedProvider` is removed from factory.py; TC-1.13 in test_market_data_factory.py and the TC-1.3 forbidden-prefix list in test_health.py updated (same pattern as Sprints 2/3).
+
+## Sprint 4 review iteration 1 fixes (PR #19, 2026-10-14)
+- [TS-19, TS-20, TS-21] author: software-engineer. Blocker B1 fixed: TC-4.10 restored to its spec steps (position + total_value via GET /api/portfolio unchanged); dedicated test_tc_4_11_position_only_ticker_stays_tracked added per spec (position row, no watchlist row, tracked set keeps AAPL), plus a remove_ticker-driven variant.
+- [TS-20, TS-21] author: software-engineer. Issue fixed (N1): add/remove race left an orphan tracked ticker. add_ticker now re-checks watchlist/position membership after track() and untracks if neither exists; untrack failures in remove_ticker are logged, not raised (mirrors track()). Tests added incl. position-held race.
+- [TS-20] author: software-engineer. Decision (N2): _resolve_provider precedence is explicit provider= > app.state.market_data_provider > set_provider() global; signature unchanged. Test fixtures set app.state too (monkeypatched).
+- [TS-19] author: software-engineer. Decision (N3): _lookup logs the real cause (401/403, network, 5xx, 404, other) while the user-facing text and unresolved result are unchanged; no new behavior.
+- [TS-19, TS-20] author: software-engineer. Test updates (N4): TC-4.14 IntegrityError branch forced (pre-check patched); InvalidApiKey through app lifespan; poll loop survives an exception; factory seeds tracked set from watchlist + positions.
+- Left as-is: N5 (Massive endpoints unpinned, verified against fakes only); N6 (position-only tickers not tracked in Massive mode at runtime, sold-to-zero never untracked) is a sprint.md plan finding, not this PR. N7: Sprint-7 D16/D17 moved above Coverage heading.
+- Test evidence: backend 155 passed, 7 skipped.

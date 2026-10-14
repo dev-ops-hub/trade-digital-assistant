@@ -19,16 +19,21 @@ from watchlist import service
 
 @pytest.fixture
 def db_file(monkeypatch):
+    return _make_db(monkeypatch, clear_watchlist=True)
+
+
+def _make_db(monkeypatch, clear_watchlist):
     path = os.path.join(tempfile.mkdtemp(), "test.db")
     monkeypatch.setenv("DB_PATH", path)
     import db.connection as connection_module
 
     monkeypatch.setattr(connection_module, "DB_PATH", path)
     init_db(path)
-    conn = get_connection()
-    with conn:
-        conn.execute("DELETE FROM watchlist")
-    conn.close()
+    if clear_watchlist:
+        conn = get_connection()
+        with conn:
+            conn.execute("DELETE FROM watchlist")
+        conn.close()
     return path
 
 
@@ -41,9 +46,10 @@ def cache():
 
 
 @pytest.fixture
-def sim(cache):
+def sim(cache, monkeypatch):
     p = SimulatorMarketDataProvider(cache=cache, tickers=set())
     service.set_provider(p)
+    monkeypatch.setattr(app.state, "market_data_provider", p, raising=False)
     return p
 
 
@@ -65,9 +71,10 @@ def http():
 
 
 @pytest.fixture
-def massive(cache, http):
+def massive(cache, http, monkeypatch):
     p = MassiveMarketDataProvider(api_key="x", tier="free", cache=cache, http_get=http)
     service.set_provider(p)
+    monkeypatch.setattr(app.state, "market_data_provider", p, raising=False)
     return p
 
 
