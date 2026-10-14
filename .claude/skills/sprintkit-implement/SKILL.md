@@ -108,12 +108,12 @@ If the sprint has a `**Spec:**` line, read that spec too: it is the detailed con
 
 Before implementation starts, run this preflight for the target stories:
 
-1. **Story point estimation (required):** estimate each story's points before writing code. If points are missing in the sprint artifacts, add the estimate to the implementation notes and `planning/scratchpad/jira-comments.md` with author attribution.
+1. **Story point estimation (required):** estimate each story's points before writing code, using only this scale: `1, 3, 5, 7, 13` (1 = least complicated, 13 = most). Never use a value outside this scale (no 2, 8, 20, etc.). If points are missing in the sprint artifacts, add the estimate to the implementation notes and `planning/scratchpad/jira-comments.md` with author attribution. After estimation, if Jira is configured, invoke `sprintkit-jira` with `scope:points` to push the estimates to the corresponding Jira issues. The Jira story-point field is set via `editJiraIssue` with `additional_fields: {"Story Points": <N>}`.
 2. **Design source alignment:** follow published design artifacts as the source of truth:
    - Confluence pages when configured and available
    - Otherwise the repository design artifacts under `agent-docs/` and `planning/ux/`
    If implementation must deviate, log the reason as a decision with author attribution and consult `ux-designer` and/or `product-manager` first.
-3. **Status baseline:** initialize story status tracking as `todo` -> `in-progress` -> `in-review` -> `done` in the session file and implementation notes. Do not mark sprint completion in the Sprint file; `sprintkit-sync` owns that.
+3. **Status baseline:** initialize story status tracking as `todo` -> `in-progress` -> `in-review` -> `done` in the session file and implementation notes. Do not mark sprint completion in the Sprint file; `sprintkit-sync` owns that. After initializing status, if Jira is configured, invoke `sprintkit-jira` with `scope:status` to push the initial status (all `todo`) to the corresponding Jira issues. The status is pushed via `transitionJiraIssue` using the transition IDs from the project's workflow.
 
 ## Step 3: Study and Ask Questions
 
@@ -219,6 +219,8 @@ Publish test evidence in both places:
 
 If Jira is configured and approved, publish test evidence comments through `sprintkit-jira` (`scope:comments`).
 
+**Push status to Jira.** After implementing a story, update its local status to `in-progress` (if still working) or `in-review` (if ready for review). Then invoke `sprintkit-jira` with `scope:status` to push the updated status to the corresponding Jira issues.
+
 **Never modify the Sprint file.** Updating the sprint plan — marking ACs as done, changing sprint status — is not the implementer's job. That's handled by `sprintkit-sync` after review. Your job ends at code, tests, and commits.
 
 ## Step 5: Commit and Open a Pull Request
@@ -226,6 +228,23 @@ If Jira is configured and approved, publish test evidence comments through `spri
 Run the formatter before committing. Don't commit with failing tests.
 
 **Branch off the resolved base, not whatever happens to be checked out.** The current working tree may be sitting on a stale branch from a previous sprint. Before committing, make the feature branch explicitly from the up-to-date base:
+
+**Warn and get confirmation before switching branches.** Checking out `<base>` moves the working tree off the branch the user is on and can carry, conflict with, or strand uncommitted work. Before running any `git checkout`:
+
+1. Gather the facts: `git branch --show-current`, `git status --short`, and the commits on the current branch not on `<base>` (`git log --oneline <base>..HEAD`).
+2. Show a warning in this form, filled in:
+
+   ```
+   ⚠ About to switch branches
+     Current branch : <current>   (<n> uncommitted/untracked files, <m> commits not on <base>)
+     Will check out : <base>, pull, then create sprint-<N>-<short-slug>
+     Risk           : uncommitted changes may block the checkout or be left behind on <current>.
+   ```
+
+   If the working tree is dirty, list the files and say plainly that they will not be part of the new branch unless the user decides how to handle them (commit, stash, or carry over).
+3. Ask the user to confirm with `AskUserQuestion` (options: proceed, stash first then proceed, stay on the current branch and commit here, cancel). Do not run `git checkout` until they answer. If they cancel, stop and report where the work is.
+
+Skip the prompt only when already on `sprint-<N>-<short-slug>` (nothing to switch) or when running unattended under `sprintkit-autopilot`/`sprintkit-loop`, where the runner owns an isolated worktree. In that case still print the warning block to the log.
 
 ```bash
 git fetch origin
@@ -315,7 +334,7 @@ When the reviewer posts a PR review (via `/sprintkit-review`):
 - **After addressing feedback**: push updated commits and post a top-level PR comment summarizing what was changed and what was intentionally left as-is (with reasons). If clarification answers were needed, ensure they are logged with author attribution in `planning/scratchpad/jira-comments.md` for the next review iteration. This gives the reviewer a clear re-review starting point.
 - **Disagreements**: the PR comment thread is the right place to resolve them. If you think a requested change is wrong, explain why. The goal is a shared understanding, not compliance.
 
-Also update story status as feedback is resolved (`in-review` -> `done`) in session/implementation notes. If Jira is configured and approved, publish completion-status comments and decision updates through `sprintkit-jira` (`scope:comments`) with author attribution.
+Also update story status as feedback is resolved (`in-review` -> `done`) in session/implementation notes. If Jira is configured and approved, publish completion-status comments and decision updates through `sprintkit-jira` (`scope:comments,status`) with author attribution — the `status` scope transitions Jira issues to match the updated local status.
 
 Don't close a review cycle by simply pushing more code with no explanation. Always tell the reviewer what changed and why.
 

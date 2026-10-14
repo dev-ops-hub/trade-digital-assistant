@@ -3,14 +3,23 @@ sprint: 1
 track: default
 review_iteration: 2
 generated_at: 2026-10-10
-PR: "#7"
-author: solution-architect, technical-product-manager, product-manager, ux-designer
+PR: "#9"
+author: solution-architect, technical-product-manager, product-manager
 ---
-# Sprint 1 Acceptance Report (reviewed against Sprint 1 stories S1-1..S1-5 only)
-- solution-architect: Accept. Layout matches spec 3.1; init_db uses lock plus BEGIN IMMEDIATE count-then-seed; corrupt file fails fast untouched; Protocol/PriceQuote/PriceCache/factory match 3.4; single-stage Dockerfile with bind mount.
-- technical-product-manager: Accept. AC-1.1..1.22 met; only /api/health registered; no feature files; no GBM/REST code.
-- product-manager: Accept. No scope creep; constitution v1.0.0 Principles I, IV, V, VI satisfied; II and III not applicable.
-- ux-designer: Accept (no UI this sprint; placeholder page only).
-Consolidated: Accept. No role disagreement.
+# Sprint 1 Acceptance Report — PR #9 (Re-review)
 
-Iteration 2 (re-review 2026-10-10, head 589cce9d): delta from e51789f3 is one line (.gitignore: frontend/tsconfig.tsbuildinfo). Cycle 1 item 1 verified fixed; items 2-4 accepted as non-blocking. No new findings. Verdict unchanged: Accept.
+## Board Verdict: ACCEPT (unanimous)
+
+- **solution-architect**: Accept. All ADRs (ADR-002, 004, 005, 007, 008) and technical constraints met. Return type annotation fixed (-> PriceQuote | None). Redundant connection consolidated. Architecture sound for Sprint 2+.
+- **technical-product-manager**: Accept. All 22 ACs met, all 13 FRs met, all 8 ECs handled. No scope creep. All fixable review findings addressed.
+- **product-manager**: Accept. Sprint goal achieved. PRD alignment confirmed.
+
+## Previously Flagged — Resolved
+
+1. **Return type annotation mismatch** — FIXED: `factory.py:26` now `-> PriceQuote | None`. `type: ignore` comments removed.
+2. **Redundant connection in `init_db()`** — FIXED: single connection handles validation + schema + seed.
+
+## Previously Flagged — Left As-Is (Accepted)
+
+3. **Frontend boilerplate is generic create-next-app** — Will be replaced in Sprint 5/6. Intentional scaffolding.
+4. **`get_market_data_provider()` has no `cache` parameter** — Flag for Sprint 2 spec. Not a blocker for Sprint 1.

@@ -314,7 +314,7 @@ Before writing the final review report, run the board pass in parallel where pos
 1. Write or overwrite the canonical local report files under `agent-docs/review-reports/<track>/` for sprint `<N>`.
 2. Append Jira-ready comment entries with author attribution to `planning/scratchpad/jira-comments.md`.
 3. If Jira is configured and publication is approved, invoke `sprintkit-jira` with `scope:comments` to publish status/decision comments.
-4. If Confluence is configured and publication is approved, publish or update (upsert) the three sprint review reports (test, security, acceptance) plus clarifications page using stable page titles so the same sprint's reports are overwritten each iteration.
+4. If Confluence is configured and publication is approved, invoke `sprintkit-jira` with `scope:reports` to publish the four sprint review reports (test, security, acceptance, clarifications) to Confluence using stable page titles so the same sprint's reports are overwritten each iteration. This calls sprintkit-jira step 5d, which reads the local report files and creates or updates Confluence pages.
 
 ### Clarifications with delivery agents
 
@@ -556,7 +556,7 @@ When the implementer pushes changes and asks for another look (or when invoked w
 For every re-review iteration of the same sprint:
 - Re-run the Sprint Review Board pass for all impacted areas
 - Overwrite the same canonical report files in `agent-docs/review-reports/<track>/`
-- Upsert the same Confluence report pages (no per-iteration page sprawl)
+- If Confluence is configured and publication is approved, invoke `sprintkit-jira` with `scope:reports` to upsert the same Confluence report pages (no per-iteration page sprawl)
 - Append superseding Jira comments with author attribution (never silent edits)
 
 If the implementer disagreed with a requested change and explained why, engage with the reasoning. Either accept the explanation (and note that in your re-review) or explain why you still think it's a problem. The PR thread is the right place to resolve disagreements.

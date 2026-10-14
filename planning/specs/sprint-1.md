@@ -229,15 +229,44 @@ This sprint defines the Protocol, the `PriceQuote` shape, the `PriceCache` contr
 
 ```dockerfile
 FROM python:3.12-slim
+
+ARG APP_UID=1000
+ARG APP_GID=1000
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    PATH="/app/backend/.venv/bin:${PATH}"
+
 WORKDIR /app
 RUN pip install --no-cache-dir uv
 COPY backend/ /app/backend/
 RUN cd /app/backend && uv sync --frozen
+
+RUN groupadd --gid "${APP_GID}" app \
+    && useradd --uid "${APP_UID}" --gid "${APP_GID}" --no-create-home \
+       --home-dir /nonexistent --shell /usr/sbin/nologin app \
+    && mkdir -p /app/db \
+    && chown app:app /app/db
+
+USER app:app
 EXPOSE 8000
-CMD ["uv", "run", "--project", "/app/backend", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/backend"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/backend"]
 ```
 
-Run form: `docker run -v "$(pwd)/db:/app/db" -p 8000:8000 --env-file .env <image>`. Single-stage, Python-only (FR-1.10/FR-1.11/S1-4 AC) — the Node/frontend build stage is explicitly deferred to Sprint 9 (idea.md §11). `DB_PATH` inside the container resolves to `/app/db/trade-digital-assistant.db`, matching the bind mount.
+Run form: `mkdir -p db && docker run -d -v "$(pwd)/db:/app/db" -p 8000:8000 --env-file .env <image>`. Single-stage, Python-only (FR-1.10/FR-1.11/S1-4 AC) — the Node/frontend build stage is explicitly deferred to Sprint 9 (idea.md §11). `DB_PATH` inside the container resolves to `/app/db/trade-digital-assistant.db` (relative `db/...` from `WORKDIR /app`), matching the bind mount.
+
+**Non-root hardening (traces to FR-1.10 and FR-1.11; user-approved 2026-10-14, see D5). The container MUST run the app as an unprivileged user (`app`), never root; `/app/backend` MUST be read-only to that user and `/app/db` the only path the app writes to; the image MUST also run correctly when started with an arbitrary `--user <uid>:<gid>` that owns the bind-mounted `db/`.** The app runs as `app` (uid/gid `APP_UID`/`APP_GID`, default 1000). Code and the venv are installed as root and stay root-owned, so `/app/backend` is read-only to the app user; `/app/db` is the only writable path (also writable with no mount, because it is chowned in the image). `PYTHONDONTWRITEBYTECODE=1` plus build-time `UV_COMPILE_BYTECODE=1` mean nothing writes `.pyc` at runtime. The `CMD` runs `uvicorn` straight from the prebuilt venv on `PATH`: there is no `uv run` at start-up, so nothing is synced and no `HOME`, cache dir or network is needed (the user has `--home-dir /nonexistent`). PID 1 is therefore uvicorn itself.
+
+**Bind-mount ownership by host:**
+
+| Host | What to do | Why |
+|---|---|---|
+| Docker Desktop (macOS, Windows) | Nothing; no `--user` flag | File sharing maps ownership, so the uid-1000 process can write the bind mount |
+| Native Linux, host uid is 1000 | Nothing | Default `APP_UID` matches |
+| Native Linux, other uid | `mkdir -p db` as the invoking user, then either `docker run --user "$(id -u):$(id -g)" ...` (works for any uid; the app needs no HOME or other writable path) or `docker build --build-arg APP_UID=$(id -u) --build-arg APP_GID=$(id -g)` | Without it, `db/` is owned by another uid and the container exits at startup with a `DBNotWritableError` naming the path, uids and this remedy (EC-1.9). Also create `db/` before `docker run`: Docker would otherwise create it root-owned |
+
+Verification limits: TC-1.24 to TC-1.28 run against the real image on whatever Docker the developer has. TC-1.29 enforces uid ownership with an ext4 Docker-managed volume to approximate a Linux bind mount; no native-Linux-host run has been performed.
 
 ### 3.6 Frontend skeleton (S1-5)
 
@@ -285,6 +314,11 @@ module.exports = { output: 'export' };
 | AC-1.20 | S1-5/1 | Given the frontend project, when running `npm run build`, then a static-export artifact is produced at `frontend/out/` and `next.config.js` sets `output: 'export'` | FR-1.12 |
 | AC-1.21 | S1-5/2 | Given the frontend `app/` directory, when inspected, then no watchlist, chart, trade-bar, or chat component exists — only scaffold/layout files | FR-1.13 |
 | AC-1.22 | S1-5/3 | Given the static-export build output, when served as static files, then no Next.js server/SSR/ISR process is required to render any page | FR-1.12 |
+| AC-1.23 | S1-4 hardening (user-approved) | Given the built image and a running container, when inspecting the image config and PID 1, then the image `USER` is `app:app`, PID 1 is `uvicorn` (no `uv run` wrapper) and its real and effective uid are `1000` (the `APP_UID` default), never `0` | FR-1.10, FR-1.11 |
+| AC-1.24 | S1-4 hardening (user-approved) | Given the image run as its default user with no bind mount, when the process tries to create a file in `/app/backend` then it is denied, and when it creates a file in `/app/db` then it succeeds | FR-1.10, FR-1.11 |
+| AC-1.25 | S1-4 hardening (user-approved) | Given a container run as non-root against a bind-mounted `db/`, when the data is changed, the container is removed entirely and a new container is run against the same `db/`, then the changed data is still present and no row is re-seeded | FR-1.10, FR-1.11, NFR-1.2 |
+| AC-1.26 | S1-4 hardening (user-approved) | Given a `db/` writable by an arbitrary uid not present in the image (e.g. `4242`), when the container is run with `--user 4242:4242`, then `GET /api/health` returns `200`, `id -u` in the container is `4242`, and the SQLite file is created and seeded in the bind mount | FR-1.10, FR-1.11 |
+| AC-1.27 | S1-4 hardening (user-approved) | Given an `/app/db` whose owner is a uid different from the container uid, when the container starts, then it exits non-zero without serving (no silent fallback and no root privilege escalation), and when started with `--user` equal to the directory owner it serves `200` and the DB file is owned by that uid | FR-1.10, FR-1.11 |
 
 ## 5. Edge cases
 
@@ -298,6 +332,7 @@ module.exports = { output: 'export' };
 | EC-1.6 | Recovery | Container stopped and restarted (via scripts, not `docker rm -v`) against existing bind-mounted data | Lazy-init detects existing tables/rows and performs no reseed | FR-1.6 (AC-1.8) |
 | EC-1.7 | System failure | `uv.lock` is missing or stale when `uv sync --frozen` runs (e.g., in `docker build`) | The command MUST fail loudly rather than silently resolving a fresh, uncommitted lock | ADR-005 |
 | EC-1.8 | Boundary | A ticker string passed to `track()`/`get_price()` is empty, lowercase, or contains non-alphanumeric characters | Interface signature accepts it (`str` with no validation) — actual accept/reject validation rules are Sprint 4 scope (watchlist add), not this sprint's interface contract | FR-1.7 (out of scope boundary — see §8) |
+| EC-1.9 | Environment | Linux host: bind-mounted `db/` is owned by a uid other than the container uid (default 1000) | Container fails fast at startup (`init_db()` cannot open the file; non-zero exit) rather than serving or running as root. Remedy is documented in §3.5: build with `APP_UID`/`APP_GID` set to the host ids, or run with `--user "$(id -u):$(id -g)"`. Docker Desktop (macOS/Windows) maps bind-mount ownership and needs neither. `init_db()` checks the DB directory/file up front and raises `DBNotWritableError`, whose message names the DB path, the process uid/gid, the directory owner uid/gid and the remedy (`--user "$(id -u):$(id -g)"` or `APP_UID`/`APP_GID`); there is no fallback, chmod or behaviour change when the DB is writable (`backend/tests/test_db_init_permissions.py`) | FR-1.10, FR-1.11 |
 
 ## 6. Test cases
 
@@ -320,12 +355,18 @@ module.exports = { output: 'export' };
 | TC-1.15 | unit | `backend/tests/test_market_data_contract.py` | Construct `PriceQuote(ticker="AAPL", price=190.0, previous_price=189.5, timestamp="2026-01-01T00:00:00Z", change_direction="up")` | Instance constructs with all 5 fields readable, frozen (immutable) | FR-1.8, FR-1.8b, FR-1.9, AC-1.12 |
 | TC-1.16 | unit | `backend/tests/test_market_data_contract.py` | `PriceCache().set("AAPL", quote)` then `.get("AAPL")` | Returns the identical `quote`; `.get("MSFT")` on an untouched cache returns `None` | FR-1.8, AC-1.13 |
 | TC-1.17 | unit | `backend/tests/test_market_data_contract.py` | Call `provider.track("ZZZZ-nonstandard")` (an arbitrary, non-default ticker) on a `MarketDataProvider` conformant stub | Call succeeds without raising, ticker appears in `tracked_tickers()` | FR-1.7, AC-1.15, EC-1.8 |
-| TC-1.18 | integration | `backend/tests/test_docker_skeleton.py` (marked slow/requires Docker) | Shell: `docker build -t tda-sprint1-skeleton .`; `docker run -d -p 18000:8000 -v <tmp>/db:/app/db tda-sprint1-skeleton`; `curl http://localhost:18000/api/health`; inspect `<tmp>/db/` on host; stop container | Build exits 0; health check returns `200`; `trade-digital-assistant.db` exists under the host `<tmp>/db/` directory, not only inside the image | FR-1.10, FR-1.11, AC-1.16, AC-1.17, AC-1.18, AC-1.19 |
+| TC-1.18 | integration | `backend/tests/test_docker_skeleton.py` (marked slow/requires Docker) | Shell: `docker build -t tda-sprint1-skeleton .`; `docker run -d -p 127.0.0.1::8000 -v <tmp>/db:/app/db tda-sprint1-skeleton` (ephemeral host port, read back with `docker port`); `GET /api/health` on that port; inspect `<tmp>/db/` on host; stop container | Build exits 0; health check returns `200`; `trade-digital-assistant.db` exists under the host `<tmp>/db/` directory, not only inside the image; exactly one `uvicorn` process | FR-1.10, FR-1.11, AC-1.16, AC-1.17, AC-1.18, AC-1.19 |
 | TC-1.19 | integration | `frontend/package.json` build script (verified by review/CI, no dedicated frontend test framework exists yet this sprint) | Run `npm run build` in `frontend/` | Exit 0; `frontend/out/index.html` exists; no server process started to view it | FR-1.12, AC-1.20, AC-1.22 |
 | TC-1.20 | integration | `frontend/` directory listing (verified by review/CI) | `find frontend/app frontend/components -type f 2>/dev/null` (or equivalent) after scaffolding | No file matching `*watchlist*`, `*chart*`, `*tradebar*`, `*trade-bar*`, `*chat*` exists; only layout/scaffold files are present | FR-1.13, AC-1.21 |
 | TC-1.21 | unit | `backend/tests/test_market_data_contract.py` | `grep -riE "gbm|geometric|brownian|correlat|massive.*poll|requests\\.get|httpx\\." backend/market_data/` | No match — contract-only code, no simulator math or Massive REST call exists | FR-1.9, AC-1.14 |
-| TC-1.22 | integration | `backend/tests/test_docker_skeleton.py` (same slow/Docker-marked suite as TC-1.18) | Stop the TC-1.18 container (via `docker stop`, not `docker rm -v`), then `docker run` it again against the same host `<tmp>/db` directory; `curl http://localhost:18000/api/health`; query the seeded tables via the DB file directly | Health check succeeds again; `users_profile`/`watchlist` row counts are unchanged from the first run (still 1 and 10) — no reseed on restart | FR-1.6, EC-1.6 |
+| TC-1.22 | integration | `backend/tests/test_docker_skeleton.py` (same slow/Docker-marked suite as TC-1.18) | Stop the TC-1.18 container (via `docker stop`, not `docker rm -v`), then start it again against the same host `<tmp>/db` directory; `GET /api/health` on the published port; query the seeded tables via the DB file directly | Health check succeeds again; `users_profile`/`watchlist` row counts are unchanged from the first run (still 1 and 10) — no reseed on restart | FR-1.6, EC-1.6 |
 | TC-1.23 | integration | CI/build script review (`backend/tests/test_project_skeleton.py` asserts on `uv.lock` presence; the frozen-lock failure itself is exercised manually/in CI, not unit-tested) | Delete or stale `backend/uv.lock`, then run `uv sync --frozen` (or the equivalent step inside `docker build`) | Command exits non-zero with an explicit lock-mismatch error, not a silent fresh resolve | EC-1.7 |
+| TC-1.24 | integration | `backend/tests/test_docker_skeleton.py` (same slow/Docker-marked suite) | `docker image inspect -f '{{.Config.User}}'`; run the container; `docker exec <c> cat /proc/1/cmdline` and `/proc/1/status` (`Uid:` line) | Image user is `app:app`; PID 1 command contains `uvicorn`; real and effective uid are `1000`, not `0` | FR-1.10, FR-1.11, AC-1.23 |
+| TC-1.25 | integration | `backend/tests/test_docker_skeleton.py` | `docker run --rm --entrypoint sh <image> -c 'touch /app/backend/probe'` (expect failure); same with `touch /app/db/probe && rm /app/db/probe` (no mount) | First exits non-zero with a permission-denied/read-only message; second exits 0 | FR-1.10, FR-1.11, AC-1.24 |
+| TC-1.26 | integration | `backend/tests/test_docker_skeleton.py` | Start, stop, set `users_profile.cash_balance = 4321.5` on the host file, `docker rm -f` the container, run a new container on the same `<tmp>/db`, health, stop, re-read the file | `cash_balance` is still `4321.5`; counts still 1 profile / 10 watchlist | FR-1.10, FR-1.11, AC-1.25 |
+| TC-1.27 | integration | `backend/tests/test_docker_skeleton.py` | `<tmp>/db` made world-writable; `docker run --user 4242:4242 -v <tmp>/db:/app/db`; health; `docker exec <c> id -u` | Health `200`; uid `4242`; DB file exists on host with 1 profile / 10 watchlist rows | FR-1.10, FR-1.11, AC-1.26 |
+| TC-1.28 | unit | `backend/tests/test_docker_skeleton.py` (static, needs no Docker) | Parse `Dockerfile`: `ARG APP_UID=1000`, `ARG APP_GID=1000`, `USER app:app` placed after `uv sync --frozen` and before `CMD`, `PYTHONDONTWRITEBYTECODE=1`, `CMD` is a JSON argv starting with `uvicorn` (no `uv run`); exactly one `FROM`, no Node | Every assertion holds | FR-1.10, FR-1.11, AC-1.19, AC-1.23 |
+| TC-1.29 | integration | `backend/tests/test_docker_skeleton.py` | Create a throwaway Docker-managed volume (ext4 in the Docker VM, so uid ownership is enforced), add a file so Docker does not copy-up the image's `/app/db` ownership, `chown 2000:2000` it; run the default-user container on it; then run with `--user 2000:2000` | Default-user run exits non-zero with the `DBNotWritableError` message (DB path, `uid=1000 gid=1000`, `owner uid=2000 gid=2000`, `--user`/`APP_UID`/`APP_GID` remedy); `--user 2000:2000` serves `200` and the DB file is owned `2000:2000`. APPROXIMATION of a native Linux bind mount (a volume, not a bind); it does not prove native-Linux behaviour | FR-1.10, FR-1.11, AC-1.27, EC-1.9 |
 
 ## 7. Constitution and non-functional checks
 
@@ -339,6 +380,7 @@ module.exports = { output: 'export' };
 | VI. Test-Gated Delivery | pytest coverage exists for the health route and every lazy-init/seed/no-reseed/concurrency/corruption path this sprint touches | TC-1.1 through TC-1.17 |
 | VII. Process Fit for a Solo Build | No velocity/analytics tracking or multi-reviewer gate introduced by this spec | review check |
 | NFR-5 (durability, foundation only per NFR-1.2) | Bind mount verified to put the SQLite file on the host filesystem; full cross-restart guarantee deferred to Sprint 10 US-33 | TC-1.18 / AC-1.17 |
+| I. Fixed v1 Scope — non-root hardening (traces to FR-1.10, FR-1.11) | Not in the PRD; added by explicit user decision 2026-10-14 (D5), so the Principle I scope question is resolved, not silently expanded. Adds no auth, no multi-tenancy (Principle V unaffected) | TC-1.24 to TC-1.29 / AC-1.23 to AC-1.27 |
 
 ## 8. Out of scope
 
@@ -349,7 +391,7 @@ module.exports = { output: 'export' };
 - `POST /api/watchlist`, `DELETE /api/watchlist/{ticker}` routes and their mode-dependent validation (Sprint 4)
 - Any frontend feature component — watchlist panel, chart, heatmap, positions table, trade bar, chat panel, disclaimer (Sprints 5-8)
 - LLM/chat integration, `POST /api/chat`, `GET /api/chat`, `LLM_MOCK` mode (Sprint 7)
-- Multi-stage Docker build (Node build stage), start/stop scripts (Sprint 9)
+- Multi-stage Docker build (Node build stage), start/stop scripts, including their `--user` handling and creating `db/` before `docker run` (Sprint 9, FR-9.2, FR-9.3)
 - Full Playwright/E2E suite, container-restart durability proof (Sprint 10)
 - Authentication, multi-tenancy, horizontal scaling (v2 — PRD §9 Out of Scope; Constitution Principle V)
 - Actual ticker-string validation rules (what makes a ticker acceptable/rejected) — the interface merely accepts arbitrary strings this sprint; validation logic is Sprint 4 (EC-1.8)
@@ -362,6 +404,7 @@ module.exports = { output: 'export' };
 - **D2** DECISION `init_db()` idempotency/concurrency guard: in-process lock + single-transaction count-then-seed — chosen because SQLite's own transaction isolation alone doesn't close the race between two threads/requests both finding a missing file before either has created it.
 - **D3** DECISION Synchronous stdlib `sqlite3` access via a FastAPI `lifespan` startup hook, not `aiosqlite` — acceptable under Constitution Principle V (no horizontal scaling); Sprint 3 should document a reason before deviating.
 - **D4** DECISION `factory.py` returns a placeholder `NotImplementedProvider` stub type this sprint (raising only on `start()`), since no concrete simulator/Massive implementation exists yet — isolates the selection-rule contract (this sprint's deliverable) from the provider bodies (Sprint 2/4's deliverables).
+- **D5** DECISION (user, 2026-10-14) The container runs as non-root user `app` (build args `APP_UID`/`APP_GID`, default 1000) with a direct `uvicorn` `CMD`; recorded as user-approved v1 hardening (traces to FR-1.10 and FR-1.11), which resolves the Constitution Principle I scope question. No PRD requirement exists for it and no PRD FR number is claimed and no new Sprint FR number is introduced. Rationale: a compromised or buggy process cannot modify code or write outside `/app/db`. Native-Linux bind-mount ownership is handled by `--user` or build args (§3.5, EC-1.9); Sprint 9 scripts apply it (FR-9.2, FR-9.3).
 
 ## 10. Coverage
 
