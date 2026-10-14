@@ -19,3 +19,7 @@ Constitution: v1.0.0. No scanner run; semantic review of the diff.
 | S5 | Info | OK | Check-auth non-200/non-401/403 (incl. network failure) continues with a warning: key rejection is only detected on 401/403, which matches FR-4.15 text. |
 
 No Critical/High/Medium findings.
+
+## Iteration 2 (re-review of 26df0db)
+
+No new security findings. Added logging in `_lookup` records only ticker and HTTP status (no key or body). Post-commit untrack/track failures are logged, not raised. N5 remains an open assumption.
