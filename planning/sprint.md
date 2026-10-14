@@ -19,9 +19,9 @@
 **Touches note:** `frontend/**` is the skeleton only.
 **Spec:** `planning/specs/sprint-1.md` (approved — product-auditor PASS, round 2, 2026-10-09)
 
-### S1-1 — Backend Project Skeleton (FastAPI/uv) [2 SP]
+### US-34 — Backend Project Skeleton (FastAPI/uv) [2 SP]
 
-*Foundational infrastructure story (no epic — underlies EP-1 through EP-5). As a developer continuing this build, I want a FastAPI backend scaffolded as a `uv` project so Sprint 2+ can add real routes into a structure that already matches the architecture decisions.*
+*Epic: EP-1. Foundational infrastructure story (underlies EP-1 through EP-5; filed under EP-1, the first epic it feeds, per user decision 2026-10-14). As a developer continuing this build, I want a FastAPI backend scaffolded as a `uv` project so Sprint 2+ can add real routes into a structure that already matches the architecture decisions.*
 
 **Story Points:** 2
 
@@ -41,9 +41,9 @@
 
 **Story dependencies:** none
 
-### S1-2 — SQLite Schema, Lazy Init, and Seed Data [3 SP]
+### US-35 — SQLite Schema, Lazy Init, and Seed Data [3 SP]
 
-*As a developer continuing this build, I want the SQLite schema, lazy initialization, and seed data to exist exactly as the PRD specifies, so Sprint 3 can read/write real portfolio data.*
+*Epic: EP-1. Foundational infrastructure story (filed under EP-1 per user decision 2026-10-14). As a developer continuing this build, I want the SQLite schema, lazy initialization, and seed data to exist exactly as the PRD specifies, so Sprint 3 can read/write real portfolio data.*
 
 **Story Points:** 3
 
@@ -69,11 +69,11 @@
 |---|---|---|
 | NFR-1.2 | This sprint establishes the durability foundation (bind-mounted file structure) only — the full cross-restart guarantee is tested end-to-end in Sprint 10 (US-33) | PRD NFR-5 (foundation only) |
 
-**Story dependencies:** S1-1
+**Story dependencies:** US-34
 
-### S1-3 — Market-Data Abstraction Interface (Contract Only) [2 SP]
+### US-36 — Market-Data Abstraction Interface (Contract Only) [2 SP]
 
-*As a developer continuing this build, I want the market-data interface defined, so Sprint 2's simulator and Sprint 4's Massive client are written against one stable shape instead of each inventing its own.*
+*Epic: EP-1. Foundational infrastructure story (filed under EP-1 per user decision 2026-10-14). As a developer continuing this build, I want the market-data interface defined, so Sprint 2's simulator and Sprint 4's Massive client are written against one stable shape instead of each inventing its own.*
 
 **Story Points:** 2
 
@@ -92,17 +92,17 @@
 | FR-1.8 | Interface specifies a single shared in-memory price cache (latest/previous price, timestamp per ticker) | PRD FR-5b |
 | FR-1.9 | Both implementations MUST conform to the same interface — no downstream code change on swap | ADR-007 |
 
-**Story dependencies:** S1-1
+**Story dependencies:** US-34
 
-### S1-4 — Minimal Docker Skeleton [2 SP]
+### US-37 — Minimal Docker Skeleton [2 SP]
 
-*As a developer continuing this build, I want a minimal Dockerfile and bind-mount convention established now, so Sprints 2-8 build inside the same container shape before Sprint 9's full packaging.*
+*Epic: EP-1. Foundational infrastructure story (filed under EP-1 per user decision 2026-10-14). As a developer continuing this build, I want a minimal Dockerfile and bind-mount convention established now, so Sprints 2-8 build inside the same container shape before Sprint 9's full packaging.*
 
 **Story Points:** 2
 
 **Acceptance criteria**
 - [x] `docker build`/`docker run` boots the backend skeleton on port 8000
-- [x] Bind mount `./db:/app/db` — S1-2's lazy-init file appears at the bind-mounted path, not inside the image layer
+- [x] Bind mount `./db:/app/db` — US-35's lazy-init file appears at the bind-mounted path, not inside the image layer
 - [x] Exactly one process serves port 8000, no separate frontend container
 - [x] No multi-stage Node build step yet — single-stage Python-only is acceptable here (full multi-stage lands in Sprint 9)
 
@@ -113,11 +113,11 @@
 | FR-1.10 | Docker skeleton MUST bind-mount `db/` to `/app/db`, not a named volume | PRD FR-30 |
 | FR-1.11 | Skeleton MUST run as a single container, single port, no compose-based scale-out | ADR-004 |
 
-**Story dependencies:** S1-1, S1-2
+**Story dependencies:** US-34, US-35
 
-### S1-5 — Frontend Project Skeleton (Next.js Static Export) [2 SP]
+### US-38 — Frontend Project Skeleton (Next.js Static Export) [2 SP]
 
-*As a developer continuing this build, I want the Next.js frontend scaffolded with `output: 'export'` and no components yet, so Sprint 5+ can add real UI into a structure matching ADR-002, and Sprint 9's Docker build can later bake in a frontend build stage.*
+*Epic: EP-1. Foundational infrastructure story (filed under EP-1 per user decision 2026-10-14). As a developer continuing this build, I want the Next.js frontend scaffolded with `output: 'export'` and no components yet, so Sprint 5+ can add real UI into a structure matching ADR-002, and Sprint 9's Docker build can later bake in a frontend build stage.*
 
 **Story Points:** 2
 
@@ -133,7 +133,7 @@
 | FR-1.12 | Frontend MUST be a Next.js app configured for static export (`output: 'export'`), no SSR/ISR | ADR-002 |
 | FR-1.13 | This sprint scaffolds project structure/build config only — no feature components | New (scoped by this sprint; anchored to ADR-002, no PRD FR number exists) |
 
-**Story dependencies:** none (parallel to S1-1 through S1-4; added per user decision 2026-10-09)
+**Story dependencies:** none (parallel to US-34 through US-37; added per user decision 2026-10-09)
 
 ---
 
@@ -174,7 +174,7 @@
 |---|---|---|
 | NFR-2.1 | Price generation/cache updates occur at ~500ms cadence | PRD NFR-1 |
 
-**Story dependencies:** Sprint 1 (S1-2 seed data, S1-3 interface contract)
+**Story dependencies:** Sprint 1 (US-35 seed data, US-36 interface contract)
 
 ### US-2 — Simulator Runs Out of the Box
 
@@ -194,7 +194,7 @@
 | FR-2.4 | Simulator selected by default when `MASSIVE_API_KEY` unset/empty | PRD FR-1 |
 | FR-2.5 | Lazy schema/seed produces a usable out-of-the-box watchlist with no manual setup | PRD FR-31 |
 
-**Story dependencies:** Sprint 1 (S1-2, S1-3)
+**Story dependencies:** Sprint 1 (US-35, US-36)
 
 ### US-5 — SSE Price Stream Backend
 
@@ -223,7 +223,7 @@
 | NFR-2.3 | SSE pushes at ~500ms cadence | PRD NFR-1 |
 | NFR-2.4 | Design relies on native `EventSource` reconnection, no custom client reconnect logic | PRD NFR-7 |
 
-**Story dependencies:** Sprint 1 (S1-3); same-sprint sequencing after US-1 (cache writer must exist before stream reads it)
+**Story dependencies:** Sprint 1 (US-36); same-sprint sequencing after US-1 (cache writer must exist before stream reads it)
 
 ---
 
@@ -373,7 +373,7 @@
 | FR-4.4 | Behaviorally conformant to the Sprint 1 interface — no downstream changes on swap | ADR-007 |
 | FR-4.5 | Rate-limited call → skip cycle, retry next poll, no error surfaced | EC-9; resolved 2026-10-09 |
 
-**Story dependencies:** Sprint 1 (S1-3). Note: this story itself needs only Sprint 1's interface contract; the sprint-level dependency on Sprint 2 (corrected 2026-10-09) comes from the factory-wiring addition below, not from US-3.
+**Story dependencies:** Sprint 1 (US-36). Note: this story itself needs only Sprint 1's interface contract; the sprint-level dependency on Sprint 2 (corrected 2026-10-09) comes from the factory-wiring addition below, not from US-3.
 
 ### US-4 — Add Any Ticker to Watchlist
 
@@ -394,7 +394,7 @@
 | FR-4.8 | Duplicate add in Massive mode specifically → 200, lookup skipped | EC-6 |
 | FR-4.9 | Unresolvable symbol in Massive mode → 400, not added | EC-8 |
 
-**Story dependencies:** Sprint 1 (S1-3) only
+**Story dependencies:** Sprint 1 (US-36) only
 
 ### US-26 — Remove Watchlist Ticker
 
@@ -414,7 +414,7 @@
 | FR-4.11 | Watchlist/position independence | PRD FR-11 |
 | FR-4.12 | Position with open position unaffected by watchlist removal | EC-7 |
 
-**Story dependencies:** Sprint 1 (S1-3) only
+**Story dependencies:** Sprint 1 (US-36) only
 
 ---
 
@@ -455,7 +455,7 @@
 | NFR-5.1 | Flash fades over ~500ms | PRD NFR-2 |
 | NFR-5.2 | Functional on tablet widths, not phone-optimized | PRD NFR-14 |
 
-**Story dependencies:** Sprint 2 (SSE stream), Sprint 1 (S1-5 frontend skeleton)
+**Story dependencies:** Sprint 2 (SSE stream), Sprint 1 (US-38 frontend skeleton)
 
 ### US-16 — Header: Total Value, Cash, Connection Dot
 
@@ -634,9 +634,9 @@
 **Touches note:** `app/main.py`: exactly one line, `app.include_router(chat_router)`, user-approved 2026-10-10 (same exception as Sprints 3 and 4).
 **Spec:** `planning/specs/sprint-7.md` (written in Step 10)
 
-> **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 3 only. S7-2's watchlist-action reuse was actually built in Sprint 4 (not Sprint 3) — Sprint 4 is now a declared dependency.
+> **Dependency correction (found during drafting):** this sprint was originally scoped to depend on Sprint 3 only. US-40's watchlist-action reuse was actually built in Sprint 4 (not Sprint 3) — Sprint 4 is now a declared dependency.
 
-### S7-1 — LLM Call with Structured Output Schema
+### US-39 — LLM Call with Structured Output Schema
 
 *Epic: EP-4. As a trader, I want the backend to call the LLM with my portfolio context and get back a structured response, so I can trust the AI's reply is machine-checkable.*
 
@@ -661,7 +661,7 @@
 
 **Story dependencies:** Sprint 3 (context assembly needs `/api/portfolio`)
 
-### S7-2 — Action Execution Reusing Shared Validation Paths
+### US-40 — Action Execution Reusing Shared Validation Paths
 
 *Epic: EP-4. As a trader, I want every AI-proposed trade or watchlist change checked by the exact same rules as a manual submission, so I can trust the AI never bypasses validation. **This is Constitution Principle II in direct effect — reuse Sprint 3's trade validation AND Sprint 4's watchlist validation, never a parallel copy.***
 
@@ -687,7 +687,7 @@
 
 **Story dependencies:** Sprint 3 (trade validation), Sprint 4 (watchlist validation)
 
-### S7-3 — Chat Response Envelope and Persistence
+### US-41 — Chat Response Envelope and Persistence
 
 *Epic: EP-4. As a trader, I want the chat response to clearly separate what the AI said from what actually happened, with history surviving a refresh.*
 
@@ -711,14 +711,14 @@
 |---|---|---|
 | NFR-7.3 | Persist-before-respond — no success response without durable persistence first; if persistence fails after actions executed, the response carries a `persistence` entry in `errors[]` (user decision 2026-10-10) | Constitution Principle IV |
 
-**Story dependencies:** S7-2 (same sprint)
+**Story dependencies:** US-40 (same sprint)
 
-### S7-4 — LLM_MOCK Deterministic Test Mode
+### US-42 — LLM_MOCK Deterministic Test Mode
 
 *Epic: EP-4. As a developer/tester, I want a deterministic mock LLM mode so CI/E2E tests run fast, free, and reproducibly.*
 
 **Acceptance criteria**
-- [ ] `LLM_MOCK=true` substitutes only the LLM provider call — S7-2/S7-3 logic runs unchanged, unaware of the mock
+- [ ] `LLM_MOCK=true` substitutes only the LLM provider call — US-40/US-41 logic runs unchanged, unaware of the mock
 - [ ] Mocked overdraw-cash trade still passes through real validation, lands in `errors[]` (EC-15)
 - [ ] Mock response set covers every schema branch (message-only, trades, watchlist_changes, combination, malformed)
 - [ ] Works with no live API key configured
@@ -736,9 +736,9 @@
 |---|---|---|
 | NFR-7.4 | Deterministic, zero-cost, reproducible coverage of chat/trade path | Constitution Principle VI |
 
-**Story dependencies:** S7-1, S7-2 (same sprint)
+**Story dependencies:** US-39, US-40 (same sprint)
 
-### S7-5 — Malformed/Schema-Invalid LLM Output Handling
+### US-43 — Malformed/Schema-Invalid LLM Output Handling
 
 *Epic: EP-4. As a trader, I want the system to fail safely when the AI's response doesn't parse, so a broken output never silently executes an action. (Resolved during the PRD interview — FR-29b is not in the original idea doc.)*
 
@@ -755,7 +755,7 @@
 | FR-7.13 | Catch malformed output, no actions, generic error, no retry, no silent drop | PRD FR-29b |
 | FR-7.14 | Malformed-output case → generic error, zero actions | PRD EC-12 |
 
-**Story dependencies:** S7-1 (schema definition), S7-3 (persistence)
+**Story dependencies:** US-39 (schema definition), US-41 (persistence)
 
 ---
 
@@ -965,7 +965,7 @@
 
 ### US-30 — Backend Pytest Suite (KR3.1–KR3.3)
 
-*Quality-gate story (no parent epic). As a developer validating the build, I want the full backend pytest suite passing so KR3.1-KR3.3's validation-path guarantees are provably met.*
+*Epic: EP-5. Quality-gate story (filed under EP-5, Packaging, Deployment & Operations, per user decision 2026-10-14). As a developer validating the build, I want the full backend pytest suite passing so KR3.1-KR3.3's validation-path guarantees are provably met.*
 
 **Acceptance criteria**
 - [ ] Market-data (GBM math, Massive parsing, interface conformance), portfolio/trading (execution, P&L, edge cases), LLM (structured-output parsing, malformed-response handling), and API-route (status/shape) coverage per idea.md §12
@@ -991,7 +991,7 @@
 
 ### US-31 — Frontend Component Test Suite
 
-*Quality-gate story. As a developer validating the build, I want the frontend component test suite passing so UI regressions are caught independent of the slower E2E suite.*
+*Epic: EP-5. Quality-gate story (filed under EP-5 per user decision 2026-10-14). As a developer validating the build, I want the frontend component test suite passing so UI regressions are caught independent of the slower E2E suite.*
 
 **Acceptance criteria**
 - [ ] Price-flash animation, watchlist CRUD (including idempotent duplicate-add), portfolio display calculations, chat rendering/loading state per idea.md §12
@@ -1017,7 +1017,7 @@
 
 ### US-32 — Full Playwright E2E Suite (KR1.1, KR1.2)
 
-*Quality-gate story. As a developer validating the build, I want the full E2E suite passing against the packaged container so KR1.1/KR1.2 are provably met.*
+*Epic: EP-5. Quality-gate story (filed under EP-5 per user decision 2026-10-14). As a developer validating the build, I want the full E2E suite passing against the packaged container so KR1.1/KR1.2 are provably met.*
 
 **Acceptance criteria**
 - [ ] Fresh-start scenario: clone → one start script → default watchlist, $10k cash, live prices streaming, no manual intervention (KR1.1, 100% pass)
@@ -1042,7 +1042,7 @@
 
 ### US-33 — Container-Restart Durability Test (KR1.3)
 
-*Quality-gate story. As a developer validating the build, I want an E2E test that executes trades, restarts the container, and verifies zero data corruption/loss — closing the restart-durability check Sprint 3's US-10 deliberately deferred here.*
+*Epic: EP-5. Quality-gate story (filed under EP-5 per user decision 2026-10-14). As a developer validating the build, I want an E2E test that executes trades, restarts the container, and verifies zero data corruption/loss — closing the restart-durability check Sprint 3's US-10 deliberately deferred here.*
 
 **Acceptance criteria**
 - [ ] Capture full portfolio state (cash, positions, trades, snapshots, watchlist) via the API as a baseline after trades + at least one 30s snapshot interval
@@ -1088,11 +1088,11 @@
 
 **Constitution principles and the sprints they shape:**
 - Principle I (Fixed v1 Scope) — governs every sprint's Out of Scope sections; no sprint adds anything beyond the audited PRD.
-- Principle II (One Shared Validation Path) — built in Sprint 3 (US-8), reused (not duplicated) in Sprint 6 (US-15) and Sprint 7 (S7-2).
+- Principle II (One Shared Validation Path) — built in Sprint 3 (US-8), reused (not duplicated) in Sprint 6 (US-15) and Sprint 7 (US-40).
 - Principle III (Simulated Money, Honest Framing) — Sprint 6 (US-16b disclaimer).
 - Principle IV (Data Integrity Over Features) — Sprint 3 (US-10 atomicity), Sprint 9 (US-23 durability), Sprint 10 (US-33 full restart proof).
 - Principle V (Single-User Simplicity by Design) — implicit constraint across all sprints; no sprint introduces auth/multi-tenancy scaffolding.
-- Principle VI (Test-Gated Delivery) — Sprint 7 (S7-4 mock mode), Sprint 10 (US-30/31/32 full test suite).
+- Principle VI (Test-Gated Delivery) — Sprint 7 (US-42 mock mode), Sprint 10 (US-30/31/32 full test suite).
 - Principle VII (Process Fit for a Solo Build) — reflected in this plan's lack of velocity tracking, team-scale ceremony, or imposed estimates.
 
 ## Deferred to v2

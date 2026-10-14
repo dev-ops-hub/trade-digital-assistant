@@ -2,7 +2,7 @@
 
 **Track:** default  **Stories:** US-1, US-2, US-5  **Status:** ready
 **Sources:** `agent-docs/idea.md` §6; `planning/product-req-document(PRD).md` §6 (FR-1, FR-2, FR-3, FR-4, FR-5b), §7 (NFR-1, NFR-7), §9 (EC-9, EC-11); `planning/sprint.md` Sprint 2; constitution v1.0.0
-**Depends on:** Sprint 1 (S1-2 seed data: ten default watchlist tickers; S1-3 market-data interface contract — `MarketDataProvider` Protocol, `PriceQuote` frozen dataclass, `PriceCache` one-writer/many-readers contract, `get_market_data_provider()` factory)
+**Depends on:** Sprint 1 (US-35 seed data: ten default watchlist tickers; US-36 market-data interface contract — `MarketDataProvider` Protocol, `PriceQuote` frozen dataclass, `PriceCache` one-writer/many-readers contract, `get_market_data_provider()` factory)
 **Touches:** `backend/market_data/simulator/**`, `backend/stream/**`, `backend/market_data/cache.py` (Sprint 1's `PriceCache`, read/write usage only — no contract changes), `backend/market_data/factory.py` (wiring the no-key branch to the real `SimulatorMarketDataProvider`, replacing Sprint 1's `NotImplementedProvider` stub for that branch only), `app/main.py` (lifespan: construct the shared `PriceCache`, resolve the provider via the factory, call `provider.start()`, expose both to the SSE routes)
 
 <!-- Status is "ready" only when section 9 has no open Q or C. -->
@@ -29,8 +29,8 @@
 | FR-2.5 | `get_market_data_provider()` (Sprint 1's factory) MUST select the simulator implementation when `MASSIVE_API_KEY` is unset or an empty/whitespace-only string | PRD FR-1; S2-US-2/1 |
 | FR-2.6 | Provider mode selection MUST happen exactly once, at process startup, and MUST NOT be re-evaluated per request | PRD FR-1; S2-US-2/3 |
 | FR-2.7 | On startup in simulator mode, the system MUST hold an initial price for each of the ten default watchlist tickers (seeded by Sprint 1's lazy-init), with no manual migration step | PRD FR-31 (foundation); S2-US-1/1, S2-US-2/2 |
-| FR-2.8 | `SimulatorMarketDataProvider` MUST implement all six of Sprint 1's `MarketDataProvider` Protocol methods literally (`start`, `stop`, `get_price`, `tracked_tickers`, `track`, `untrack`) — not a different method set or a parallel polling/callback API | ADR-007; S1-3 Protocol contract |
-| FR-2.9 | All GBM price-step computation, correlated-move application, and event-jump generation MUST occur inside `start()`'s background async loop; no separate parallel task, thread, or mechanism performs price generation | S1-3 Protocol contract (one background task per provider); dispatch instruction (avoids repeating Sprint 4's round-1 Protocol-non-conformance defect) |
+| FR-2.8 | `SimulatorMarketDataProvider` MUST implement all six of Sprint 1's `MarketDataProvider` Protocol methods literally (`start`, `stop`, `get_price`, `tracked_tickers`, `track`, `untrack`) — not a different method set or a parallel polling/callback API | ADR-007; US-36 Protocol contract |
+| FR-2.9 | All GBM price-step computation, correlated-move application, and event-jump generation MUST occur inside `start()`'s background async loop; no separate parallel task, thread, or mechanism performs price generation | US-36 Protocol contract (one background task per provider); dispatch instruction (avoids repeating Sprint 4's round-1 Protocol-non-conformance defect) |
 | FR-2.10 | `GET /api/stream/prices` MUST be a long-lived SSE endpoint that pushes ticker, price, previous price, timestamp, and change-direction for every tracked ticker via native `EventSource` | PRD FR-4; S2-US-5/1 |
 | FR-2.11 | The SSE endpoint MUST read from the one shared `PriceCache` instance that the active provider's background loop writes to; it MUST NOT compute or maintain its own second copy of price state | PRD FR-5b; S2-US-5/2 |
 | FR-2.12 | The SSE endpoint MUST serve any number of simultaneous connected clients from the same cache read, with the simulator computing each cycle once regardless of client count | PRD FR-5b; S2-US-5/2 |
@@ -128,7 +128,7 @@ def maybe_event_jump(price: float, jump_probability: float = 0.02) -> float:
 Implements Sprint 1's `MarketDataProvider` Protocol (`planning/specs/sprint-1.md` §3.4) literally — the same six methods, same signatures, no additions to the public contract.
 
 ```python
-class SimulatorMarketDataProvider:  # implements S1-3's MarketDataProvider Protocol
+class SimulatorMarketDataProvider:  # implements US-36's MarketDataProvider Protocol
     def __init__(self, cache: PriceCache, tickers: set[str] | None = None) -> None:
         """`tickers` defaults to DEFAULT_PARAMS.keys() (the ten default tickers,
         matching Sprint 1's seeded watchlist). Each tracked ticker's current
@@ -169,7 +169,7 @@ class SimulatorMarketDataProvider:  # implements S1-3's MarketDataProvider Proto
         cycle."""
 
     def track(self, ticker: str) -> None:
-        """Adds `ticker` to the tracked set (S1-3 AC: accepts arbitrary
+        """Adds `ticker` to the tracked set (US-36 AC: accepts arbitrary
         ticker strings, no hardcoded whitelist). If `ticker` has no entry in
         DEFAULT_PARAMS, it is assigned a random seed price in [50, 300] and
         default drift/volatility (D5) and placed in no sector group (treated
@@ -180,7 +180,7 @@ class SimulatorMarketDataProvider:  # implements S1-3's MarketDataProvider Proto
     def untrack(self, ticker: str) -> None:
         """Removes `ticker` from the tracked set unconditionally; the next
         loop cycle stops stepping it. Does not remove its last-written entry
-        from `cache` (the cache contract, S1-3, does not require eviction;
+        from `cache` (the cache contract, US-36, does not require eviction;
         the ticker simply stops being updated). Performs no position check
         of its own — identical division of responsibility to Sprint 4's
         MassiveMarketDataProvider.untrack (planning/specs/sprint-4.md §3):
@@ -238,7 +238,7 @@ def get_market_data_provider(cache: PriceCache) -> "MarketDataProvider":
     return SimulatorMarketDataProvider(cache=cache)   # this sprint's edit (FR-2.5)
 ```
 
-`app/main.py`'s FastAPI `lifespan` hook (Sprint 1 §3.2: currently calls only `db.init_db()`) gains three steps this sprint, run after `db.init_db()` so the seeded watchlist (S1-2) exists first:
+`app/main.py`'s FastAPI `lifespan` hook (Sprint 1 §3.2: currently calls only `db.init_db()`) gains three steps this sprint, run after `db.init_db()` so the seeded watchlist (US-35) exists first:
 
 ```python
 # app/main.py (lifespan — edited this sprint)
@@ -287,9 +287,9 @@ async def lifespan(app: FastAPI):
 | EC-2.2 | Boundary | A ticker is tracked via `track()` with no `DEFAULT_PARAMS` entry | Assigned a random seed in `[50, 300]` and default drift/volatility (D5); treated as a singleton for sector correlation | D3, D5 |
 | EC-2.3 | Concurrency | Multiple SSE clients connect and disconnect at different times during an active simulation | Each client's stream reflects the one shared cache's current state at each cycle it is connected for; no client affects another's view or the simulator's cadence | FR-2.11, FR-2.12 |
 | EC-2.4 | Recovery | SSE client's underlying TCP connection drops (e.g. network blip) | Server does not detect/act on this beyond eventually noticing disconnect via `request.is_disconnected()` and ending that generator; recovery is entirely the native `EventSource`'s automatic reconnect, not custom backend logic | FR-2.14, NFR-2.4 |
-| EC-2.5 | Lifecycle | `stop()` is called without `start()` ever having been called, or called twice in a row | Returns without raising (idempotent no-op) | Protocol contract (S1-3) |
+| EC-2.5 | Lifecycle | `stop()` is called without `start()` ever having been called, or called twice in a row | Returns without raising (idempotent no-op) | Protocol contract (US-36) |
 | EC-2.6 | Lifecycle | `start()` is called twice without an intervening `stop()` | `D7` DECISION: the second call MUST NOT spawn a second background loop task (which would double-write the cache every cycle) — the provider stores its running-task state and raises or no-ops on a redundant `start()` call. Chosen as a no-op (log a warning, return) rather than raising, since re-entrant startup paths (e.g. test fixtures) should not crash — internal engineering choice, no PRD text addresses this | D7 |
-| EC-2.7 | Input boundary | `get_price()` called for a ticker never tracked | Returns `None`, per Sprint 1's Protocol contract — not an exception | S1-3 Protocol contract |
+| EC-2.7 | Input boundary | `get_price()` called for a ticker never tracked | Returns `None`, per Sprint 1's Protocol contract — not an exception | US-36 Protocol contract |
 | EC-2.8 | Watchlist/position scope | A ticker is removed from the watchlist (Sprint 4, future) while still held as a position | Out of scope for this sprint's SSE handler (FR-2.15); the simulator's own `tracked_tickers()` is unaffected since Sprint 2 has no code path that calls `untrack()` yet — only Sprint 4's watchlist service will | PRD EC-11; §8 |
 
 ## 6. Test cases

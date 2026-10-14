@@ -1103,3 +1103,12 @@ Finding (fixed): TC-2.23's original test opened its 3 connections fully sequenti
 Finding (fixed): removed unused respx/pytest-httpx2 dev dependencies (not referenced by any test; only unittest.mock.patch was used for the httpx2-call-not-made assertion) — re-ran `uv lock`/`uv sync`, confirmed suite still 54 passed/7 skipped.
 Finding (fixed, cosmetic): provider.py's `_step_cycle` sector-shock lookup eagerly evaluated a `random.gauss()` default argument on every call regardless of dict hit, wasting an RNG draw per ticker per cycle when the sector shock already existed; changed to an explicit `in` check.
 Request for user sign-off: approve backend/pyproject.toml and backend/uv.lock dev-dependency changes (httpx2, pytest-asyncio) as a necessary pre-existing-blocker fix outside Sprint 2's declared Touches, per Constitution Principle I. Not treated as a merge blocker (dev-only, disclosed, zero runtime impact) but raised explicitly as required by the letter of the principle.
+
+## Sprint 2 Jira publication (2026-10-14)
+- S2-1 (factory `cache` param, cross-sprint interface) | Posted: 10118 on TS-12 (2026-10-14)
+- S2-2 (dev-dependency change outside Touches, needs Principle I sign-off) | Posted: 10119 on TS-11 (2026-10-14)
+- S2-3 (Medium finding: SQLite connection per SSE tick) | Posted: 10120 on TS-13 (2026-10-14)
+- Not posted (not key): SSE test-design choice, TC-2.23 and RNG fixes, TC-2.14 substitution.
+
+## Story ID renumbering (2026-10-14)
+Legacy → current story IDs: S1-1..S1-5 → US-34..US-38; S7-1..S7-5 → US-39..US-43. Entries above this line, and the posted Jira comments they correspond to, keep the legacy IDs (this log is append-only). Decision IDs such as S7-2-1 are unchanged because they are used as comment markers.

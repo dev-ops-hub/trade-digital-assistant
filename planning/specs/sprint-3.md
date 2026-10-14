@@ -2,7 +2,7 @@
 
 **Track:** default  **Stories:** US-6, US-7, US-8, US-9, US-10  **Status:** ready
 **Sources:** `planning/product-req-document(PRD).md` §5 (EP-2), §6 (FR-6..FR-14, FR-35), §6 Edge Cases (EC-1..EC-5), §7 (NFR-4, NFR-6); `planning/sprint.md` Sprint 3; `agent-docs/idea.md` §7, §8, §9; constitution v1.0.0
-**Depends on:** Sprint 2 (shared `PriceCache` and `MarketDataProvider.get_price(ticker) -> PriceQuote | None` as the fill-price source, both exposed on `app.state`; simulator keeps every tracked ticker's quote in the cache) and Sprint 1 (S1-2 schema: `users_profile` keyed on `id` (seeded `id='default'`), `positions`/`trades`/`portfolio_snapshots` keyed on `user_id="default"`, REAL quantities/avg_cost; S1-3 `PriceQuote` 5-field shape)
+**Depends on:** Sprint 2 (shared `PriceCache` and `MarketDataProvider.get_price(ticker) -> PriceQuote | None` as the fill-price source, both exposed on `app.state`; simulator keeps every tracked ticker's quote in the cache) and Sprint 1 (US-35 schema: `users_profile` keyed on `id` (seeded `id='default'`), `positions`/`trades`/`portfolio_snapshots` keyed on `user_id="default"`, REAL quantities/avg_cost; US-36 `PriceQuote` 5-field shape)
 **Touches:** `backend/portfolio/**`, `backend/trading/**`, `app/main.py` (exactly one line: `app.include_router(portfolio_router)` — user-approved 2026-10-09 as the only exception to Sprint 2's main.py ownership, S3-F7; TC files land in `backend/tests/**` per the Sprint 1/2 convention — test coverage is required by Constitution Principle VI even though `backend/tests/**` is not listed in Touches)
 
 <!-- Status is "ready" only when section 9 has no open Q or C. -->
@@ -31,7 +31,7 @@
 | FR-3.9 | Each trade execution (cash debit/credit, position upsert/delete, trade-history append, snapshot write) MUST commit as a single atomic DB transaction — no partially applied trade is observable | Constitution Principle IV; US-8/5, US-10/1-2 |
 | FR-3.10 | When a sell brings `quantity` to exactly 0, the `positions` row MUST be deleted (not zeroed); a later buy MUST perform a fresh `INSERT` | PRD FR-10; US-8/2 |
 | FR-3.11 | A buy with exactly enough cash MUST succeed and leave `cash_balance` == 0.0; cash MUST never go negative | PRD EC-2; US-6/2 |
-| FR-3.12 | Fractional-share quantities MUST be accepted in trade requests; all portfolio math MUST use REAL values without rounding | PRD EC-4; US-6/3; S1-2 schema (`quantity`/`avg_cost` REAL) |
+| FR-3.12 | Fractional-share quantities MUST be accepted in trade requests; all portfolio math MUST use REAL values without rounding | PRD EC-4; US-6/3; US-35 schema (`quantity`/`avg_cost` REAL) |
 | FR-3.13 | A trade for a ticker with no current cached quote MUST be rejected with 400 `{"error": "..."}` (unknown ticker) and no state change | PRD FR-14 (unknown ticker); US-8/3 |
 | FR-3.14 | Every successful trade MUST append exactly one `trades` row (`user_id="default"`, ticker, side, quantity, price = fill price, executed_at) | PRD NFR-4 (trade-history append); idea.md §7 |
 | FR-3.15 | A trade request with `side` other than `buy`/`sell`, or `quantity` not greater than 0, MUST be rejected with 400 `{"error": "..."}` and no state change | PRD FR-6 (input contract: `{ticker, quantity, side}`); A6 |
@@ -143,7 +143,7 @@ def execute_trade(ticker: str, side: str, quantity: float, *,
        side/quantity comes from validate_trade, never a 422 schema rejection
        (D8, S3-F1). One sqlite3 connection; BEGIN IMMEDIATE (D3), then:
        read users_profile.cash_balance (id='default');  # users_profile keys
-       # on `id` (S1-2: `id TEXT PRIMARY KEY`, seeded `id='default'`), NOT
+       # on `id` (US-35: `id TEXT PRIMARY KEY`, seeded `id='default'`), NOT
        # on `user_id` (S3-F2) — `user_id='default'` is used only for
        # positions / trades / portfolio_snapshots rows;
        read the positions row for `ticker`;
@@ -191,9 +191,9 @@ async def run_snapshot_loop(interval_seconds: float = 30.0) -> None:
 
 ### 3.7 Data and state touched
 
-- Tables read/written this sprint: `users_profile` (`cash_balance`), `positions`, `trades`, `portfolio_snapshots`. `users_profile` is keyed on `id` (S1-2: `id TEXT PRIMARY KEY`, seeded `id='default'`) — cash reads/writes use `id='default'`, NOT `user_id` (S3-F2). `positions`, `trades` and `portfolio_snapshots` rows are keyed on `user_id="default"` (Constitution Principle V; NFR-10). `watchlist` and `chat_messages` are NOT read or written; `backend/stream/**` is NOT touched.
+- Tables read/written this sprint: `users_profile` (`cash_balance`), `positions`, `trades`, `portfolio_snapshots`. `users_profile` is keyed on `id` (US-35: `id TEXT PRIMARY KEY`, seeded `id='default'`) — cash reads/writes use `id='default'`, NOT `user_id` (S3-F2). `positions`, `trades` and `portfolio_snapshots` rows are keyed on `user_id="default"` (Constitution Principle V; NFR-10). `watchlist` and `chat_messages` are NOT read or written; `backend/stream/**` is NOT touched.
 - Fill and valuation prices come from the Sprint 2 wiring: `app.state.market_data_provider.get_price(ticker)` (passthrough to the shared `PriceCache`, Sprint 1 §3.4 / Sprint 2 §3.4) — the same cache the SSE stream serves from.
-- All timestamps (`executed_at`, `updated_at`, `recorded_at`) are ISO-8601 text, generated application-side (S1-2 schema notes).
+- All timestamps (`executed_at`, `updated_at`, `recorded_at`) are ISO-8601 text, generated application-side (US-35 schema notes).
 - `/api/portfolio/*` routes register under the existing FastAPI app via a SINGLE `app.include_router(portfolio_router)` call in `app/main.py` — exactly one line, the user-approved 2026-10-09 exception to Sprint 2's main.py ownership (S3-F7); the router itself is defined in `backend/portfolio/routes.py`.
 
 ## 4. Acceptance criteria
@@ -233,7 +233,7 @@ async def run_snapshot_loop(interval_seconds: float = 30.0) -> None:
 | EC-3.5 | Input boundary | Fractional quantity (e.g. 0.5 shares) | Accepted; cash/position/trade math uses REAL, no rounding | PRD EC-4; FR-3.12 |
 | EC-3.6 | Input boundary | `quantity` is 0 or negative | 400 `{"error": "Quantity must be greater than 0"}`; no trade | A6; FR-3.15 |
 | EC-3.7 | Input boundary | `side` is not `"buy"` or `"sell"` | 400 `{"error": "Side must be 'buy' or 'sell'"}`; no trade | A6; FR-3.15 |
-| EC-3.8 | Input boundary | Ticker has no cached quote (never tracked, or a case-variant string — the cache is case-sensitive per S1-3) | 400 `{"error": "Unknown ticker: <ticker>"}`; no state change | PRD FR-14; FR-3.13; S1-3 contract |
+| EC-3.8 | Input boundary | Ticker has no cached quote (never tracked, or a case-variant string — the cache is case-sensitive per US-36) | 400 `{"error": "Unknown ticker: <ticker>"}`; no state change | PRD FR-14; FR-3.13; US-36 contract |
 | EC-3.9 | Error state | Buy cost exceeds remaining cash | 400 insufficient-cash `{"error": ...}`; cash and positions untouched | PRD FR-14; FR-3.5 |
 | EC-3.10 | Concurrency | Two trade requests for the same ticker execute simultaneously (double submit / two tabs) | Each is its own atomic transaction; final state is the serialized sum of both — no lost update, negative cash, or partial row | FR-3.9; US-10/2 |
 | EC-3.11 | Concurrency | The 30s snapshot task fires while a trade is mid-transaction | The loop's read observes only committed state (pre- or post-trade), never a partial position/cash | FR-3.9; US-10/2 |
@@ -317,7 +317,7 @@ async def run_snapshot_loop(interval_seconds: float = 30.0) -> None:
 ## 9. Open items
 
 - **A3** CONFIRMED (2026-10-09, user-approved) The five validation error messages are pinned as literal constants in `backend/trading/validation.py`: `"Side must be 'buy' or 'sell'"`, `"Quantity must be greater than 0"`, `"Unknown ticker: <ticker>"`, `"Insufficient cash: requires $<cost>, have $<cash_balance>"` (money as `$#,###.##` — the format of idea.md §9's exemplar `"requires $12,500.00, have $3,200.00"`), and `"Insufficient shares: cannot sell <qty> of <ticker>, only <held> held"` (quantities as `str(float)`).
-- **A4** CONFIRMED (2026-10-09, user-approved) `GET /api/portfolio` and `GET /api/portfolio/history` return exactly the shapes in §3.2/§3.3 (snake_case field names mirroring the S1-2 schema columns; positions sorted alphabetically by ticker; history ordered ascending by `recorded_at`).
+- **A4** CONFIRMED (2026-10-09, user-approved) `GET /api/portfolio` and `GET /api/portfolio/history` return exactly the shapes in §3.2/§3.3 (snake_case field names mirroring the US-35 schema columns; positions sorted alphabetically by ticker; history ordered ascending by `recorded_at`).
 - **A5** CONFIRMED (2026-10-09, user-approved) A successful `POST /api/portfolio/trade` returns 200 with the executed-trade record `{ticker, side, quantity, price, executed_at}`.
 - **A6** CONFIRMED (2026-10-09, user-approved) A trade request with `side` outside `buy`/`sell` or `quantity` ≤ 0 is rejected with 400 (pinned messages in A3).
 - **D1** DECISION Module layout: `backend/trading/validation.py` (pure rules + A3/A6 constants), `backend/trading/service.py` (atomic execution), `backend/portfolio/routes.py` (the three endpoints + the lazily-started, once-guarded snapshot task), `backend/portfolio/snapshots.py` (background loop + shared valuation) — mirrors Sprint 1's D1 precedent; file names may be adjusted but the validation rules and the execution service must stay importable from `backend/trading/**` so Sprint 7 imports the same names. No router-level startup/shutdown event handler exists (S3-F3); task lifecycle is lazy-start + task-handle cancel.
