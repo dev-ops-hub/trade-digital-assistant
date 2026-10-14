@@ -378,6 +378,26 @@
         "pageId": "3604514",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604514/Sprint+2+Clarifications",
         "version": 1
+      },
+      "sprint-3-test-report": {
+        "pageId": "3604543",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604543/Sprint+3+Test+Report",
+        "version": 1
+      },
+      "sprint-3-security-audit-report": {
+        "pageId": "3670050",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670050/Sprint+3+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-3-acceptance-report": {
+        "pageId": "3670066",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670066/Sprint+3+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-3-clarifications": {
+        "pageId": "3735575",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3735575/Sprint+3+Clarifications",
+        "version": 1
       }
     },
     "_folders": {
