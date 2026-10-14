@@ -2,17 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** sprint-6 spec revise round 1 in progress (author closing audit findings S6-F1..F13)
+**Active skill:** sprintkit-plan (Sprint 6 spec revision)  **Step:** sprint-6 spec audit round 2 in progress
 **Resume with:** `/sprintkit-plan track:default` (finish sprint-6 spec audit), then `/sprintkit-loop track:default sprint:6`
 
 ## Where things stand
 Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- PRs #22 and #23 merged (Sprint 5 fixes + sync); sprintkit/default merged with main. User said do NOT start Sprint 7 yet.
-- Sprint 6 spec audit round 1: REVISE (S6-F1 P1 disclaimer pinned-vs-in-flow, S6-F2 P1 parallel `next build` race, plus P2/P3). User answers 2026-10-15: disclaimer = pinned bottom strip; selected-row accent approved; gate on PR #22 (satisfied); Q1 keep as-is (no avg_cost fallback), Q2 leave Sprint 5 untouched, Q3 keep Geist.
-- technical-product-manager dispatched (Revise, round 1 of 3) to close findings and record D17-D19.
-- Waiting on: TPM report; then product-auditor re-audit (round 2) until PASS or 3 rounds; then `/sprintkit-loop sprint:6`.
+- Sprint 6 spec round-1 revision done by technical-product-manager (all S6-F1..F13 addressed; D17-D21 recorded; checker OK; section 9 has no open Q/C). product-auditor round 2 of 3 dispatched. Spec status: revised, NOT approved.
+- Spec concerns noted: Sprint 5's static-export test unguarded against other builds (needs a Sprint 5 amendment if wanted); engineer must confirm the isolated-copy build works under Next 16/Turbopack (else raise a new Q).
+- User said do NOT start Sprint 7 yet.
+- Waiting on: auditor round 2 verdict; relay AUTHOR findings to TPM, ask the user USER ones; stop at PASS or round 3; then `/sprintkit-loop track:default sprint:6`.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -41,3 +41,4 @@ Sprints 1-5 DONE (PRs #9/#10, #12, #17, #19, #21). Sprint 7 (AI chat backend) is
 - 2026-10-15 alex: sprintkit-sync sprint:5: Sprint 5 DONE; found cycle-2 fixes missing from main; Jira/Confluence pushed.
 - 2026-10-15 alex: sprint-6 spec revised for Tailwind/daisyUI; audit dispatched; Q1-Q3 answered.
 - 2026-10-15 alex: sprint-6 spec audit round 1 REVISE; user answered F1/F8/F9; TPM revision dispatched.
+- 2026-10-15 alex: sprint-6 spec revised (round 1 closed); audit round 2 dispatched.
