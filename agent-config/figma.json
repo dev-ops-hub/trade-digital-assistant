@@ -2,7 +2,7 @@
   "_comment": "Figma publishing for the ux-designer agent. When enabled, ux-designer renders the design in planning/ux/ into a Figma file at the end of every Design or Revise run (skill: publish-to-figma). Markdown in planning/ux/ stays the source of truth; the Figma file is overwritten from it, so edit the markdown, not the file. When enabled is false, or this file is missing or incomplete, ux-designer never connects to Figma. No credentials here: login goes through the Figma MCP (OAuth).",
 
   "_enabled": "true to publish the design to Figma after each ux-designer Design or Revise run. false skips Figma entirely. Off by default because publishing sends the design outside the repo.",
-  "enabled": true,
+  "enabled": false,
 
   "_file-url": "URL of the existing Figma design file to update, e.g. https://www.figma.com/design/<fileKey>/<name>. Leave empty to have ux-designer create a new file on the first run (needs team-id or plan-key) and write the URL back into planning/ux/README.md.",
   "file-url": "https://www.figma.com/design/n7tTnTcMUY9CNB4aLWhg20",
