@@ -229,6 +229,23 @@ Run the formatter before committing. Don't commit with failing tests.
 
 **Branch off the resolved base, not whatever happens to be checked out.** The current working tree may be sitting on a stale branch from a previous sprint. Before committing, make the feature branch explicitly from the up-to-date base:
 
+**Warn and get confirmation before switching branches.** Checking out `<base>` moves the working tree off the branch the user is on and can carry, conflict with, or strand uncommitted work. Before running any `git checkout`:
+
+1. Gather the facts: `git branch --show-current`, `git status --short`, and the commits on the current branch not on `<base>` (`git log --oneline <base>..HEAD`).
+2. Show a warning in this form, filled in:
+
+   ```
+   ⚠ About to switch branches
+     Current branch : <current>   (<n> uncommitted/untracked files, <m> commits not on <base>)
+     Will check out : <base>, pull, then create sprint-<N>-<short-slug>
+     Risk           : uncommitted changes may block the checkout or be left behind on <current>.
+   ```
+
+   If the working tree is dirty, list the files and say plainly that they will not be part of the new branch unless the user decides how to handle them (commit, stash, or carry over).
+3. Ask the user to confirm with `AskUserQuestion` (options: proceed, stash first then proceed, stay on the current branch and commit here, cancel). Do not run `git checkout` until they answer. If they cancel, stop and report where the work is.
+
+Skip the prompt only when already on `sprint-<N>-<short-slug>` (nothing to switch) or when running unattended under `sprintkit-autopilot`/`sprintkit-loop`, where the runner owns an isolated worktree. In that case still print the warning block to the log.
+
 ```bash
 git fetch origin
 git checkout <base>
