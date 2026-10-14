@@ -505,7 +505,7 @@
 
 ---
 
-## Sprint 6 — Frontend Trading UI (Days 10–12.5) [NOT STARTED]
+## Sprint 6 — Frontend Trading UI (Days 10–12.5) [DONE]
 
 **Goal:** Build the main chart, portfolio heatmap, positions table, trade bar, P&L history chart, and the simulated-money disclaimer.
 
@@ -518,10 +518,12 @@
 
 *Epic: EP-3. As a trader, I want to click a ticker to see a larger chart so I can study its price action in detail.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Click selects ticker as main chart subject, at minimum price-over-time
-- [ ] Selecting a new ticker replaces the prior selection entirely
-- [ ] Canvas-based charting library (Lightweight Charts or Recharts) per idea.md §10 preference
+- [x] Click selects ticker as main chart subject, at minimum price-over-time
+- [x] Selecting a new ticker replaces the prior selection entirely
+- [x] Canvas-based charting library (Lightweight Charts or Recharts) per idea.md §10 preference
 
 **Functional requirements**
 
@@ -535,10 +537,12 @@
 
 *Epic: EP-3. As a trader, I want a portfolio heatmap sized by position weight and colored by P&L so I can see my risk concentration visually.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Rectangle area proportional to `(qty*price)/total_value`
-- [ ] Color: green = positive unrealized P&L, red = negative
-- [ ] Empty-portfolio state shown when no positions held
+- [x] Rectangle area proportional to `(qty*price)/total_value`
+- [x] Color: green = positive unrealized P&L, red = negative
+- [x] Empty-portfolio state shown when no positions held
 
 **Functional requirements**
 
@@ -552,10 +556,12 @@
 
 *Epic: EP-3. As a trader, I want a positions table so I can review my holdings precisely.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Columns: ticker, quantity, avg cost, current price, unrealized P&L, % change
-- [ ] Unrealized P&L matches `(current_price - avg_cost) * quantity` from `GET /api/portfolio` exactly, no client-side recalculation drift
-- [ ] Full sell removes the row entirely (not a zero-quantity row)
+- [x] Columns: ticker, quantity, avg cost, current price, unrealized P&L, % change
+- [x] Unrealized P&L matches `(current_price - avg_cost) * quantity` from `GET /api/portfolio` exactly, no client-side recalculation drift
+- [x] Full sell removes the row entirely (not a zero-quantity row)
 
 **Functional requirements**
 
@@ -576,10 +582,12 @@
 
 *Epic: EP-3. As a trader, I want a simple trade bar so I can execute a trade in one step with no confirmation dialog. **Must call Sprint 3's shared validation function — never a parallel client-only validation path (Constitution Principle II).***
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Ticker + quantity input, separate Buy/Sell buttons, instant market order, no confirmation dialog
-- [ ] Failed trade (insufficient cash/over-sell/unknown ticker) surfaces the backend's 400 `{"error":...}` verbatim, no partial UI state
-- [ ] Double-click does not submit duplicate orders (debounced during in-flight request)
+- [x] Ticker + quantity input, separate Buy/Sell buttons, instant market order, no confirmation dialog
+- [x] Failed trade (insufficient cash/over-sell/unknown ticker) surfaces the backend's 400 `{"error":...}` verbatim, no partial UI state
+- [x] Double-click does not submit duplicate orders (debounced during in-flight request)
 
 **Functional requirements**
 
@@ -601,11 +609,13 @@
 
 *Epic: EP-3. As a user, I want a persistent but unobtrusive disclaimer that this is simulated money and not financial advice, so I'm never confused about the stakes. (Added during the PRD interview, not in the original idea doc — resolved 2026-10-09.)*
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] Disclaimer visible on every load, not a one-time dismissible modal
-- [ ] Persists across all in-app interaction (no route changes exist in this SPA)
-- [ ] Unobtrusive — does not block or require dismissal before trading
-- [ ] Survives page refresh / container restart (static element, no backend state)
+- [x] Disclaimer visible on every load, not a one-time dismissible modal
+- [x] Persists across all in-app interaction (no route changes exist in this SPA)
+- [x] Unobtrusive — does not block or require dismissal before trading
+- [x] Survives page refresh / container restart (static element, no backend state)
 
 **Functional requirements**
 
@@ -625,9 +635,11 @@
 
 *Epic: EP-3. As a trader, I want a line chart showing total portfolio value over time so I can see my P&L trend. (Added during sprint drafting — FR-18 was part of EP-3's scope but had no story assigned in the original PRD epic breakdown; folded in here alongside the rest of the EP-3 visualization surface.)*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Line chart plots `portfolio_snapshots.total_value` over time from `GET /api/portfolio/history`
-- [ ] Renders correctly against an unbounded, never-pruned snapshot series (no numeric cap specified — flag if performance becomes an issue)
+- [x] Line chart plots `portfolio_snapshots.total_value` over time from `GET /api/portfolio/history`
+- [x] Renders correctly against an unbounded, never-pruned snapshot series (no numeric cap specified — flag if performance becomes an issue)
 
 **Functional requirements**
 
@@ -1098,7 +1110,7 @@
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Done |
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Done |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Done |
-| 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
+| 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Done |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
 | 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
