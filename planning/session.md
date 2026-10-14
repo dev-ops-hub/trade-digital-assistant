@@ -2,17 +2,20 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 6 complete)  **Step:** Sprint 6 merged (PR #25), plan PR #26 merged; idle
-**Resume with:** `/sprintkit-loop track:default sprint:7` when the user says to start Sprint 7 (on hold per user)
+**Active skill:** sprintkit-loop  **Step:** Sprint 7 NOT started (user stopped to begin it in a new session)
+**Resume with:** `/sprintkit-loop track:default sprint:7`
 
 ## Where things stand
 Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 6 fully closed: PR #25 and plan PR #26 merged; Jira TS-24..29 Done; Confluence sprint plan v10 + 4 report pages published.
-- User said do NOT start Sprint 7 yet. Sprint 7 (AI chat backend) is unblocked; Sprint 8 needs Sprint 7.
-- Open user items: cleanup sprint (about 20 unchecked Improvements, deferred again 2026-10-15); manual glance that Sprint 5 looks unchanged + TC-5.23 768px; Sprint 5 watchlist overhang at 1024-1150px (backlog); `planning/ux/` docs never published to Confluence; when to run Sprint 7.
-- Waiting on: user to say when to start Sprint 7.
+- Sprint 6 fully closed (PR #25, plan PR #26 merged; Jira Done; Confluence updated). Track branch is synced with main.
+- User explicitly wants Sprint 7 (AI chat backend) started in a NEW session. No implementer dispatched, no branch, no PR. Loop state: sprint_number=7, cycle_count=1, pr_number=none, base=main, jira/confluence configured, git host GitHub.
+- Preflight finding for the Sprint 7 brief: `planning/specs/sprint-7.md` still has `backend.`-prefixed references that its D17 leaves for Sprint 7 review: `backend.db.connection.get_connection()` (lines ~194, 381) and `backend.chat.store._now_iso` (TC-7.37, line ~316). The repo imports from the `backend/` root (user decision 2026-10-14), so the implementer should use `db.connection` / `chat.store` and treat these as spec typos (flag, do not create a second module copy). Backlog Improvement (Sprint 4) also lists the stale imports in sprint-2/7 specs.
+- Lessons from Sprint 6 for the briefs: the Jira story-point field name is "Story point estimate" ("Story Points" fails); implementers must NOT publish to Jira/Confluence (orchestrator asks the user first); give implementers/reviewers a separate git worktree for the PR branch so the track checkout (with the orchestrator's uncommitted session.md) stays on sprintkit/default; the Chrome extension is not connected here.
+- Sprint 7 Touches: `backend/chat/**`, `backend/llm/**`, `app/main.py`. Deps: Sprint 3, 4 (done). Spec: `planning/specs/sprint-7.md`.
+- Open user items: cleanup sprint (about 20 unchecked Improvements, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence.
+- Waiting on: user to run `/sprintkit-loop track:default sprint:7` in a new session.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -62,3 +65,4 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: pushed sprintkit/default, opened PR #26; sprint plan Confluence retry dispatched; retro declined.
 - 2026-10-15 alex: Confluence sprint plan page updated to v10.
 - 2026-10-15 alex: PR #26 merged; track branch synced with main; Sprint 6 closed out.
+- 2026-10-15 alex: sprintkit-loop sprint:7 invoked, preflight done (stale backend. imports noted); user stopped to start Sprint 7 in a new session.
