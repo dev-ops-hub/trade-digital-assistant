@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 6 marked DONE in sprint.md; Jira Done pushed; Confluence docs,reports publish running (subagent)
+**Active skill:** sprintkit-sync  **Step:** Sprint 6 marked DONE in sprint.md; Jira Done pushed; 4 Sprint 6 report pages published; sprint plan page update DENIED by permission classifier
 **Resume with:** `/sprintkit-sync track:default sprint:6` (Sprint 7 on hold per user)
 
 ## Where things stand
@@ -14,7 +14,8 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - Sprint 8 now needs only Sprint 7. Sprint 7 (AI chat backend) is unblocked but user said do NOT start it yet.
 - User answers (2026-10-15): publish all (status,docs,reports): TS-24..29 moved to Done; Confluence docs/reports delegated to a subagent (result pending). Cleanup sprint deferred again. Worktree removed.
 - Remaining: confirm Confluence result; open a PR sprintkit/default -> main for plan/session changes (ask user); optional retro (`/sprintkit-retro`); Sprint 7 on hold per user.
-- Waiting on: Confluence subagent result.
+- Confluence result: 4 report pages published (Sprint Report folder 3276814): Test 3637313, Security 3670137, Acceptance 3637329, Clarifications 3670153. Sprint plan page 1966123 (v9) NOT updated: the permission classifier denied the update write; no workaround attempted. Mapping hash for the sprint plan left stale so the next `sprintkit-jira scope:docs` run retries it. `planning/ux/` docs were never published (no mapping entry).
+- Waiting on: user to allow Confluence page-update writes and re-run `scope:docs`, or skip; then optional PR sprintkit/default -> main and retro.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -60,3 +61,4 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: Sprint 6 loop closed at cycle 2; PR #25 ready for user merge; overhang and 4 other items added to backlog.
 - 2026-10-15 alex: PR #25 merged; sprintkit-sync sprint:6: Sprint 6 DONE in sprint.md, main merged into track branch.
 - 2026-10-15 alex: Jira TS-24..29 Done; worktree removed; cleanup sprint deferred; Confluence publish dispatched.
+- 2026-10-15 alex: Confluence: 4 Sprint 6 reports published; sprint plan page update denied by permissions, pending user.

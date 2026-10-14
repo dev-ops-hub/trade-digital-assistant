@@ -467,6 +467,26 @@
         "pageId": "3735609",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3735609/Sprint+5+Clarifications",
         "version": 1
+      },
+      "sprint-6-test-report": {
+        "pageId": "3637313",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3637313/Sprint+6+Test+Report",
+        "version": 1
+      },
+      "sprint-6-security-audit-report": {
+        "pageId": "3670137",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670137/Sprint+6+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-6-acceptance-report": {
+        "pageId": "3637329",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3637329/Sprint+6+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-6-clarifications": {
+        "pageId": "3670153",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670153/Sprint+6+Clarifications",
+        "version": 1
       }
     },
     "_folders": {
