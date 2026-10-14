@@ -3,7 +3,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from db.connection import DB_PATH, get_connection
+from db.connection import DB_PATH, DBNotWritableError, check_db_writable, get_connection
 from db.schema import create_tables
 from db.seed import seed_defaults
 
@@ -19,6 +19,7 @@ def init_db(path: str | None = None) -> None:
     db_path = Path(path or DB_PATH)
 
     with _init_lock:
+        check_db_writable(str(db_path))
         conn = get_connection(str(db_path))
         try:
             # Verify the file is a valid SQLite database (raises on corruption)

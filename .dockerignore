@@ -1,8 +1,21 @@
-node_modules
-.next
-.venv
-__pycache__
+# NOTE: bare names match only at the build-context root; use **/ for any depth.
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+
+# Secrets: never bake env files into the context/image
+.env*
+**/.env*
+
+# Host data directory (root only). backend/db/ is the Python package: do NOT
+# exclude it (no `**/db`). Exclude only stray local database files inside it.
 db/
-*.pyc
+backend/db/*.db
+backend/db/*.db-wal
+backend/db/*.db-shm
+
 .git
 .gitignore
