@@ -1,7 +1,7 @@
 ---
 sprint: 5
 track: default
-review_iteration: 1
+review_iteration: 2
 generated_at: 2026-10-15
 pr: 21
 author: product-manager (sprintkit-review board)
@@ -37,3 +37,10 @@ Touched outside the literal Touches list: `frontend/tsconfig.json` (new; require
 - N7 `app/layout.js` metadata still "Create Next App" (outside Touches; Sprint 6).
 - N8 `history[ticker] = [...old, p]` copies the array per event (about 7,200 elements x tickers every 500 ms) and re-renders every row per event; fine at v1 scale, note for Sprint 6 charts.
 - N9 vitest config ESM warning; dev-dependency audit (see security report).
+
+## Iteration 2 (re-review of fix commit 70528d1)
+Acceptance verdict: Accept (no blockers, no regressions).
+- N2 resolved: monotonic sequence guard in `useWatchlist.refresh()` (`refreshSeq` ref) and `usePortfolio.load()` (`seq`); only the latest started read applies. Failed or non-array newer reads leave the older result in place (acceptable, no data loss).
+- N3 resolved: `aria-hidden="true"` added to the dot; pinned `role="img"` and `aria-label` kept; `aria-live` label is the single announcement.
+- N9 (ESM warning) resolved: `vitest.config.ts` renamed to `.mts`; no remaining references.
+- Left as agreed (backlog/non-blocking): N1, N4, N5, N6, N7, N8, dev-only audit findings, TC-5.23 manual 768px glance.
