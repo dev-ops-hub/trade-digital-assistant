@@ -68,10 +68,11 @@ class TestPriceCache:
 class TestMarketDataContract:
     def test_arbitrary_ticker_accepted(self):
         """TC-1.17: Track/get_price accept arbitrary ticker strings."""
-        # Use the _NotImplementedProvider which accepts any string
-        from market_data.factory import _NotImplementedProvider
+        # Sprint 4: the placeholder stub is gone; use the real Massive provider.
+        from market_data.cache import PriceCache
+        from market_data.massive.client import MassiveMarketDataProvider
 
-        provider = _NotImplementedProvider()
+        provider = MassiveMarketDataProvider(api_key="x", tier="free", cache=PriceCache())
         # These should not raise
         provider.track("ZZZZ-nonstandard")
         provider.track("123")

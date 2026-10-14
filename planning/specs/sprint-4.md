@@ -134,8 +134,8 @@ Sprint 2 (§3.6 there) edited this file's no-key/simulator branch and left the M
 ```python
 # backend/market_data/factory.py (edited this sprint — Massive branch only)
 import os
-from backend.market_data.cache import PriceCache
-from backend.market_data.massive.client import MassiveMarketDataProvider
+from market_data.cache import PriceCache
+from market_data.massive.client import MassiveMarketDataProvider
 
 def get_market_data_provider(cache: PriceCache) -> "MarketDataProvider":
     key = os.environ.get("MASSIVE_API_KEY", "").strip()
@@ -311,7 +311,7 @@ GET /api/watchlist
 | TC-4.12 | unit | `backend/watchlist/test_service.py` | `add_ticker("default", "")` and `add_ticker("default", "   ")` | Both raise `WatchlistError`; no row created | EC-4.6 |
 | TC-4.13 | unit | `backend/watchlist/test_service.py` | `add_ticker("default", "aapl")` with no existing `(default,"AAPL")` row | Row stored with `ticker="AAPL"` (uppercased) | EC-4.7 |
 | TC-4.14 | integration | `backend/watchlist/test_service.py` | Issue two concurrent `add_ticker("default", "NEWCO")` calls (e.g. via `asyncio.gather`) against a fresh DB | Exactly one `watchlist` row for `(default, "NEWCO")` exists afterward; both calls return without raising an unhandled DB-integrity exception | EC-4.8 |
-| TC-4.15 | unit | `backend/watchlist/test_service.py` | Import `backend.watchlist.service` directly (no FastAPI app/HTTP client) and call `add_ticker("default", "PYPL")` and `remove_ticker("default", "PYPL")` as plain async function calls | Both calls succeed and return `WatchlistResult` without going through any HTTP route — confirming the functions are callable independently of the HTTP layer, as Sprint 7 will need | FR-4.14 |
+| TC-4.15 | unit | `backend/watchlist/test_service.py` | Import `watchlist.service` directly (no FastAPI app/HTTP client) and call `add_ticker("default", "PYPL")` and `remove_ticker("default", "PYPL")` as plain async function calls | Both calls succeed and return `WatchlistResult` without going through any HTTP route — confirming the functions are callable independently of the HTTP layer, as Sprint 7 will need | FR-4.14 |
 | TC-4.16 | unit | `backend/market_data/massive/test_client.py` | At startup, construct `MassiveMarketDataProvider` with `api_key="bad-key"` and a mocked HTTP client whose auth check returns an auth-rejection (401/403) response, then call `.start()` | `.start()` raises `InvalidApiKey` (via its internal `_check_auth()` call); the startup sequence lets this propagate and the backend process fails to start (does not fall back to the simulator and does not begin polling) | FR-4.15, AC-4.1a, EC-4.9 |
 | TC-4.17 | integration | `backend/watchlist/test_routes.py` | Seed `watchlist` with `(default, "AAPL")` and no `positions` row for `AAPL`; call `provider.track("AAPL")` first so it is tracked; then `DELETE /api/watchlist/AAPL` | HTTP 200, body `{"ticker": "AAPL", "status": "removed"}`; `watchlist` row for `AAPL` is gone; `provider.tracked_tickers()` no longer contains `"AAPL"` | FR-4.11, FR-4.12, AC-4.11 |
 | TC-4.18 | unit | `backend/market_data/massive/test_client.py` | Construct the provider with `cache` pre-populated via `cache.set("AAPL", <PriceQuote>)`; call `provider.get_price("AAPL")` directly | Returns the same `PriceQuote` instance/value as `cache.get("AAPL")`, confirming `get_price` is a direct passthrough | FR-4.4, ADR-007 |
@@ -359,6 +359,7 @@ GET /api/watchlist
 - **D3** DECISION (2026-10-10, user): router registration is one line in `app/main.py`, `app.include_router(watchlist_router)`, the same exception Sprint 3 got (S3-F7). Sprint 3 and Sprint 4 each add their own separate include line and never edit the same line; per the `planning/sprint.md` parallelism note their Touches intersect, so the scheduler never co-schedules them. Adds FR-4.17, AC-4.13, TC-4.22.
 - **D4** DECISION (2026-10-10, user): `GET /api/watchlist` is pinned: 200 JSON array, ordered by `added_at` then ticker, one element per `default` watchlist row, `{ticker, price, previous_price, timestamp, change_direction}` from the shared price cache with `null` quote fields when uncached, position-only tickers not listed, read-only. Adds FR-4.18-FR-4.20, AC-4.14-AC-4.17, EC-4.10-EC-4.13, TC-4.23-TC-4.28. The service helper name `list_watchlist(user_id, cache)` is an engineering choice.
 - **D5** DECISION (2026-10-10, user): `WatchlistNotFoundError(ticker)` carries `.message` = `Ticker '<ticker>' not found on watchlist`, built once from the module constant `NOT_FOUND_MESSAGE`; the DELETE route returns `404 {"error": exc.message}`; Sprint 7's chat executor reuses `exc.message`. Amends FR-4.10, AC-4.8, TC-4.9; adds FR-4.21, AC-4.18, TC-4.29.
+- **D6** DECISION (user-approved, 2026-10-14, Sprint 4 implement dispatch) Every `backend.X` import path in this spec is amended to the backend-root form `X` (`market_data.cache`, `market_data.massive.client`, `watchlist.service`). Reason: the repo imports from the `backend/` root (as `db`, `market_data`, `trading`); a `backend.` prefix loads duplicate module copies, breaking the shared `PriceCache` singleton and the shared validation path (Constitution II). Mirrors Sprint 3 D10. File paths such as `backend/watchlist/service.py` are filesystem locations and are unchanged. Sprint 7 TC-7.44 and §3 amended to match.
 
 ## 10. Coverage
 
