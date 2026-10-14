@@ -354,7 +354,7 @@
 
 ---
 
-## Sprint 4 — Massive API Client & Watchlist Management (Days 5–7.5) [NOT STARTED]
+## Sprint 4 — Massive API Client & Watchlist Management (Days 5–7.5) [DONE]
 
 **Goal:** Implement the real-market-data backend (Massive/Polygon REST client) conforming to Sprint 1's interface, plus watchlist add/remove endpoints with mode-dependent validation. **Dependency corrected 2026-10-09:** originally scheduled to depend only on Sprint 1 and run in parallel with the sprint above it, but a later-added factory-wiring responsibility requires the `cache` parameter that sprint adds to the shared factory function — see this sprint's spec for detail.
 
@@ -367,11 +367,13 @@
 
 *Epic: EP-1. As a trader, I want to optionally supply a Massive API key so the assistant and I are working against real market quotes.*
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] `MASSIVE_API_KEY` non-empty → Massive mode selected
-- [ ] Massive mode polls the union of watchlist + open-position tickers on a tier-governed interval (15s free / 2-15s paid)
-- [ ] Rate-limited poll/lookup call → skip that cycle, retry next scheduled poll, no error surfaced (resolved 2026-10-09)
-- [ ] Massive implementation writes into the same shared cache shape Sprint 2's simulator uses
+- [x] `MASSIVE_API_KEY` non-empty → Massive mode selected
+- [x] Massive mode polls the union of watchlist + open-position tickers on a tier-governed interval (15s free / 2-15s paid)
+- [x] Rate-limited poll/lookup call → skip that cycle, retry next scheduled poll, no error surfaced (resolved 2026-10-09)
+- [x] Massive implementation writes into the same shared cache shape Sprint 2's simulator uses
 
 **Functional requirements**
 
@@ -389,11 +391,13 @@
 
 *Epic: EP-1. As a trader, I want to add any ticker symbol to my watchlist, including ones not in the default ten, so I'm not limited to a fixed list.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Simulator mode: any ticker string accepted, random seed $50-300 if uncurated
-- [ ] Massive mode: ticker resolved via lookup call, 400 `{"error":...}` if unresolvable (EC-8)
-- [ ] Duplicate add (ticker already on watchlist) → 200 idempotent no-op, no duplicate row, **Massive lookup/validation skipped entirely** (resolved 2026-10-09, EC-6)
-- [ ] `GET /api/watchlist` returns the current watchlist tickers with their latest prices (idea.md section 8); a ticker that is only held as a position, not on the watchlist, is not listed (user decision 2026-10-10)
+- [x] Simulator mode: any ticker string accepted, random seed $50-300 if uncurated
+- [x] Massive mode: ticker resolved via lookup call, 400 `{"error":...}` if unresolvable (EC-8)
+- [x] Duplicate add (ticker already on watchlist) → 200 idempotent no-op, no duplicate row, **Massive lookup/validation skipped entirely** (resolved 2026-10-09, EC-6)
+- [x] `GET /api/watchlist` returns the current watchlist tickers with their latest prices (idea.md section 8); a ticker that is only held as a position, not on the watchlist, is not listed (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -410,11 +414,13 @@
 
 *Epic: EP-1. As a trader, I want to remove a ticker from my watchlist without affecting an open position in it.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] `DELETE /api/watchlist/{ticker}` on an unknown ticker → 404
-- [ ] Removing a ticker with an open position leaves the position, its streaming, and portfolio totals unaffected (EC-7)
-- [ ] Watchlist membership and positions tracked independently per the DB design
-- [ ] The "ticker not found on watchlist" message text is defined once, on `WatchlistNotFoundError` (or a constant it exposes), and the DELETE route uses it; Sprint 7's chat executor reuses that text instead of keeping its own copy (user decision 2026-10-10)
+- [x] `DELETE /api/watchlist/{ticker}` on an unknown ticker → 404
+- [x] Removing a ticker with an open position leaves the position, its streaming, and portfolio totals unaffected (EC-7)
+- [x] Watchlist membership and positions tracked independently per the DB design
+- [x] The "ticker not found on watchlist" message text is defined once, on `WatchlistNotFoundError` (or a constant it exposes), and the DELETE route uses it; Sprint 7's chat executor reuses that text instead of keeping its own copy (user decision 2026-10-10)
 
 **Functional requirements**
 
@@ -1086,7 +1092,7 @@
 | 1 | 1–2.5 | none | Shared contracts | Backend/frontend skeletons, DB schema, market-data interface, Docker skeleton | Done |
 | 2 | 2.5–5 | Sprint 1 | Market data + SSE | GBM simulator, shared price cache, live SSE stream | Done |
 | 3 | 5–7.5 | Sprint 2 | Portfolio engine | Trade execution, shared validation path, snapshots | Done |
-| 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Not Started |
+| 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Done |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Not Started |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Not Started |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
@@ -1123,12 +1129,14 @@ This section collects non-blocking feedback from sprint reviews. Questions need 
 ### Plan findings
 Defects in the plan, not the code. Each names the sprint it will break and must be resolved **before that sprint starts** — these do not wait for a cleanup sprint.
 
-- [ ] **(raised in Sprint 3 → affects Sprint 7)** `planning/specs/sprint-7.md` TC-7.44 references `backend.watchlist.service` (Sprint 4 module), the same `backend.` import-alias problem resolved for `trading.validation` in Sprint 3 (user-approved amendment 2026-10-14: the repo imports from the `backend/` root, and a `backend.` alias creates a second module copy). Fix the path in the spec before Sprint 7 starts.
+- [x] **(raised in Sprint 3 → affects Sprint 7)** `planning/specs/sprint-7.md` TC-7.44 references `backend.watchlist.service` (Sprint 4 module), the same `backend.` import-alias problem resolved for `trading.validation` in Sprint 3 (user-approved amendment 2026-10-14: the repo imports from the `backend/` root, and a `backend.` alias creates a second module copy). Fix the path in the spec before Sprint 7 starts. — _Resolved in Sprint 4 (PR #19): TC-7.44 now reads `watchlist.service`._
+
+- [ ] **(raised in Sprint 4 → affects Sprint 5/6)** Position-only tickers acquired through trades are never `track()`ed in Massive mode at runtime, and a ticker sold to zero is never untracked, so real quotes for held-but-unwatched tickers can go stale/missing. Needs a spec line (and ties to the no-quote `avg_cost` fallback) before Sprint 5/6 rely on portfolio valuation in Massive mode.
 
 ### Questions
 Items needing human judgment. Answer inline by replacing the `_awaiting answer_` text, then check the box.
 
-- [ ] **(Sprint 3)** What should `GET /api/portfolio` and snapshots do for a held position whose ticker has no cached quote? Sprint 3 deferred the policy to Sprint 4. — _awaiting answer_
+- [x] **(Sprint 3)** What should `GET /api/portfolio` and snapshots do for a held position whose ticker has no cached quote? Sprint 3 deferred the policy to Sprint 4; the Sprint 4 spec is silent. — User decision 2026-10-14: fall back to the position's `avg_cost`. This is new behavior with no PRD line, so it needs a PRD/spec requirement (Constitution I) before anyone implements it; see the Improvement below.
 
 ### Improvements
 Concrete items with clear implementation direction. Will be triaged into a cleanup sprint periodically.
@@ -1141,3 +1149,7 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 2)** EC-2.2's second clause (an uncurated, later-`track()`-ed ticker is treated as a correlation singleton) is implemented correctly but has no dedicated test — `test_gbm_engine.py`/`test_simulator_provider.py` only cover the random-seed-price half of EC-2.2. Add an assertion for the singleton-correlation behavior.
 - [ ] **(Sprint 3)** `stop_snapshot_task` in `backend/portfolio/snapshots.py` exists but is not wired to app shutdown (Sprint 3 could not edit `app/main.py` beyond the router line; teardown currently relies on event-loop teardown, spec D4). Wire it to a shutdown hook in whichever later sprint owns `app/main.py`.
 - [ ] **(Sprint 3)** TC-3.22 timing-adjacent tests (snapshot loop vs open transaction, 0.05s busy timeout) and TC-3.21 threads that may not truly race could flake on slow CI. Revisit during Sprint 10's backend suite (US-30).
+- [ ] **(Sprint 4)** Implement the no-quote fallback decided 2026-10-14 (value a held position at `avg_cost` when no cached quote exists, in `GET /api/portfolio` and snapshots). First add the requirement to the PRD/spec via `sprintkit-plan` (Constitution I); not traceable today.
+- [ ] **(Sprint 4)** The Massive REST base URL (`https://api.massive.com`), snapshot paths and field names are not pinned by the PRD/spec and were verified only against fakes. Do one manual run with a real `MASSIVE_API_KEY` and pin them in the spec.
+- [ ] **(Sprint 4)** `_lookup` in `backend/market_data/massive/client.py` returns the same "could not be resolved" for 5xx, network, 401/403 (only 429 is mandated by FR-4.9a); real cause is now logged only. Consider distinct user-facing handling, plus a ticker length/charset cap on `POST /api/watchlist`.
+- [ ] **(Sprint 4)** Stale `backend.`-prefixed imports remain in `planning/specs/sprint-2.md` (`backend.market_data.*`) and `planning/specs/sprint-7.md` (`backend.db.connection`, `backend.chat.store`); fix them (backend-root form, user decision 2026-10-14) before those specs are used.
