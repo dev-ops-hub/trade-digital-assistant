@@ -10,11 +10,11 @@
     "EP-5": "TS-5"
   },
   "stories": {
-    "S1-1": "TS-6",
-    "S1-2": "TS-7",
-    "S1-3": "TS-8",
-    "S1-4": "TS-9",
-    "S1-5": "TS-10",
+    "US-34": "TS-6",
+    "US-35": "TS-7",
+    "US-36": "TS-8",
+    "US-37": "TS-9",
+    "US-38": "TS-10",
     "US-1": "TS-11",
     "US-2": "TS-12",
     "US-5": "TS-13",
@@ -34,11 +34,11 @@
     "US-15": "TS-27",
     "US-16b": "TS-28",
     "US-16c": "TS-29",
-    "S7-1": "TS-30",
-    "S7-2": "TS-31",
-    "S7-3": "TS-32",
-    "S7-4": "TS-33",
-    "S7-5": "TS-34",
+    "US-39": "TS-30",
+    "US-40": "TS-31",
+    "US-41": "TS-32",
+    "US-42": "TS-33",
+    "US-43": "TS-34",
     "US-17": "TS-35",
     "US-18": "TS-36",
     "US-19": "TS-37",
@@ -98,7 +98,10 @@
     "S6-Q1-D11": "10105",
     "S9-C1-D6": "10106",
     "S9-Q1-D7": "10107",
-    "S10-Q1-D10": "10108"
+    "S10-Q1-D10": "10108",
+    "S2-1": "10118",
+    "S2-2": "10119",
+    "S2-3": "10120"
   },
   "speclinks": {
     "TS-6": {
@@ -355,35 +358,70 @@
         "pageId": "1966270",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966270/Sprint+1+Clarifications",
         "version": 1
+      },
+      "sprint-2-test-report": {
+        "pageId": "3604482",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604482/Sprint+2+Test+Report",
+        "version": 1
+      },
+      "sprint-2-security-audit-report": {
+        "pageId": "3637249",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3637249/Sprint+2+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-2-acceptance-report": {
+        "pageId": "3604498",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604498/Sprint+2+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-2-clarifications": {
+        "pageId": "3604514",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604514/Sprint+2+Clarifications",
+        "version": 1
       }
+    },
+    "_folders": {
+      "reports": "3276814"
     }
   },
   "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)",
   "syncState": {
     "stories": {
-      "S1-1": {
+      "US-34": {
         "updated": "2026-10-10T17:59:14.014+0800",
         "storyPoints": 2,
         "status": "Done"
       },
-      "S1-2": {
+      "US-35": {
         "updated": "2026-10-10T17:59:27.857+0800",
         "storyPoints": 3,
         "status": "Done"
       },
-      "S1-3": {
+      "US-36": {
         "updated": "2026-10-10T17:59:30.993+0800",
         "storyPoints": 2,
         "status": "Done"
       },
-      "S1-4": {
+      "US-37": {
         "updated": "2026-10-10T17:59:34.073+0800",
         "storyPoints": 2,
         "status": "Done"
       },
-      "S1-5": {
+      "US-38": {
         "updated": "2026-10-10T17:59:37.163+0800",
         "storyPoints": 2,
+        "status": "Done"
+      },
+      "US-1": {
+        "storyPoints": 5,
+        "status": "Done"
+      },
+      "US-2": {
+        "storyPoints": 1,
+        "status": "Done"
+      },
+      "US-5": {
+        "storyPoints": 3,
         "status": "Done"
       }
     },
@@ -399,6 +437,18 @@
           "version": 1
         },
         "sprint-1-clarifications": {
+          "version": 1
+        },
+        "sprint-2-test-report": {
+          "version": 1
+        },
+        "sprint-2-security-audit-report": {
+          "version": 1
+        },
+        "sprint-2-acceptance-report": {
+          "version": 1
+        },
+        "sprint-2-clarifications": {
           "version": 1
         }
       }

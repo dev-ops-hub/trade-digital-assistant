@@ -2,7 +2,7 @@
 
 **Track:** default  **Stories:** US-3, US-4, US-26  **Status:** ready
 **Sources:** `agent-docs/idea.md` §8; `planning/product-req-document(PRD).md` §6 (FR-1, FR-3, FR-5, FR-5b, FR-11, FR-34, FR-35), §7 (NFR-1), §10 (R3); `planning/sprint.md` Sprint 4; constitution v1.0.0
-**Depends on:** Sprint 2 (corrected 2026-10-09 — Sprint 4 was originally parallel to Sprint 2 depending only on Sprint 1, but this sprint's factory-wiring work requires the `cache: PriceCache` parameter Sprint 2 adds to `get_market_data_provider()`; making Sprint 4 depend on Sprint 2 directly removes the ambiguity about signature availability). This includes Sprint 1's market-data interface contract that Sprint 2 itself builds on (S1-3 — backend selection by `MASSIVE_API_KEY`, per-ticker data shape ticker/price/previous-price/timestamp/change-direction, shared in-memory price-cache contract with one writer/many readers; S1-2's `watchlist` table with `UNIQUE(user_id, ticker)`)
+**Depends on:** Sprint 2 (corrected 2026-10-09 — Sprint 4 was originally parallel to Sprint 2 depending only on Sprint 1, but this sprint's factory-wiring work requires the `cache: PriceCache` parameter Sprint 2 adds to `get_market_data_provider()`; making Sprint 4 depend on Sprint 2 directly removes the ambiguity about signature availability). This includes Sprint 1's market-data interface contract that Sprint 2 itself builds on (US-36 — backend selection by `MASSIVE_API_KEY`, per-ticker data shape ticker/price/previous-price/timestamp/change-direction, shared in-memory price-cache contract with one writer/many readers; US-35's `watchlist` table with `UNIQUE(user_id, ticker)`)
 **Touches:** `backend/market_data/massive/**`, `backend/watchlist/**`, `backend/market_data/factory.py` (Massive branch only — Sprint 2's no-key/simulator branch is unchanged by this sprint; see §3), `app/main.py` (exactly one line: `app.include_router(watchlist_router)` — user-approved 2026-10-10, same exception as Sprint 3's; the router is defined in `backend/watchlist/routes.py`; this is the only edit to `app/main.py`)
 
 <!-- Status is "ready" only when section 9 has no open Q or C. -->
@@ -24,9 +24,9 @@
 
 | ID | Requirement | Source |
 |---|---|---|
-| FR-4.1 | The Massive market-data implementation MUST be selected (per Sprint 1's interface contract) when `MASSIVE_API_KEY` is non-empty at startup | PRD FR-1; S1-3 |
+| FR-4.1 | The Massive market-data implementation MUST be selected (per Sprint 1's interface contract) when `MASSIVE_API_KEY` is non-empty at startup | PRD FR-1; US-36 |
 | FR-4.2 | In Massive mode, the system MUST poll the Massive REST API for the union of all watchlist tickers and all tickers with an open position, on a tier-governed interval (15s on the free tier; 2-15s on paid tiers, per the configured tier) | PRD FR-3 |
-| FR-4.3 | The Massive implementation MUST write parsed quotes into the same shared in-memory price-cache contract Sprint 1 defines (ticker, latest price, previous price, timestamp) — the same shape and cache instance the simulator would write to | PRD FR-5b; S1-3 |
+| FR-4.3 | The Massive implementation MUST write parsed quotes into the same shared in-memory price-cache contract Sprint 1 defines (ticker, latest price, previous price, timestamp) — the same shape and cache instance the simulator would write to | PRD FR-5b; US-36 |
 | FR-4.4 | The Massive implementation MUST be behaviorally conformant to Sprint 1's market-data interface: no code downstream of the cache (SSE stream, chat context) changes when the backend swaps from simulator to Massive | PRD FR-1; constitution Technical Constraints (ADR-007) |
 | FR-4.5 | If a scheduled poll is rate-limited, the system MUST skip that cycle, retry on its next scheduled interval, and MUST NOT surface an error to any client for that skip | PRD EC-9 (resolved 2026-10-09; see A1) |
 | FR-4.6 | `POST /api/watchlist` MUST validate the submitted ticker per the active market-data backend: simulator mode accepts any non-empty ticker string unconditionally; Massive mode resolves the ticker via a lookup call before accepting | PRD FR-5 |
@@ -56,7 +56,7 @@
 `MassiveMarketDataProvider` literally implements Sprint 1's `MarketDataProvider` Protocol (§3.4 there): `start()`, `stop()`, `get_price(ticker)`, `tracked_tickers()`, `track(ticker)`, `untrack(ticker)`. `track`/`untrack` are how this provider learns what to poll — there is no separate DB-query callback. `_poll_once`, `_lookup`, and `_check_auth` are internal helpers invoked from the six Protocol methods and from the watchlist-add validation path (FR-4.6/4.9) and startup (FR-4.15).
 
 ```python
-class MassiveMarketDataProvider:  # implements S1-3's MarketDataProvider Protocol
+class MassiveMarketDataProvider:  # implements US-36's MarketDataProvider Protocol
     def __init__(self, api_key: str, tier: str, cache: PriceCache) -> None:
         """`_tickers: set[str]` starts seeded from the union of current watchlist
         + open-position tickers at construction time (one-time DB read performed
@@ -102,7 +102,7 @@ class MassiveMarketDataProvider:  # implements S1-3's MarketDataProvider Protoco
     async def _poll_once(self) -> None:
         """Internal: each cycle, call the Massive REST quote endpoint for
         `self._tickers`; on success, write each result into `cache` using
-        S1-3's cache contract (ticker, price, previous_price=cache's prior
+        US-36's cache contract (ticker, price, previous_price=cache's prior
         price for that ticker, timestamp=now, change_direction derived from
         price vs previous). On a rate-limited response for the whole call:
         skip this cycle (no cache write, no exception propagated), log, and
@@ -125,7 +125,7 @@ class MassiveMarketDataProvider:  # implements S1-3's MarketDataProvider Protoco
         Massive's auth rejects the key (FR-4.15)."""
 ```
 
-`QuoteResult`, `RateLimited`, and `InvalidApiKey` are plain dataclasses/exceptions local to this module; they are not part of Sprint 1's shared interface (that interface governs the Protocol, `PriceQuote`, and `PriceCache` contract only, per S1-3's AC).
+`QuoteResult`, `RateLimited`, and `InvalidApiKey` are plain dataclasses/exceptions local to this module; they are not part of Sprint 1's shared interface (that interface governs the Protocol, `PriceQuote`, and `PriceCache` contract only, per US-36's AC).
 
 **Factory wiring — `backend/market_data/factory.py` (Massive branch only)**
 
@@ -194,7 +194,7 @@ async def add_ticker(user_id: str, ticker: str) -> WatchlistResult:
          (FR-4.9), no row written.
     4. Insert watchlist row (id=uuid4, user_id, ticker, added_at=now).
     5. Call provider.track(ticker) — the active MarketDataProvider's Protocol
-       method (S1-3) — so the provider's own tracked-ticker set picks up the
+       method (US-36) — so the provider's own tracked-ticker set picks up the
        new ticker for its next poll/update cycle. This is the sole mechanism
        by which a provider learns about a newly added ticker; no DB-query
        callback is used.
@@ -208,7 +208,7 @@ async def remove_ticker(user_id: str, ticker: str) -> WatchlistResult:
     2. Delete only the watchlist row. MUST NOT touch `positions`, `trades`,
        or `portfolio_snapshots` (FR-4.11).
     3. If no open position remains for `ticker` (query `positions`), call
-       provider.untrack(ticker) — the Protocol method (S1-3) — so the
+       provider.untrack(ticker) — the Protocol method (US-36) — so the
        provider stops polling/tracking it. If an open position does remain
        (FR-4.12/EC-4.5), do NOT call untrack(ticker): the provider must keep
        tracking it.
@@ -284,7 +284,7 @@ GET /api/watchlist
 | EC-4.5 | Data integrity | Remove a watchlist ticker that has an open position | Position, its streaming, and portfolio totals unaffected; only the watchlist row is removed | FR-4.11, FR-4.12; PRD EC-7 |
 | EC-4.6 | Input validation | `POST /api/watchlist` with empty-string or whitespace-only ticker | 400 `{"error": "..."}` — see A4 | A4 |
 | EC-4.7 | Input validation | Ticker string containing lowercase letters (e.g. `"aapl"`) | Normalized to uppercase before all checks/storage — see D2 | D2 |
-| EC-4.8 | Concurrency | Two near-simultaneous `POST /api/watchlist` for the same new ticker | `UNIQUE(user_id, ticker)` constraint prevents a duplicate row; the losing request's insert raises a DB integrity error, which `add_ticker` MUST catch and treat as `"already_present"` (200), not a 500 | A5; S1-2 schema |
+| EC-4.8 | Concurrency | Two near-simultaneous `POST /api/watchlist` for the same new ticker | `UNIQUE(user_id, ticker)` constraint prevents a duplicate row; the losing request's insert raises a DB integrity error, which `add_ticker` MUST catch and treat as `"already_present"` (200), not a 500 | A5; US-35 schema |
 | EC-4.9 | Startup | `MASSIVE_API_KEY` set but invalid/rejected by Massive's auth | Backend startup fails with a clear error; no fallback to the simulator | FR-4.15 (Q2 resolved 2026-10-09) |
 | EC-4.10 | Empty state | `GET /api/watchlist` with no watchlist rows | 200 `[]` | FR-4.18 |
 | EC-4.11 | Missing data | `GET /api/watchlist` for a watchlist ticker with no cached quote yet | Listed with the four quote fields `null` | FR-4.19 |
@@ -299,7 +299,7 @@ GET /api/watchlist
 | TC-4.21 | unit | `backend/tests/test_market_data_factory.py` | Set env `MASSIVE_API_KEY="x"`; construct a `PriceCache()` instance `cache`; call `get_market_data_provider(cache)` (mock `MassiveMarketDataProvider.__init__`/`_check_auth` so no real network call is made) | Returns an instance of `MassiveMarketDataProvider`, not `SimulatorMarketDataProvider` and not a stub/`NotImplementedProvider`; the mocked constructor was called with `cache=cache` (the identical instance) | FR-4.16, AC-4.12 |
 | TC-4.2 | unit | `backend/market_data/massive/test_client.py` | Construct the provider, then call `.track("AAPL")`, `.track("GOOGL")`, `.track("MSFT")`, `.track("TSLA")` so `tracked_tickers() == {"AAPL","GOOGL","MSFT","TSLA"}` (3 watchlist + 1 position-only); run one poll cycle (`_poll_once`) with a mocked Massive HTTP client | Mocked HTTP client is called with all 4 tickers in one request (or batched requests covering all 4) | FR-4.2, FR-4.12, AC-4.2 |
 | TC-4.3 | unit | `backend/market_data/massive/test_client.py` | Mocked Massive HTTP client raises/returns a 429 rate-limit response for a poll cycle | `cache` unchanged after the cycle; no exception raised out of `_poll_once` (or the background loop's cycle handler calling it) | FR-4.5, AC-4.3, EC-4.1 |
-| TC-4.4 | unit | `backend/market_data/massive/test_client.py` | Mocked Massive HTTP client returns a valid quote for `AAPL`: price=191.20, prior cache value=190.00 | `cache.get("AAPL")` is a `PriceQuote` instance (per S1-3) with `.ticker == "AAPL"`, `.price == 191.20`, `.previous_price == 190.00`, `.timestamp` an ISO-8601 string, `.change_direction == "up"` — asserted field-by-field (or via `dataclasses.asdict(cache.get("AAPL")) == {"ticker": "AAPL", "price": 191.20, "previous_price": 190.00, "timestamp": <iso>, "change_direction": "up"}`), not compared directly to a dict literal | FR-4.3, FR-4.4, AC-4.4 |
+| TC-4.4 | unit | `backend/market_data/massive/test_client.py` | Mocked Massive HTTP client returns a valid quote for `AAPL`: price=191.20, prior cache value=190.00 | `cache.get("AAPL")` is a `PriceQuote` instance (per US-36) with `.ticker == "AAPL"`, `.price == 191.20`, `.previous_price == 190.00`, `.timestamp` an ISO-8601 string, `.change_direction == "up"` — asserted field-by-field (or via `dataclasses.asdict(cache.get("AAPL")) == {"ticker": "AAPL", "price": 191.20, "previous_price": 190.00, "timestamp": <iso>, "change_direction": "up"}`), not compared directly to a dict literal | FR-4.3, FR-4.4, AC-4.4 |
 | TC-4.5 | integration | `backend/watchlist/test_service.py` | `add_ticker("default", "PYPL")` with simulator backend active, `PYPL` not previously present | Returns `WatchlistResult("added", "PYPL")`; a `watchlist` row exists for `(default, PYPL)`; `PYPL`'s simulator seed price is in `[50, 300]` | FR-4.6, FR-4.7, AC-4.5 |
 | TC-4.6 | integration | `backend/watchlist/test_service.py` | `add_ticker("default", "ZZZZZNOTREAL")` with Massive backend active, mocked `lookup()` returning `QuoteResult(resolved=False)` | Raises `WatchlistError`; no `watchlist` row created for `(default, "ZZZZZNOTREAL")` | FR-4.9, AC-4.6, EC-4.2 |
 | TC-4.7 | integration | `backend/watchlist/test_routes.py` | `POST /api/watchlist {"ticker":"ZZZZZNOTREAL"}` with Massive backend active and mocked unresolved lookup | HTTP 400, body `{"error": "..."}` | FR-4.9, FR-4.13, AC-4.6 |

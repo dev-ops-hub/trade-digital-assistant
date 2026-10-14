@@ -1,6 +1,6 @@
 # Spec: Sprint 1 — Project Skeleton & Shared Contracts
 
-**Track:** default  **Stories:** S1-1, S1-2, S1-3, S1-4, S1-5  **Status:** ready
+**Track:** default  **Stories:** US-34, US-35, US-36, US-37, US-38  **Status:** ready
 **Sources:** `agent-docs/idea.md` §3-§7, §11; `planning/product-req-document(PRD).md` §6-§7 FR-1, FR-4, FR-5b, FR-30, FR-31, FR-33; `planning/sprint.md` Sprint 1; constitution v1.0.0
 **Depends on:** none (foundational sprint)
 **Touches:** `backend/**`, `frontend/**` (skeleton only), `Dockerfile`, `db/**`
@@ -52,7 +52,7 @@
 
 ## 3. Interfaces and data
 
-### 3.1 Backend project layout (S1-1)
+### 3.1 Backend project layout (US-34)
 
 ```
 backend/
@@ -75,11 +75,11 @@ backend/
     └── factory.py              # get_market_data_provider()
 ```
 
-`D1` DECISION: this exact module layout is an internal engineering choice (greenfield — no prior code to diverge from); the engineer may adjust file names/sub-package boundaries but MUST keep `backend/db/` as the schema/seed home (S1-1 AC) and MUST keep the market-data Protocol importable from a single `backend/market_data` package so Sprint 2 and Sprint 4 import the same names — rationale: a stable public import path is what makes the Sprint 2/4 contract enforceable, internal file splitting is not.
+`D1` DECISION: this exact module layout is an internal engineering choice (greenfield — no prior code to diverge from); the engineer may adjust file names/sub-package boundaries but MUST keep `backend/db/` as the schema/seed home (US-34 AC) and MUST keep the market-data Protocol importable from a single `backend/market_data` package so Sprint 2 and Sprint 4 import the same names — rationale: a stable public import path is what makes the Sprint 2/4 contract enforceable, internal file splitting is not.
 
 `GET /api/health` response: `200 {"status": "ok"}`. `A1` ASSUMPTION: this exact body shape, because PRD FR-33 only requires "a success status" with no body schema specified; if wrong, this is a one-line change to `health.py` and its test.
 
-### 3.2 SQLite schema (S1-2) — exact DDL, PRD §7 / idea.md §7
+### 3.2 SQLite schema (US-35) — exact DDL, PRD §7 / idea.md §7
 
 All six tables are created with `CREATE TABLE IF NOT EXISTS`. `DB_PATH` defaults to `db/trade-digital-assistant.db` (relative to the process working directory — `/app` inside the container, matching the `./db:/app/db` bind mount), overridable via a `DB_PATH` environment variable so tests can point at a temp file.
 
@@ -142,20 +142,20 @@ Notes binding Sprint 3+ to this exact shape:
 - `chat_messages.actions` is nullable `TEXT` holding inline JSON; `NULL` for user-authored messages (PRD FR-26).
 - `watchlist` and `positions` both carry `UNIQUE(user_id, ticker)`; a ticker with no holdings has no `positions` row (deleted, not zeroed, per PRD FR-10 — enforced starting Sprint 3, not this sprint).
 
-### 3.3 Lazy init and seed (S1-2)
+### 3.3 Lazy init and seed (US-35)
 
 ```python
 def init_db(path: str = DB_PATH) -> None:
     """Idempotent. Safe to call multiple times, including concurrently."""
 ```
 
-`D2` DECISION: `init_db()` is guarded by a process-wide `threading.Lock` (or `asyncio.Lock` if called from an async startup hook) AND is itself idempotent at the SQL level: it opens one connection, creates the parent directory if missing (EC-1.1), runs all six `CREATE TABLE IF NOT EXISTS` statements, then inside a single `BEGIN IMMEDIATE` transaction checks `SELECT COUNT(*) FROM users_profile` — if `0`, inserts the one profile row and the ten watchlist rows, then commits; if `>0`, commits with no further writes. The lock plus the single-transaction count-then-insert makes concurrent calls (near-simultaneous first requests, S1-2 AC) resolve to exactly one seed pass — rationale: SQLite's own transaction isolation is not sufficient alone against two processes/threads racing the file-creation step, so the in-process lock closes that gap for the single-process v1 deployment (Constitution Principle V — no multi-process scale-out).
+`D2` DECISION: `init_db()` is guarded by a process-wide `threading.Lock` (or `asyncio.Lock` if called from an async startup hook) AND is itself idempotent at the SQL level: it opens one connection, creates the parent directory if missing (EC-1.1), runs all six `CREATE TABLE IF NOT EXISTS` statements, then inside a single `BEGIN IMMEDIATE` transaction checks `SELECT COUNT(*) FROM users_profile` — if `0`, inserts the one profile row and the ten watchlist rows, then commits; if `>0`, commits with no further writes. The lock plus the single-transaction count-then-insert makes concurrent calls (near-simultaneous first requests, US-35 AC) resolve to exactly one seed pass — rationale: SQLite's own transaction isolation is not sufficient alone against two processes/threads racing the file-creation step, so the in-process lock closes that gap for the single-process v1 deployment (Constitution Principle V — no multi-process scale-out).
 
 `D3` DECISION: `init_db()` is invoked once from a FastAPI `lifespan` startup hook in `app/main.py`. Backend access to SQLite uses the stdlib `sqlite3` module synchronously (not `aiosqlite`) — acceptable per Constitution Principle V (single-user, no horizontal scaling); Sprint 3 inherits this choice for trade-execution transactions unless it documents a reason to change.
 
 A 0-byte file at `DB_PATH` is treated identically to a missing file (EC-1.5 / FR-1.4): `init_db()` opens it with `sqlite3.connect`, which succeeds on an empty file, and then runs the same `CREATE TABLE IF NOT EXISTS` + count-then-seed logic above.
 
-### 3.4 Market-data interface contract (S1-3) — pinned for Sprint 2 and Sprint 4
+### 3.4 Market-data interface contract (US-36) — pinned for Sprint 2 and Sprint 4
 
 ```python
 # backend/market_data/__init__.py
@@ -225,7 +225,7 @@ This sprint defines the Protocol, the `PriceQuote` shape, the `PriceCache` contr
 
 `A3` ASSUMPTION: `MASSIVE_API_KEY` is stripped of surrounding whitespace before the non-empty check, so a whitespace-only value is treated as empty (simulator selected) — because PRD FR-1 says "non-empty value" without addressing whitespace, and treating whitespace-only as "set" would silently select a provider with no usable key; if wrong, remove the `.strip()`.
 
-### 3.5 Docker skeleton (S1-4)
+### 3.5 Docker skeleton (US-37)
 
 ```dockerfile
 FROM python:3.12-slim
@@ -254,7 +254,7 @@ EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "/app/backend"]
 ```
 
-Run form: `mkdir -p db && docker run -d -v "$(pwd)/db:/app/db" -p 8000:8000 --env-file .env <image>`. Single-stage, Python-only (FR-1.10/FR-1.11/S1-4 AC) — the Node/frontend build stage is explicitly deferred to Sprint 9 (idea.md §11). `DB_PATH` inside the container resolves to `/app/db/trade-digital-assistant.db` (relative `db/...` from `WORKDIR /app`), matching the bind mount.
+Run form: `mkdir -p db && docker run -d -v "$(pwd)/db:/app/db" -p 8000:8000 --env-file .env <image>`. Single-stage, Python-only (FR-1.10/FR-1.11/US-37 AC) — the Node/frontend build stage is explicitly deferred to Sprint 9 (idea.md §11). `DB_PATH` inside the container resolves to `/app/db/trade-digital-assistant.db` (relative `db/...` from `WORKDIR /app`), matching the bind mount.
 
 **Non-root hardening (traces to FR-1.10 and FR-1.11; user-approved 2026-10-14, see D5). The container MUST run the app as an unprivileged user (`app`), never root; `/app/backend` MUST be read-only to that user and `/app/db` the only path the app writes to; the image MUST also run correctly when started with an arbitrary `--user <uid>:<gid>` that owns the bind-mounted `db/`.** The app runs as `app` (uid/gid `APP_UID`/`APP_GID`, default 1000). Code and the venv are installed as root and stay root-owned, so `/app/backend` is read-only to the app user; `/app/db` is the only writable path (also writable with no mount, because it is chowned in the image). `PYTHONDONTWRITEBYTECODE=1` plus build-time `UV_COMPILE_BYTECODE=1` mean nothing writes `.pyc` at runtime. The `CMD` runs `uvicorn` straight from the prebuilt venv on `PATH`: there is no `uv run` at start-up, so nothing is synced and no `HOME`, cache dir or network is needed (the user has `--home-dir /nonexistent`). PID 1 is therefore uvicorn itself.
 
@@ -268,7 +268,7 @@ Run form: `mkdir -p db && docker run -d -v "$(pwd)/db:/app/db" -p 8000:8000 --en
 
 Verification limits: TC-1.24 to TC-1.28 run against the real image on whatever Docker the developer has. TC-1.29 enforces uid ownership with an ext4 Docker-managed volume to approximate a Linux bind mount; no native-Linux-host run has been performed.
 
-### 3.6 Frontend skeleton (S1-5)
+### 3.6 Frontend skeleton (US-38)
 
 ```
 frontend/
@@ -286,39 +286,39 @@ frontend/
 module.exports = { output: 'export' };
 ```
 
-`npm run build` produces `frontend/out/` (Next.js's default static-export directory) containing `index.html` and no server bundle. No watchlist/chart/trade-bar/chat component directories are created this sprint (S1-5 AC; FR-1.13).
+`npm run build` produces `frontend/out/` (Next.js's default static-export directory) containing `index.html` and no server bundle. No watchlist/chart/trade-bar/chat component directories are created this sprint (US-38 AC; FR-1.13).
 
 ## 4. Acceptance criteria
 
 | ID | Refines | Given / When / Then | Covers |
 |---|---|---|---|
-| AC-1.1 | S1-1/1 | Given a fresh checkout with no virtualenv, when a developer runs `uv sync` inside `backend/`, then dependencies install from the committed `uv.lock` with no manual pip/venv step and the command exits 0 | FR-1.1 |
-| AC-1.2 | S1-1/2 | Given the backend process is running, when a client sends `GET /api/health`, then the response is `200 {"status": "ok"}` | FR-1.2 |
-| AC-1.3 | S1-1/3 | Given the backend project, when inspecting its layout, then `backend/pyproject.toml` exists and a `backend/db/` subpackage exists reserved for schema/seed logic | FR-1.1, FR-1.4 |
-| AC-1.4 | S1-1/4 | Given the backend route table at the end of this sprint, when enumerating registered routes, then only `GET /api/health` exists — no trade/watchlist/portfolio/chat route is registered | FR-1.2, FR-1.3, NFR-1.4 |
-| AC-1.5 | S1-2/1 | Given no SQLite file exists at `DB_PATH`, when the backend starts, then all six tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) are created with no migration step | FR-1.4, FR-1.5 |
-| AC-1.6 | S1-2/2 | Given a freshly initialized schema, when seeding runs, then exactly one `users_profile` row exists (`id="default"`, `cash_balance=10000.0`) and exactly ten `watchlist` rows exist for AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX | FR-1.5 |
-| AC-1.7 | S1-2/3 | Given the schema DDL in §3.2, when compared against PRD §7, then column names/types/constraints match exactly, including `UNIQUE(user_id, ticker)` on `watchlist` and `positions`, `REAL` types for fractional/money columns, and `chat_messages.actions` as nullable `TEXT` | FR-1.5, NFR-1.3 |
-| AC-1.8 | S1-2/4 | Given an existing DB file with user data already present (e.g., a manually inserted trade row), when the backend restarts, then lazy-init does not re-seed, overwrite, or duplicate any existing row | FR-1.6 |
-| AC-1.9 | S1-2/5 | Given a 0-byte file at `DB_PATH`, when the backend starts, then it is treated as missing and lazy-init runs (schema created, data seeded) | FR-1.4 |
-| AC-1.10 | S1-2/6 | Given two near-simultaneous calls to `init_db()` racing an uninitialized DB, when both execute concurrently, then exactly one `users_profile` row and ten `watchlist` rows exist afterward, with no unhandled UNIQUE-constraint crash | FR-1.6 |
-| AC-1.11 | S1-3/1 | Given `MASSIVE_API_KEY` is unset, empty, or whitespace-only, when `get_market_data_provider()` resolves a mode, then it selects the simulator provider type; given it is a non-empty, non-whitespace string, then it selects the Massive provider type | FR-1.7 |
-| AC-1.12 | S1-3/2 | Given the market-data interface contract, when inspected, then `PriceQuote` defines `ticker`, `price`, `previous_price`, `timestamp`, and `change_direction` fields | FR-1.8, FR-1.8b, FR-1.9 |
-| AC-1.13 | S1-3/3 | Given the `PriceCache` contract, when inspected, then it defines one cache keyed by ticker with a single writer-facing `set` method and reader methods (`get`, `get_all`) usable by any number of callers | FR-1.8 |
-| AC-1.14 | S1-3/4 | Given the Sprint 1 codebase, when searching `backend/market_data/**`, then no GBM math, correlated-move logic, or Massive REST polling code exists — only the Protocol/dataclass/cache/factory contract | FR-1.7, FR-1.9 |
-| AC-1.15 | S1-3/5 | Given the `track`/`get_price` methods, when called with an arbitrary ticker string not in the default ten, then the signature accepts it with no hardcoded whitelist restricting it | FR-1.7 |
-| AC-1.16 | S1-4/1 | Given a fresh checkout, when running `docker build` then `docker run -p 8000:8000 ...`, then `GET /api/health` on port 8000 returns `200 {"status": "ok"}` | FR-1.2, FR-1.10, FR-1.11 |
-| AC-1.17 | S1-4/2 | Given the container is run with `-v $(pwd)/db:/app/db`, when the backend lazily initializes the DB, then the resulting SQLite file appears at `./db/trade-digital-assistant.db` on the host, not only inside the image layer | FR-1.10, NFR-1.2 |
-| AC-1.18 | S1-4/3 | Given the running container, when inspecting listening ports/processes, then exactly one process serves port 8000 and no second frontend container/process exists | FR-1.11 |
-| AC-1.19 | S1-4/4 | Given the Sprint 1 `Dockerfile`, when inspected, then it is single-stage Python-only with no Node/npm build stage | FR-1.10, FR-1.11 |
-| AC-1.20 | S1-5/1 | Given the frontend project, when running `npm run build`, then a static-export artifact is produced at `frontend/out/` and `next.config.js` sets `output: 'export'` | FR-1.12 |
-| AC-1.21 | S1-5/2 | Given the frontend `app/` directory, when inspected, then no watchlist, chart, trade-bar, or chat component exists — only scaffold/layout files | FR-1.13 |
-| AC-1.22 | S1-5/3 | Given the static-export build output, when served as static files, then no Next.js server/SSR/ISR process is required to render any page | FR-1.12 |
-| AC-1.23 | S1-4 hardening (user-approved) | Given the built image and a running container, when inspecting the image config and PID 1, then the image `USER` is `app:app`, PID 1 is `uvicorn` (no `uv run` wrapper) and its real and effective uid are `1000` (the `APP_UID` default), never `0` | FR-1.10, FR-1.11 |
-| AC-1.24 | S1-4 hardening (user-approved) | Given the image run as its default user with no bind mount, when the process tries to create a file in `/app/backend` then it is denied, and when it creates a file in `/app/db` then it succeeds | FR-1.10, FR-1.11 |
-| AC-1.25 | S1-4 hardening (user-approved) | Given a container run as non-root against a bind-mounted `db/`, when the data is changed, the container is removed entirely and a new container is run against the same `db/`, then the changed data is still present and no row is re-seeded | FR-1.10, FR-1.11, NFR-1.2 |
-| AC-1.26 | S1-4 hardening (user-approved) | Given a `db/` writable by an arbitrary uid not present in the image (e.g. `4242`), when the container is run with `--user 4242:4242`, then `GET /api/health` returns `200`, `id -u` in the container is `4242`, and the SQLite file is created and seeded in the bind mount | FR-1.10, FR-1.11 |
-| AC-1.27 | S1-4 hardening (user-approved) | Given an `/app/db` whose owner is a uid different from the container uid, when the container starts, then it exits non-zero without serving (no silent fallback and no root privilege escalation), and when started with `--user` equal to the directory owner it serves `200` and the DB file is owned by that uid | FR-1.10, FR-1.11 |
+| AC-1.1 | US-34/1 | Given a fresh checkout with no virtualenv, when a developer runs `uv sync` inside `backend/`, then dependencies install from the committed `uv.lock` with no manual pip/venv step and the command exits 0 | FR-1.1 |
+| AC-1.2 | US-34/2 | Given the backend process is running, when a client sends `GET /api/health`, then the response is `200 {"status": "ok"}` | FR-1.2 |
+| AC-1.3 | US-34/3 | Given the backend project, when inspecting its layout, then `backend/pyproject.toml` exists and a `backend/db/` subpackage exists reserved for schema/seed logic | FR-1.1, FR-1.4 |
+| AC-1.4 | US-34/4 | Given the backend route table at the end of this sprint, when enumerating registered routes, then only `GET /api/health` exists — no trade/watchlist/portfolio/chat route is registered | FR-1.2, FR-1.3, NFR-1.4 |
+| AC-1.5 | US-35/1 | Given no SQLite file exists at `DB_PATH`, when the backend starts, then all six tables (`users_profile`, `watchlist`, `positions`, `trades`, `portfolio_snapshots`, `chat_messages`) are created with no migration step | FR-1.4, FR-1.5 |
+| AC-1.6 | US-35/2 | Given a freshly initialized schema, when seeding runs, then exactly one `users_profile` row exists (`id="default"`, `cash_balance=10000.0`) and exactly ten `watchlist` rows exist for AAPL, GOOGL, MSFT, AMZN, TSLA, NVDA, META, JPM, V, NFLX | FR-1.5 |
+| AC-1.7 | US-35/3 | Given the schema DDL in §3.2, when compared against PRD §7, then column names/types/constraints match exactly, including `UNIQUE(user_id, ticker)` on `watchlist` and `positions`, `REAL` types for fractional/money columns, and `chat_messages.actions` as nullable `TEXT` | FR-1.5, NFR-1.3 |
+| AC-1.8 | US-35/4 | Given an existing DB file with user data already present (e.g., a manually inserted trade row), when the backend restarts, then lazy-init does not re-seed, overwrite, or duplicate any existing row | FR-1.6 |
+| AC-1.9 | US-35/5 | Given a 0-byte file at `DB_PATH`, when the backend starts, then it is treated as missing and lazy-init runs (schema created, data seeded) | FR-1.4 |
+| AC-1.10 | US-35/6 | Given two near-simultaneous calls to `init_db()` racing an uninitialized DB, when both execute concurrently, then exactly one `users_profile` row and ten `watchlist` rows exist afterward, with no unhandled UNIQUE-constraint crash | FR-1.6 |
+| AC-1.11 | US-36/1 | Given `MASSIVE_API_KEY` is unset, empty, or whitespace-only, when `get_market_data_provider()` resolves a mode, then it selects the simulator provider type; given it is a non-empty, non-whitespace string, then it selects the Massive provider type | FR-1.7 |
+| AC-1.12 | US-36/2 | Given the market-data interface contract, when inspected, then `PriceQuote` defines `ticker`, `price`, `previous_price`, `timestamp`, and `change_direction` fields | FR-1.8, FR-1.8b, FR-1.9 |
+| AC-1.13 | US-36/3 | Given the `PriceCache` contract, when inspected, then it defines one cache keyed by ticker with a single writer-facing `set` method and reader methods (`get`, `get_all`) usable by any number of callers | FR-1.8 |
+| AC-1.14 | US-36/4 | Given the Sprint 1 codebase, when searching `backend/market_data/**`, then no GBM math, correlated-move logic, or Massive REST polling code exists — only the Protocol/dataclass/cache/factory contract | FR-1.7, FR-1.9 |
+| AC-1.15 | US-36/5 | Given the `track`/`get_price` methods, when called with an arbitrary ticker string not in the default ten, then the signature accepts it with no hardcoded whitelist restricting it | FR-1.7 |
+| AC-1.16 | US-37/1 | Given a fresh checkout, when running `docker build` then `docker run -p 8000:8000 ...`, then `GET /api/health` on port 8000 returns `200 {"status": "ok"}` | FR-1.2, FR-1.10, FR-1.11 |
+| AC-1.17 | US-37/2 | Given the container is run with `-v $(pwd)/db:/app/db`, when the backend lazily initializes the DB, then the resulting SQLite file appears at `./db/trade-digital-assistant.db` on the host, not only inside the image layer | FR-1.10, NFR-1.2 |
+| AC-1.18 | US-37/3 | Given the running container, when inspecting listening ports/processes, then exactly one process serves port 8000 and no second frontend container/process exists | FR-1.11 |
+| AC-1.19 | US-37/4 | Given the Sprint 1 `Dockerfile`, when inspected, then it is single-stage Python-only with no Node/npm build stage | FR-1.10, FR-1.11 |
+| AC-1.20 | US-38/1 | Given the frontend project, when running `npm run build`, then a static-export artifact is produced at `frontend/out/` and `next.config.js` sets `output: 'export'` | FR-1.12 |
+| AC-1.21 | US-38/2 | Given the frontend `app/` directory, when inspected, then no watchlist, chart, trade-bar, or chat component exists — only scaffold/layout files | FR-1.13 |
+| AC-1.22 | US-38/3 | Given the static-export build output, when served as static files, then no Next.js server/SSR/ISR process is required to render any page | FR-1.12 |
+| AC-1.23 | US-37 hardening (user-approved) | Given the built image and a running container, when inspecting the image config and PID 1, then the image `USER` is `app:app`, PID 1 is `uvicorn` (no `uv run` wrapper) and its real and effective uid are `1000` (the `APP_UID` default), never `0` | FR-1.10, FR-1.11 |
+| AC-1.24 | US-37 hardening (user-approved) | Given the image run as its default user with no bind mount, when the process tries to create a file in `/app/backend` then it is denied, and when it creates a file in `/app/db` then it succeeds | FR-1.10, FR-1.11 |
+| AC-1.25 | US-37 hardening (user-approved) | Given a container run as non-root against a bind-mounted `db/`, when the data is changed, the container is removed entirely and a new container is run against the same `db/`, then the changed data is still present and no row is re-seeded | FR-1.10, FR-1.11, NFR-1.2 |
+| AC-1.26 | US-37 hardening (user-approved) | Given a `db/` writable by an arbitrary uid not present in the image (e.g. `4242`), when the container is run with `--user 4242:4242`, then `GET /api/health` returns `200`, `id -u` in the container is `4242`, and the SQLite file is created and seeded in the bind mount | FR-1.10, FR-1.11 |
+| AC-1.27 | US-37 hardening (user-approved) | Given an `/app/db` whose owner is a uid different from the container uid, when the container starts, then it exits non-zero without serving (no silent fallback and no root privilege escalation), and when started with `--user` equal to the directory owner it serves `200` and the DB file is owned by that uid | FR-1.10, FR-1.11 |
 
 ## 5. Edge cases
 
