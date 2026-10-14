@@ -1441,3 +1441,19 @@ Sprint 3 GET /api/portfolio shape; later PRD amendment would replace FR-6.41.
 
 ---
 
+
+## Sprint 6 implementation (2026-10-15)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-12 3, US-13 5, US-14 5, US-15 5, US-16b 7 (carries the Tailwind/daisyUI toolchain, theme, 12-column shell, contrast test and disclaimer), US-16c 3. NOT pushed to Jira by the implementer (orchestrator pushes after approval; TS-24 US-12, TS-25 US-13, TS-26 US-14, TS-27 US-15, TS-28 US-16b, TS-29 US-16c).
+Design sources: planning/ux/ux-design.md, planning/ux/screens/S01-terminal.md, planning/ux/design-tokens.md (section 5a, 6), planning/ux/decisions.md (UXD-1..18); spec planning/specs/sprint-6.md (approved, audit round 3 PASS).
+Decisions honoured: D12 Tailwind/daisyUI, D17 no avg_cost fallback, D18 Sprint 5 untouched, D19 Geist font kept, D20 isolated build copy, D21 pinned disclaimer.
+
+## Sprint 6 peer review (2026-10-15)
+- [TS-24..TS-29] author: frontend-developer (reviewer, independent instance). Verdict: no Blockers; Constitution II, III, IV, D17, D18 and static-export checks verified.
+- [TS-24] author: frontend-developer. Issue (deferred): watchlist row selection is mouse-only. Spec section 8 puts keyboard activation of a row out of scope; raise as a follow-up scope question.
+- [TS-26, TS-27] author: frontend-developer. Issue (deferred): TC-6.33 console.error assertion cannot fail on React 19 (timer-count and dispose assertions are genuine); no unmount-while-in-flight test for useTrade.
+- [TS-25] author: frontend-developer. Issue (deferred): heatmap tiles under 4% weight show direction by colour only (signed P&L label hidden); aria-label carries it.
+- [TS-29] author: frontend-developer. Issue (deferred): TC-6.28/6.31 mock chartAdapter, so strictlyAscending nudge logic is untested directly.
+- Nits (deferred): quantity input cleared even if retyped in flight; Infinity quantity serialises to null (backend rejects); stale selected ticker after remove (spec EC-6.12 accepts); property-less pnl tile treated as neutral; extra 16px gap row from empty shell-footer cell.
+- Decisions by frontend-developer: useTrade.submit returns Promise<boolean>; LineChartCanvas.tsx extra file in chart/; base-content lightness raised 86% to 90% so base-content/60 over base-300 meets 4.6:1 (EC-6.33); text-signal-red-text token (#ff7b72) in globals.css; isolated build copy needs verbatimSymlinks (else React loaded twice); shell side padding on cells because TC-6.54 forbids negative margins.
+- Test evidence: frontend npm test 29 files / 118 tests passed (incl. all Sprint 5 tests and Sprint 5 + Sprint 6 static-export builds); tsc --noEmit clean; eslint clean; npm run build passes. TC-6.36 (768/1023/1024px browser check) not performed.
