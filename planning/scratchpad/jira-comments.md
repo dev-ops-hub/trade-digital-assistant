@@ -1161,3 +1161,10 @@ Decision: the placeholder `_NotImplementedProvider` is removed from factory.py; 
 - [TS-19, TS-20] author: software-engineer. Test updates (N4): TC-4.14 IntegrityError branch forced (pre-check patched); InvalidApiKey through app lifespan; poll loop survives an exception; factory seeds tracked set from watchlist + positions.
 - Left as-is: N5 (Massive endpoints unpinned, verified against fakes only); N6 (position-only tickers not tracked in Massive mode at runtime, sold-to-zero never untracked) is a sprint.md plan finding, not this PR. N7: Sprint-7 D16/D17 moved above Coverage heading.
 - Test evidence: backend 155 passed, 7 skipped.
+
+## Sprint 5 implementation (2026-10-14)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-11 7, US-16 3. NOT pushed to Jira by the implementer (orchestrator pushes after approval).
+Design sources: planning/ux/ux-design.md, planning/ux/screens/S01-terminal.md (Sprint 5 slice), design-tokens.md, decisions.md UXD-1..10.
+Decision: design is daisyUI/Tailwind vocabulary but Tailwind is not installed and not in Sprint 5 Touches; look implemented as hand-written CSS modules (spec mandates CSS modules, TC-5.22/5.28 read them).
+Decision: TypeScript added (typescript, @types/*, tsconfig.json) because spec files are .ts/.tsx; tsconfig.json is not listed in Touches.
