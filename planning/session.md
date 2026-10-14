@@ -2,17 +2,18 @@
 
 **Status:** active
 **Updated:** 2026-10-14  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 4 APPROVED (PR #19, cycle 2), awaiting human merge
-**Resume with:** `/sprintkit-sync track:default sprint:4` (after PR #19 is merged)
+**Active skill:** sprintkit-sync  **Step:** Sprint 4 synced (DONE); sync PR to main not yet opened
+**Resume with:** `/sprintkit-loop track:default sprint:5` (after the sync is on main)
 
 ## Where things stand
-Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + watchlist) is next. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
+Sprints 1-4 DONE and merged (PRs #9/#10, #12, #17, #19). Sprint 5 (watchlist/header UI) and Sprint 7 (AI chat backend) are unblocked. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 4 loop result: PR #19 (branch sprint-4-TS-massive-watchlist), 2 of 8 cycles, approved via self-approval marker. 155 passed, 7 skipped. Specs amended to backend-root imports (sprint-4, sprint-7 TC-7.44) with user approval 2026-10-14.
-- Not yet done (need user approval): Jira points push (US-3 7/TS-19, US-4 5/TS-20, US-26 3/TS-21), Jira status, Confluence Sprint 4 report pages.
-- For sync backlog: N6 plan finding (position-only tickers not tracked in Massive mode; sold-to-zero never untracked); N5 Massive endpoints unpinned (fakes only; try a real key manually); stale `backend.` imports in sprint-2 and sprint-7 specs (backend.db.connection, backend.chat.store); no-quote held-position policy (user decision pending).
-- Waiting on: human merge of PR #19; user approval for Jira/Confluence pushes.
+- Sprint 4 merged (PR #19, e23e5ea). Sync on sprintkit/default: Sprint 4 [DONE], ACs ticked, points 7/5/3, summary table fixed, backlog updated (TC-7.44 finding resolved, new plan finding for Massive position tracking, 4 new Improvements).
+- Jira: TS-19/20/21 points set and Done. Confluence: four Sprint 4 report pages created (iteration-2 content).
+- User decision 2026-10-14: no-quote held position falls back to avg_cost; needs a PRD/spec line first (Constitution I), recorded in backlog.
+- Cleanup trigger: 12 unchecked Improvements (user deferred once at Sprint 3 sync); re-surface to user.
+- Waiting on: user decision on opening the sync PR to main and on the cleanup sprint.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -34,3 +35,4 @@ Sprints 1-3 DONE and merged (PRs #9/#10, #12, #17). Sprint 4 (Massive client + w
 - 2026-10-14 alex: sprintkit-sync sprint:3: Sprint 3 DONE, backlog updated, cleanup sprint deferred.
 - 2026-10-14 alex: sprintkit-loop sprint:4 started; implementer dispatched.
 - 2026-10-14 alex: Sprint 4 loop: cycle 1 blocker (TC-4.11 test), cycle 2 APPROVED via self-approval marker.
+- 2026-10-14 alex: sprintkit-sync sprint:4: Sprint 4 DONE, Jira/Confluence pushed, backlog updated.
