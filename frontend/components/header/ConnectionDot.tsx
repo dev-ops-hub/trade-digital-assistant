@@ -19,6 +19,7 @@ export default function ConnectionDot() {
         data-status={status}
         role="img"
         aria-label={status}
+        aria-hidden="true"
       />
       <span className={styles.connectionLabel} aria-live="polite">
         {LABEL[status]}
