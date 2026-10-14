@@ -19,7 +19,7 @@ All TC-4.1 .. TC-4.29 are present as tests with the ID in the function name, EXC
 - TC-4.9/4.29 and TC-4.24/4.25 are merged into single tests (`test_tc_4_9_and_4_29...`, `test_tc_4_24_and_4_25...`); IDs present, acceptable.
 
 ## Existing-test changes (necessary, pinned text unaltered)
-- TC-1.3 (tests/test_health.py): `/api/portfolio` and `/api/watchlist` removed from forbidden prefixes. Necessary (routes now exist, spec FR-4.17). Only `/api/chat` remains forbidden.
+- TC-1.3 (tests/test_health.py): `/api/watchlist` removed from forbidden prefixes (vs origin/main). Necessary (routes now exist, spec FR-4.17). Only `/api/chat` remains forbidden.
 - TC-1.13 and TC-1.17: `_NotImplementedProvider` removed from factory, tests re-pointed to MassiveMarketDataProvider. Necessary; assertions unchanged in meaning.
 - No earlier-spec pinned error text altered (diff reviewed). Note: the brief mentioned a "TC-3.8 error text reword"; no such change exists in the diff (the only TC-3.x text edit is a docstring in test_health.py).
 
