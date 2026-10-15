@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 8 close-out: Jira Done, plan PR #30 open, Confluence publish dispatched
-**Resume with:** `/sprintkit-sync track:default sprint:8` (finish Jira/Confluence/push), then Sprint 9 via `/sprintkit-loop track:default sprint:9`
+**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 8 closed out; plan PR #30 awaiting user merge
+**Resume with:** `/sprintkit-loop track:default sprint:9` after PR #30 merges and the app/main.py snapshot-loop plan finding is decided
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -83,3 +83,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Sprint 8 loop closed at cycle 2: APPROVED via self-approval marker; PR #29 ready for user merge.
 - 2026-10-15 alex: PR #29 merged (fab5ed7); sprintkit-sync sprint:8: Sprint 8 DONE, 4 backlog items added, main merged into track branch.
 - 2026-10-15 alex: Jira TS-35..38 Done; pushed sprintkit/default, opened plan PR #30; Confluence publish dispatched.
+- 2026-10-15 alex: Confluence: Sprint 8 reports published, sprint plan page v12; Sprint 8 closed out (PR #30 awaits merge).
