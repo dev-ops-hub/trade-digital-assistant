@@ -99,3 +99,23 @@ def test_tc_7_17_system_prompt(client, fake_litellm):
         "valid structured json",
     ):
         assert needle in prompt, needle
+
+
+def test_context_missing_quotes(client, fake_litellm, provider):
+    """Spec 3.3: no cached quote -> position omits current_price/unrealized_pnl and adds 0 to
+    total_value (Sprint 3 D6); watchlist ticker gets price null."""
+    fake_litellm.reply('{"message":"ok"}')
+    r = client.post("/api/portfolio/trade", json={"ticker": "AAPL", "quantity": 10, "side": "buy"})
+    assert r.status_code == 200
+    del provider.prices["AAPL"]
+    del provider.prices["NFLX"]
+    chat(client)
+    ctx = json.loads(sent_messages(fake_litellm)[1]["content"][len(PREFIX):])
+    assert ctx["positions"] == [{"ticker": "AAPL", "quantity": 10.0, "avg_cost": 190.0}]
+    assert ctx["cash_balance"] == 8100.0
+    assert ctx["total_value"] == 8100.0
+    by_ticker = {w["ticker"]: w["price"] for w in ctx["watchlist"]}
+    assert by_ticker["NFLX"] is None
+    assert by_ticker["AAPL"] is None
+    assert by_ticker["MSFT"] == PRICES["MSFT"]
+    assert [w["ticker"] for w in ctx["watchlist"]] == sorted(SEEDED)
