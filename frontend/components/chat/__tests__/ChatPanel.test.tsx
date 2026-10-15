@@ -66,6 +66,18 @@ describe("ChatPanel", () => {
     expect(net.posts()).toHaveLength(1);
   });
 
+  it("TC-8.2b text typed while the request is pending survives a successful send", async () => {
+    const d = deferred<Response>();
+    mockNet(json(200, []), d.promise);
+    await renderPanel();
+    await sendText("first");
+    type("second draft");
+    await act(async () => d.resolve(json(200, envelope("Hi"))));
+    await waitFor(() => expect(loading()).toBeNull());
+    expect(kinds("message").map((e) => e.textContent)).toEqual(["first", "Hi"]);
+    expect(input().value).toBe("second draft");
+  });
+
   it("TC-8.3 renders the message as literal plain text", async () => {
     const msg = "<b>x</b>\nline2 " + "A".repeat(500);
     await sendAndSettle(envelope(msg));

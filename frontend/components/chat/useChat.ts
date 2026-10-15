@@ -92,7 +92,8 @@ export function useChat() {
         { key: `l${n}u`, role: "user", content: text, actions: null },
         { key: `l${n}a`, role: "assistant", content: body.message, actions },
       ]);
-      setInput("");
+      // Clear only if the box still holds what was sent; keep text typed while pending.
+      setInput((cur) => (cur === text ? "" : cur));
     } catch {
       setRequestError(GENERIC_REQUEST_FAILURE);
     } finally {
