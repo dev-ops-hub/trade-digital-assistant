@@ -552,13 +552,31 @@
       }
     },
     "_folders": {
-      "reports": "3276814"
+      "reports": "3276814",
+      "architecture": "1835132",
+      "infra": "4784137"
     },
     "sprint-plan": {
       "id": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
       "sourceHash": "95ba77fab302623c4f3e59af71b5e49475375e571e413fe02e4b32c66bdfc234",
       "version": 10
+    },
+    "architecture/aws-bom": {
+      "id": "4751362",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4751362/AWS+Bill+of+Materials",
+      "version": 1
+    },
+    "architecture/aws-hosted-architecture": {
+      "id": "4751382",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4751382/AWS+Hosted+Architecture",
+      "version": 2
+    },
+    "infra": {
+      "pageId": "4849733",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4849733/AWS+Infrastructure+Terraform",
+      "sourceHash": "2d078d7c4a33a4b2",
+      "version": 9
     }
   },
   "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)",
@@ -721,6 +739,9 @@
       },
       "sprint-plan": {
         "version": 14
+      },
+      "infra": {
+        "version": 9
       }
     }
   }
