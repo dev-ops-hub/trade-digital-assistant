@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 7 cycle 1: PR #27 open, reviewer dispatched (running)
+**Active skill:** sprintkit-loop  **Step:** Sprint 7 cycle 1 cycle 2 implementer dispatched (items 2/3/4 of the non-blockers)
 **Resume with:** `/sprintkit-loop track:default sprint:7`
 
 ## Where things stand
@@ -17,9 +17,13 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - Open user items: cleanup sprint (about 20 unchecked Improvements, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence.
 - Sprint 7 cycle_count=1. Implementer DONE_WITH_CONCERNS: PR #27 (branch sprint-7-ai-chat-backend, worktree ../test-trade-station-s7, base main, not merged). Pytest 239 passed, 7 skipped (docker), no linter. Points: US-39 5, US-40 5, US-41 5, US-42 3, US-43 3 (jira-comments.md, not pushed). Peer review passed.
 - Implementer flags: stale `backend.` spec refs treated as `db.connection`/`chat.store` (spec not edited); `litellm` added to pyproject/uv.lock (outside Touches, needed by FR-7.2); Sprint 1 `backend/tests/test_health.py` changed to assert /api/chat is registered (needs user confirmation); sync DB work in async handler (D2); missing-quote omission untested; nothing run against a live LLM; deployment needs OPENROUTER_API_KEY / LLM_MOCK=true (devops follow-up).
-- Reviewer dispatched (full review, uses worktree, no Jira/Confluence publish).
+- Reviewer (cycle 1): COMMENTED on PR #27, reviewDecision empty, no self-approval marker (non-blockers present). 0 blockers, no constitution violations, Principles II and IV confirmed, 239 pass / 7 skipped, all TC-7.1..48 present. Reports committed to the PR branch (59a5c3a).
+- Non-blockers: (1) sync DB/provider work on the event loop (spec D2); (2) no test for missing-quote cases in chat/context.py; (3) context-build exceptions before the LLM call escape as a plain 500, not uniform {"error":...}; (4) executor calls add_ticker/remove_ticker without a provider (resolves via app.main) and the chat trade path skips the ensure_snapshot_task call the manual trade route makes; (5) nothing run against a live LLM (strict json_schema via Cerebras/OpenRouter, spec A8, unverified; recommend one smoke test before Sprint 10); (6) litellm>=1.105.1 open bound, no vuln scanner installed; (7) no message-length cap/LLM timeout (accepted A10/A14).
+- Plan finding for sprintkit-sync: stale `backend.` refs in sprint-7 spec (and sprint-2).
 - Jira: user approved; points pushed to TS-30..TS-34 (US-39..43 = 5/5/5/3/3) and all moved to In Progress. NOTE: my question wrongly said TS-39..43; the real keys are TS-30..34 (mapping), titles verified. Final Done push after merge.
-- Waiting on: reviewer result.
+- Asked the user how to close the loop (cycle 2 for cheap items 2/3/4 vs ready-to-merge) and about confirming the test_health.py change. Confluence reports not yet published (ask).
+- User decided (2026-10-15): cycle 2 to fix non-blockers (2) missing-quote tests, (3) uniform error for pre-LLM failures, (4) snapshot-task parity/provider (implementer must stop and report if the spec does not support (3) or (4)); keep the test_health.py change. Cycle 2 implementer dispatched in worktree ../test-trade-station-s7. Next: re-review (`re-review pr:27 track:default`, tell it the worktree), then ask before Confluence reports.
+- Waiting on: cycle 2 implementer result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -73,3 +77,5 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: new session: sprintkit-loop sprint:7 resumed; cycle 1 implementer dispatched.
 - 2026-10-15 alex: Sprint 7 cycle 1: PR #27 opened; reviewer dispatched.
 - 2026-10-15 alex: Sprint 7 Jira points/status pushed (TS-30..34).
+- 2026-10-15 alex: Sprint 7 cycle 1 review: 0 blockers, 7 non-blockers, host not approved; asked user how to proceed.
+- 2026-10-15 alex: user chose cycle 2 for Sprint 7 non-blockers, keep test_health change; implementer dispatched.
