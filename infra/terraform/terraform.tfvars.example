@@ -1,0 +1,44 @@
+# Copy this file to terraform.tfvars and fill in real values.
+# NEVER commit terraform.tfvars (with real secrets) to source control.
+# Prefer passing the *_api_key / *_signing_key values via a CI/CD secret
+# store or `TF_VAR_...` environment variables instead of a tfvars file
+# on disk, where practical.
+
+########################################################################
+# Required — no default. terraform plan/apply fails without these.
+########################################################################
+
+aws_account_id = "123456789012"
+
+domain_name = "app.example.com"
+
+# Secrets — generate/obtain out-of-band, never hardcode a real value in
+# a committed file. Examples below are placeholders only.
+openrouter_api_key = "REPLACE_ME_OPENROUTER_API_KEY"
+massive_api_key    = "REPLACE_ME_MASSIVE_API_KEY"
+jwt_signing_key     = "REPLACE_ME_RUN_openssl_rand_-base64_64"
+
+github_oidc_org  = "your-github-org-or-username"
+github_oidc_repo = "test-trade-station"
+
+########################################################################
+# Sized inputs — defaults match the architecture doc's R-numbers.
+# Override only if you have a specific reason to deviate.
+########################################################################
+
+# aws_region               = "ap-southeast-1"
+# availability_zones       = ["ap-southeast-1a", "ap-southeast-1b"]
+# name_prefix               = "tda-app-prod"
+# vpc_cidr                  = "10.40.0.0/16"
+# rds_instance_class        = "db.t4g.medium"
+# rds_allocated_storage_gb  = 100
+# elasticache_node_type     = "cache.t4g.small"
+# fargate_app_cpu           = 512
+# fargate_app_memory        = 1024
+# fargate_app_desired_count = 2
+# fargate_app_min_count     = 2
+# fargate_app_max_count     = 20
+# fargate_migration_runner_cpu    = 256
+# fargate_migration_runner_memory = 512
+# app_image_tag             = "latest"
+# sns_alarm_topic_subscribers = ["you@example.com"]
