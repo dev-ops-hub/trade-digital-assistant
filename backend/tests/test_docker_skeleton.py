@@ -150,10 +150,15 @@ class TestDockerfileText:
         assert body.index("USER app:app") < body.index("CMD ")
 
     def test_single_stage_python_only(self):
-        """AC-1.19 still holds: one FROM, no node/npm."""
+        """AC-1.19 superseded by Sprint 9 (FR-9.1): the Dockerfile is multi-stage
+        (Node build stage, then Python), but the FINAL stage stays Python-only
+        with no node/npm runtime."""
         text = DOCKERFILE.read_text()
-        assert len(re.findall(r"^FROM ", text, re.M)) == 1
-        assert "node" not in text.lower().replace("nonexistent", "")
+        froms = re.findall(r"^FROM ", text, re.M)
+        assert len(froms) == 2
+        final = text.rsplit("\nFROM ", 1)[1]
+        assert final.startswith("python:3.12-slim")
+        assert "node" not in final.lower().replace("nonexistent", "")
 
 
 # --------------------------------------------------------------------------

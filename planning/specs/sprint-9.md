@@ -315,6 +315,7 @@ Test mechanism for a short interval (the one working mechanism): `ensure_snapsho
   - Dependencies: Sprint 3 `portfolio/snapshots.py`, Sprint 1 lifespan and `app.state.market_data_provider`, Sprint 4 provider `get_price`.
 - **G1** RESOLVED (user-approved 2026-10-15): `backend/tests/test_snapshot_lifespan.py` is now listed in Touches; no open item.
 - **D8** DECISION (user, 2026-10-14) Non-root container as a user-approved v1 hardening (resolves the Principle I scope question; no PRD FR number, no new requirement number introduced; traces to FR-9.1, FR-9.2, FR-9.3 and Sprint 1 FR-1.10, FR-1.11). Image user `app` (`APP_UID`/`APP_GID`, default 1000). `start_mac.sh` creates `db/` as the invoking user and passes `--user "$(id -u):$(id -g)"` only on Linux; Docker Desktop and Windows PowerShell pass none. The Windows variant is verified statically only (A6).
+- **D10** DECISION (user, accepted 2026-10-15; records an implementation choice made during Sprint 9 delivery) The `Dockerfile` sets `ENV LITELLM_LOCAL_MODEL_COST_MAP=True`. Without it litellm fetches its model price map over the network at import time, so the container cannot start under `--network none` and TC-9.27 fails. With it litellm uses its bundled price map, which the app does not otherwise depend on. Traces to FR-9.9 and TC-9.27; no new requirement number, no scope added (Principle I).
 
 ## 10. Coverage
 
