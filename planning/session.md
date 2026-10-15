@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 8 closed out; plan PR #30 awaiting user merge
-**Resume with:** `/sprintkit-loop track:default sprint:9` after PR #30 merges and the app/main.py snapshot-loop plan finding is decided
+**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 9 spec approved (audit round 2 PASS + polish, checker OK); plan PR awaiting user merge. Sprint 9 NOT started (on hold)
+**Resume with:** `/sprintkit-loop track:default sprint:9` when the user says to start Sprint 9 (on hold per user)
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -84,3 +84,12 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: PR #29 merged (fab5ed7); sprintkit-sync sprint:8: Sprint 8 DONE, 4 backlog items added, main merged into track branch.
 - 2026-10-15 alex: Jira TS-35..38 Done; pushed sprintkit/default, opened plan PR #30; Confluence publish dispatched.
 - 2026-10-15 alex: Confluence: Sprint 8 reports published, sprint plan page v12; Sprint 8 closed out (PR #30 awaits merge).
+- 2026-10-15 alex: TC-6.41 diagnosed (stale local main as baseline); fix PR #31 opened; backlog item ticked.
+- 2026-10-15 alex: PR #31 merged; full frontend suite 163/163 green on track branch merged with main.
+- 2026-10-15 alex: user merged remaining PRs; told not to start Sprint 9 yet.
+- 2026-10-15 alex: user chose option 1 (start snapshot loop at app startup in Sprint 9; PRD FR-13); sprint.md Touches note widened, backlog items ticked; sprint-9 spec revision dispatched.
+- 2026-10-15 alex: sprint-9 spec revised (D9, TC-9.38..47); user widened Touches with backend/tests/test_snapshot_lifespan.py; audit round 1 dispatched.
+- 2026-10-15 alex: sprint-9 spec audit round 1 REVISE (no P0; test-mechanics + citation fixes); TPM revision dispatched.
+- 2026-10-15 alex: sprint-9 spec revised (round 1 closed by author, checker OK); audit round 2 dispatched.
+- 2026-10-15 alex: sprint-9 spec audit round 2 PASS (checker OK); polish pass for F8-F10 dispatched.
+- 2026-10-15 alex: sprint-9 spec polish done (F8-F10), checker OK; spec approved; committing plan PR.
