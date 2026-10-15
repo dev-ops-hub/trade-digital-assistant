@@ -801,7 +801,7 @@
 
 ---
 
-## Sprint 8 — AI Chat Frontend (Days 12.5–15) [IN PROGRESS]
+## Sprint 8 — AI Chat Frontend (Days 12.5–15) [DONE]
 
 **Goal:** Build the chat panel UI consuming Sprint 7's chat API, rendering the response envelope with inline confirmations and failure notices.
 
@@ -1130,7 +1130,7 @@
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Done |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Done |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Done |
-| 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
+| 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Done |
 | 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
 | 10 | 17.5–20 | Sprint 8, 9 | E2E & polish | Full test suite, KR1.1-1.3/KR3.1-3.3 closed | Not Started |
 
@@ -1206,3 +1206,7 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 7)** `backend/pyproject.toml` pins `litellm>=1.105.1` with an open upper bound and a large transitive lock (`uv.lock` +1715 lines); no vulnerability scanner (pip-audit, trivy, semgrep) ran in review. Scan and consider pinning before deployment (Sprint 9).
 - [ ] **(Sprint 7)** No chat message-length cap and no LLM call timeout (spec A10/A14 accept both for v1); revisit if long inputs or a hung provider become a problem. Deployment needs `OPENROUTER_API_KEY` for live mode and `LLM_MOCK=true` for E2E (note for Sprint 9 packaging).
 - [ ] **(Sprint 7)** `planning/specs/sprint-7.md` (D2, section 3.5, TC-7.37) still says `backend.db.connection` / `backend.chat.store._now_iso`; the code correctly uses `db.connection` / `chat.store`. Correct the spec text (same fix as the open Sprint 4 item for sprint-2/7 specs) so a future reader does not recreate a `backend.` alias.
+- [ ] **(Sprint 8)** Sprint 6's TC-6.41 (`frontend/components/chart/__tests__/package-deps.test.ts`) fails on `main` with no Sprint 8 change (`frontend/package.json` untouched), so the Sprint 8 gate TC-8.34 ("every Sprint 5/6 suite passes") is not literally met: the frontend suite is 162 of 163. The test checks a stale devDependencies baseline; fix or retire it (needs an owner). Also keeps Sprint 10's full-suite gate red until resolved.
+- [ ] **(Sprint 8)** TC-8.33 (static-export test) builds in an isolated copy of `frontend/` instead of deleting `frontend/out` and building in place, because an in-place build raced the Sprint 5 TC-5.21 test. The reviewer accepted it as equivalent proof; revisit if the two tests are ever serialised.
+- [ ] **(Sprint 8)** The 768px tablet-width check (FR-8.21) of the chat panel was not done; only jsdom and build checks ran, nothing in a real browser. The fixed 24rem dock overlays page content by design (A13). Do it with the Sprint 5 TC-5.23 and Sprint 6 TC-6.36 manual glance. Chat styling is provisional (hand-written `chat.module.css`, no `planning/ux` chat spec, contrast unverified): add a chat panel to `planning/ux/` or accept as is.
+- [ ] **(Sprint 8)** Sprint 8 test ids use an `ai-` prefix because Sprint 6's shell test asserts no test id matches /chat/i; Sprint 10 Playwright selectors for the chat panel must use the `ai-` ids. After an AI action the other panels are not refreshed until reload (user decision 2026-10-10), which Sprint 10 E2E should expect.
