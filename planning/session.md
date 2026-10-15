@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 8 complete)  **Step:** TC-6.41 fix in PR #31 (fix/tc-6-41-baseline), awaiting user merge
-**Resume with:** `/sprintkit-loop track:default sprint:9` after PR #30 merges and the app/main.py snapshot-loop plan finding is decided
+**Active skill:** none (Sprint 8 complete)  **Step:** all PRs merged (#29, #30, #31); idle, Sprint 9 on hold
+**Resume with:** `/sprintkit-loop track:default sprint:9` when the user says to start Sprint 9 (on hold per user)
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -86,3 +86,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Confluence: Sprint 8 reports published, sprint plan page v12; Sprint 8 closed out (PR #30 awaits merge).
 - 2026-10-15 alex: TC-6.41 diagnosed (stale local main as baseline); fix PR #31 opened; backlog item ticked.
 - 2026-10-15 alex: PR #31 merged; full frontend suite 163/163 green on track branch merged with main.
+- 2026-10-15 alex: user merged remaining PRs; told not to start Sprint 9 yet.
