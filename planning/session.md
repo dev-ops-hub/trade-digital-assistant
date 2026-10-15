@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-16  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-jira (docs)  **Step:** publish approved; awaiting folder choice (existing misspelled vs new)
+**Active skill:** sprintkit-jira (docs)  **Step:** 2 of 3 aws-* pages published; .drawio page pending user choice
 **Resume with:** `/sprintkit-jira track:default scope:docs` (3 aws-* pages) ; Sprint 10: `/sprintkit-loop track:default sprint:10`
 
 ## Where things stand
@@ -111,3 +111,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-16 alex: sprintkit-jira docs dry run for 3 aws-* files shown; awaiting approval.
 - 2026-10-16 alex: user edited aws-hosted-architecture.drawio after dry run; publish will use the current file; still awaiting approval.
 - 2026-10-16 alex: user approved aws-* Confluence publish; preflight done; asked which folder (misspelled existing 1835132 vs new). No pages written yet.
+- 2026-10-16 alex: user chose existing folder 'Archtecture Design' (1835132). Published 'AWS Bill of Materials' (4751362) and 'AWS Hosted Architecture' (4751382); mapping updated. .drawio page NOT published: 60 KB XML would have to be re-typed by hand (transcription risk); asked user to choose code block vs attach manually. Hosted Architecture page references a sibling 'diagram source' page that does not exist yet.
