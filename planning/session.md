@@ -1,7 +1,7 @@
 # Sprintkit session: default
 
 **Status:** active
-**Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
+**Updated:** 2026-10-16  **By:** alex  **Branch:** sprintkit/default
 **Active skill:** none (Sprint 9 complete)  **Step:** Sprint 9 closed out; plan PR #34 awaits user merge
 **Resume with:** `/sprintkit-loop track:default sprint:10` when the user says to start Sprint 10
 
@@ -106,3 +106,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: PR #33 merged (6d361a7); sprintkit-sync sprint:9: Sprint 9 DONE, points added, 3 backlog items added, main merged into track branch; outward steps await approval.
 - 2026-10-15 alex: user approved all outward steps; plan PR #34 opened; Jira/Confluence publish agent dispatched.
 - 2026-10-15 alex: Jira TS-39..42 Done; Confluence: 4 Sprint 9 reports, sprint plan v14, spec v4; D10 comment on TS-39 (10131); Sprint 9 closed out (PR #34 awaits merge).
+- 2026-10-16 alex: moved architecture/ into planning/architecture/ (design.md via git mv); staged the 3 new aws-* files (aws-bom.md, aws-hosted-architecture.md/.drawio); not committed. aws-bom.md line 4 has broken `planning/v2-architecture/` links (offered fix, awaiting answer).
