@@ -2,19 +2,18 @@
 
 **Status:** active
 **Updated:** 2026-10-16  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-jira (docs)  **Step:** aws-* Confluence publish done (2 pages); .drawio to be attached by user
+**Active skill:** sprintkit-jira (docs)  **Step:** infra Terraform Confluence publish done (1 page); .drawio to be attached by user
 **Resume with:** `/sprintkit-jira track:default scope:docs` (3 aws-* pages) ; Sprint 10: `/sprintkit-loop track:default sprint:10`
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 7 fully closed: PR #27 and plan PR #28 merged; Jira TS-30..34 Done; Confluence updated (sprint plan v11 + 4 report pages). Track branch is synced with main.
-- User started Sprint 8 (AI chat frontend) via /sprintkit-loop sprint:8; cycle 1 implementer dispatched.
-- Open user items: plan finding to decide before Sprint 9 (periodic snapshot loop only started by the manual trade route; app/main.py); live-LLM smoke test before Sprint 10; cleanup sprint (about 26 unchecked, deferred twice); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; Confluence sprint plan page's old Sprint 5->6 finding wording.
-- User started Sprint 9 (Docker packaging, D9 snapshot loop at startup) via /sprintkit-loop sprint:9; cycle 1 implementer dispatched. Waiting on: user to merge plan PR #34. Sprint 10 unblocked.
-- (done) Sprint 8 PR #29: reviewer COMMENTED, 0 blockers, 4 non-blockers (useChat clears input typed during pending send; TC-6.41 Sprint 6 pre-existing failure breaks TC-8.34; TC-8.33 isolated-copy build deviation; 768px check manual only). Host not approved, no self-approval marker. Jira TS-35..38 In Progress. Jira comments/Confluence reports not yet published. User chose cycle 2: fix input-loss only; others to backlog. Cycle 2 fix done (bfce554, TC-8.2b). Waiting on: user to merge PR #29; then sprintkit-sync sprint:8. Unpublished: Jira comments and Confluence reports for Sprint 8 (need approval). Backlog items: TC-6.41 (Sprint 6, pre-existing), TC-8.33 isolated-copy build, 768px manual check.
-- Waiting on: user approval to publish 3 pages (AWS Hosted Architecture, AWS Bill of Materials, diagram source as XML code block) into the "Architecture Design" folder, space TS. User edited the .drawio after the dry run (now 59,840 bytes, unstaged; publish reads from disk; draw.io .bkp file ignored). User approved publish (2026-10-16). Preflight ok (cloudId bfb2b743-d42a-4439-9bd5-a90074432c46); no AWS pages exist. Space has folder "Archtecture Design" (id 1835132, misspelled), no "Architecture Design". WAITING ON: use existing misspelled folder (recommended) or create a new correctly spelled one? Open: commit the 3 files first? attach .drawio instead of code block? design.md not published unless asked.
+- Sprints 1-9 DONE; plan PR #34 (Sprint 9 close-out) awaits user merge. Sprint 10 unblocked.
+- Confluence infra publish done (2026-10-16): "AWS Infrastructure (Terraform)" page 4849733 (v8) in folder "Phase 2 - AWS Cloud Architecture" (4784137), single page with README + 38 .tf files from planning/architecture/Phase 2 - AWS Cloud Architecture/infra/terraform. Config gained `infra` kind + folder; mapping updated. sprintkit-jira has no handler for `infra`, so it was published by hand; re-publish needs a manual redo.
+- Source bug found, not fixed: modules/observability/outputs.tf references removed aws_cloudwatch_log_group.alb_access_logs (terraform validate will fail).
+- Open user items: .drawio to attach manually to the AWS Hosted Architecture page; Confluence has misspelled folder "Archtecture Design" (1835132) next to the Phase 2 folder; plan finding before Sprint 10; live-LLM smoke test before Sprint 10; cleanup sprint (deferred); `planning/ux/` not on Confluence.
+- Waiting on: nothing (user to commit the planning/architecture changes and agent-config/jira_confluence.json).
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -113,3 +112,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-16 alex: user approved aws-* Confluence publish; preflight done; asked which folder (misspelled existing 1835132 vs new). No pages written yet.
 - 2026-10-16 alex: user chose existing folder 'Archtecture Design' (1835132). Published 'AWS Bill of Materials' (4751362) and 'AWS Hosted Architecture' (4751382); mapping updated. .drawio page NOT published: 60 KB XML would have to be re-typed by hand (transcription risk); asked user to choose code block vs attach manually. Hosted Architecture page references a sibling 'diagram source' page that does not exist yet.
 - 2026-10-16 alex: user chose to attach the .drawio manually; removed the dangling 'diagram source' note from page 4751382 (now v2). Sprintkit-jira docs step complete.
+- 2026-10-16 alex: sprintkit-jira docs: published "AWS Infrastructure (Terraform)" (4849733, v8) into folder 4784137; added `infra` to jira_confluence.json and mapping; observability/outputs.tf dangling reference flagged.
