@@ -85,3 +85,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Jira TS-35..38 Done; pushed sprintkit/default, opened plan PR #30; Confluence publish dispatched.
 - 2026-10-15 alex: Confluence: Sprint 8 reports published, sprint plan page v12; Sprint 8 closed out (PR #30 awaits merge).
 - 2026-10-15 alex: TC-6.41 diagnosed (stale local main as baseline); fix PR #31 opened; backlog item ticked.
+- 2026-10-15 alex: PR #31 merged; full frontend suite 163/163 green on track branch merged with main.
