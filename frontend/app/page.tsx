@@ -1,5 +1,6 @@
 import MainChart from "../components/chart/MainChart";
 import { SelectedTickerProvider } from "../components/chart/SelectedTickerProvider";
+import ChatPanel from "../components/chat/ChatPanel";
 import Disclaimer from "../components/disclaimer/Disclaimer";
 import Header from "../components/header/Header";
 import Heatmap from "../components/heatmap/Heatmap";
@@ -37,6 +38,7 @@ export default function Home() {
               <Disclaimer />
             </div>
           </div>
+          <ChatPanel />
         </PortfolioDataProvider>
       </SelectedTickerProvider>
     </PriceStreamProvider>

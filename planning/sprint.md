@@ -801,7 +801,7 @@
 
 ---
 
-## Sprint 8 — AI Chat Frontend (Days 12.5–15) [NOT STARTED]
+## Sprint 8 — AI Chat Frontend (Days 12.5–15) [IN PROGRESS]
 
 **Goal:** Build the chat panel UI consuming Sprint 7's chat API, rendering the response envelope with inline confirmations and failure notices.
 
@@ -814,10 +814,12 @@
 
 *Epic: EP-4. As a trader, I want to ask the AI about my portfolio so I get insight without digging through tables myself.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Submits to `POST /api/chat`, loading indicator until the complete response returns
-- [ ] Renders `message` verbatim; chat history repopulates from `GET /api/chat` on load/refresh
-- [ ] A non-200 chat response (400 empty message, 500, 502 assistant unavailable) renders as a visible failure state in the chat panel, with the backend's `{"error"}` text, and the trader's typed text is kept so it can be resent (user decision 2026-10-10: provider failure returns 502 and stores nothing)
+- [x] Submits to `POST /api/chat`, loading indicator until the complete response returns
+- [x] Renders `message` verbatim; chat history repopulates from `GET /api/chat` on load/refresh
+- [x] A non-200 chat response (400 empty message, 500, 502 assistant unavailable) renders as a visible failure state in the chat panel, with the backend's `{"error"}` text, and the trader's typed text is kept so it can be resent (user decision 2026-10-10: provider failure returns 502 and stores nothing)
 
 **Functional requirements**
 
@@ -833,10 +835,12 @@
 
 *Epic: EP-4. As a trader, I want the AI to execute trades with no confirmation dialog, so the interaction feels genuinely agentic.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] `trades_executed[]` entries render inline, no confirmation/cancel dialog
-- [ ] `message` renders verbatim even when `errors[]` is populated in the same turn (Risk R2 — frontend does not reconcile or suppress either field)
-- [ ] Multiple actions in one turn each render independently (NFR-8)
+- [x] `trades_executed[]` entries render inline, no confirmation/cancel dialog
+- [x] `message` renders verbatim even when `errors[]` is populated in the same turn (Risk R2 — frontend does not reconcile or suppress either field)
+- [x] Multiple actions in one turn each render independently (NFR-8)
 
 **Functional requirements**
 
@@ -857,10 +861,12 @@
 
 *Epic: EP-4. As a trader, I want the AI to manage my watchlist through natural language.*
 
+**Story Points:** 2
+
 **Acceptance criteria**
-- [ ] `watchlist_changes_applied[]` entries render inline
-- [ ] Duplicate-add idempotent 200 renders as a normal applied change, not an error
-- [ ] Remove-not-found renders as a failure notice distinct from success
+- [x] `watchlist_changes_applied[]` entries render inline
+- [x] Duplicate-add idempotent 200 renders as a normal applied change, not an error
+- [x] Remove-not-found renders as a failure notice distinct from success
 
 **Functional requirements**
 
@@ -876,12 +882,14 @@
 
 *Epic: EP-4. As a trader, I want inline confirmations/failures visually distinct from the AI's conversational text, so I can trust what actually happened. (This story defines the rendering contract US-17/18/19 all depend on.)*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Successful actions render as structured confirmations, visually distinct from `message`
-- [ ] Failed actions render as structured failure notices, distinct from both `message` and success styling
-- [ ] `message` always renders in full regardless of `errors[]` content — never hidden, truncated, or merged
-- [ ] Loading indicator for the single complete response; no numeric spinner timeout invented
-- [ ] An `errors[]` entry of type `persistence` (it has no ticker, side or action) renders as a failure notice that says the turn was not saved, next to the executed-action confirmations (user decision 2026-10-10)
+- [x] Successful actions render as structured confirmations, visually distinct from `message`
+- [x] Failed actions render as structured failure notices, distinct from both `message` and success styling
+- [x] `message` always renders in full regardless of `errors[]` content — never hidden, truncated, or merged
+- [x] Loading indicator for the single complete response; no numeric spinner timeout invented
+- [x] An `errors[]` entry of type `persistence` (it has no ticker, side or action) renders as a failure notice that says the turn was not saved, next to the executed-action confirmations (user decision 2026-10-10)
 
 **Functional requirements**
 
