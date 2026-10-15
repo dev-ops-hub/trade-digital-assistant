@@ -1,7 +1,7 @@
 {
   "site": "techie-journey.atlassian.net",
   "project-prefix": "TS",
-  "exportedAt": "2026-10-10",
+  "exportedAt": "2026-10-15",
   "epics": {
     "EP-1": "TS-1",
     "EP-2": "TS-2",
@@ -110,7 +110,8 @@
     "S4-HTTP": "10126",
     "S6-D12": "10127",
     "S6-D21": "10128",
-    "S6-D17": "10129"
+    "S6-D17": "10129",
+    "S9-C2-D9": "10130"
   },
   "speclinks": {
     "TS-6": {
@@ -328,8 +329,8 @@
     "sprint": {
       "pageId": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
-      "sourceHash": "5c05ae96b28c9833",
-      "version": 12
+      "sourceHash": "0d35069ef830bacb",
+      "version": 13
     },
     "specs/sprint-5": {
       "pageId": "1998941",
@@ -358,8 +359,8 @@
     "specs/sprint-9": {
       "pageId": "1966199",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
-      "sourceHash": "4af869e705eee3e0",
-      "version": 2
+      "sourceHash": "b1a0581ee2aa058f",
+      "version": 3
     },
     "specs/sprint-10": {
       "pageId": "1868090",
@@ -632,7 +633,7 @@
         }
       },
       "sprint": {
-        "version": 12
+        "version": 13
       },
       "specs/sprint-4": {
         "version": 5
@@ -647,7 +648,7 @@
         "version": 3
       },
       "specs/sprint-9": {
-        "version": 2
+        "version": 3
       },
       "specs/sprint-6": {
         "version": 2
@@ -674,7 +675,7 @@
         "version": 2
       },
       "sprint-plan": {
-        "version": 12
+        "version": 13
       }
     }
   }

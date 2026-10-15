@@ -1508,3 +1508,32 @@ Status baseline: US-39..US-43 todo -> in-progress.
 - [US-17] author: frontend-developer. Fixed non-blocker 1: `useChat.send` now clears the input on success only when it still equals the sent text (`setInput(cur => cur === text ? "" : cur)`), so text typed while the request is pending survives. Test first: TC-8.2b (red, then green) in components/chat/__tests__/ChatPanel.test.tsx. vitest 162 of 163 pass (1 new test), tsc and eslint clean. Sole failure remains pre-existing Sprint 6 TC-6.41.
 - [US-17..US-20] author: frontend-developer. Story status: US-17, US-18, US-19, US-20 remain in review (accepted with non-blockers, cycle 2 fix applied); the planning/sprint.md sprint table row is left to sprintkit-sync.
 - Backlog (not fixed, per user decision): TC-6.41 stale devDependencies baseline (Sprint 6); TC-8.33 isolated-copy build accepted; 768px dock-overlap check manual-only. Not published to Jira.
+
+---
+
+## S9-C2-D9 | US-22 | technical-product-manager | 2026-10-15
+Title: Sprint 9 starts and stops the snapshot loop in the app lifespan
+Decided by: user decision 2026-10-15 (option 1, answers the Sprint 7 plan finding)
+Supersedes: none
+Posted: 10130 on TS-39 (2026-10-15)
+
+Context
+The 30-second portfolio snapshot loop (PRD FR-13) was only started lazily by `ensure_snapshot_task` in the manual portfolio routes, so a session that only chats or only watches never got periodic snapshots, and `stop_snapshot_task` was never wired to shutdown.
+
+Decision
+Sprint 9 makes a second edit to `app/main.py`: the existing `lifespan` calls `ensure_snapshot_task(provider.get_price)` after `init_db()` and `provider.start()`, and `stop_snapshot_task()` before `await provider.stop()`. Traces to PRD FR-13. Combined with D6, `app/main.py` has exactly two Sprint 9 edits.
+
+Example
+Start the app and send only `POST /api/chat` "hello" for 70 s: `portfolio_snapshots` holds 2 rows (about t=30 s and t=60 s) with `total_value=10000.0`, where before it held 0.
+
+Why
+FR-13 requires a snapshot every 30 s; the once-guard makes the startup call safe next to the lazy route calls, and Constitution IV wants an honest equity curve with a clean shutdown.
+
+Rejected
+Starting the loop only in the first-request path (chat-only sessions stay without snapshots); a new snapshot module or route (scope creep, Principle I); changing the interval or the once-guard (outside Touches).
+
+Impact
+Sprint 9 Touches (`app/main.py`, new `backend/tests/test_snapshot_lifespan.py`), FR-9.18 to FR-9.22, NFR-9.3, AC-9.19 to AC-9.23, EC-9.13 to EC-9.17, TC-9.31 diff guard, TC-9.38 to TC-9.47.
+
+Dependencies
+Sprint 3 `portfolio/snapshots.py`, Sprint 1 lifespan and `app.state.market_data_provider`, Sprint 4 provider `get_price`.
