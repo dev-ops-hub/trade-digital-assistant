@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 8 cycle 2, implementer dispatched (input-loss fix only)
+**Active skill:** sprintkit-loop  **Step:** Sprint 8 cycle 2, fix pushed (bfce554), re-review dispatched
 **Resume with:** `/sprintkit-loop track:default sprint:8`
 
 ## Where things stand
@@ -12,7 +12,7 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - Sprint 7 fully closed: PR #27 and plan PR #28 merged; Jira TS-30..34 Done; Confluence updated (sprint plan v11 + 4 report pages). Track branch is synced with main.
 - User started Sprint 8 (AI chat frontend) via /sprintkit-loop sprint:8; cycle 1 implementer dispatched.
 - Open user items: plan finding to decide before Sprint 9 (periodic snapshot loop only started by the manual trade route; app/main.py); live-LLM smoke test before Sprint 10; cleanup sprint (about 26 unchecked, deferred twice); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; Confluence sprint plan page's old Sprint 5->6 finding wording.
-- Sprint 8 PR #29: reviewer COMMENTED, 0 blockers, 4 non-blockers (useChat clears input typed during pending send; TC-6.41 Sprint 6 pre-existing failure breaks TC-8.34; TC-8.33 isolated-copy build deviation; 768px check manual only). Host not approved, no self-approval marker. Jira TS-35..38 In Progress. Jira comments/Confluence reports not yet published. User chose cycle 2: fix input-loss only; others to backlog. Waiting on: cycle 2 implementer.
+- Sprint 8 PR #29: reviewer COMMENTED, 0 blockers, 4 non-blockers (useChat clears input typed during pending send; TC-6.41 Sprint 6 pre-existing failure breaks TC-8.34; TC-8.33 isolated-copy build deviation; 768px check manual only). Host not approved, no self-approval marker. Jira TS-35..38 In Progress. Jira comments/Confluence reports not yet published. User chose cycle 2: fix input-loss only; others to backlog. Cycle 2 fix done (bfce554, TC-8.2b). Waiting on: re-review result.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -79,3 +79,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Sprint 8 cycle 1: PR #29 opened; reviewer dispatched.
 - 2026-10-15 alex: Sprint 8 cycle 1 review: 0 blockers, 4 non-blockers, host not approved; Jira status pushed; asked user how to proceed.
 - 2026-10-15 alex: user chose cycle 2 (input-loss fix only); implementer dispatched.
+- 2026-10-15 alex: Sprint 8 cycle 2: input-loss fixed (bfce554); re-review dispatched.
