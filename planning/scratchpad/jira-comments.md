@@ -1525,3 +1525,7 @@ Status baseline: US-39..US-43 todo -> in-progress.
 - [US-23] author: devops-engineer. Issue: Docker Desktop fails with 'unable to open database file' if the bind-mount source dir is deleted and recreated between runs; test fixtures empty db/ instead. Scripts unaffected.
 - [US-22] author: devops-engineer. .dockerignore (pre-existing) has extras beyond D7: .env*, .git, *.pyc, backend/db/*.db*; backend/db package not excluded.
 - Peer review: author software-engineer. Verdict APPROVE, no Blocker/Major. Minor: LITELLM env var undocumented in spec (log only); TC-9.45 no-partial-row check weak (count read before worker commit; not fixed, deferred); Windows docker rm exit code unchecked (fixed); dead .replace in skeleton test (fixed).
+
+## Sprint 9 review cycle 2 (2026-10-15)
+- [US-22] author: software-engineer. Decision D10 recorded in planning/specs/sprint-9.md section 9: Dockerfile sets ENV LITELLM_LOCAL_MODEL_COST_MAP=True (litellm would otherwise fetch its price map at import and TC-9.27 --network none would fail). User accepted 2026-10-15.
+- [US-22] author: software-engineer. TC-9.45 made strict (second Event after commit, exactly n+1 rows, worker joined); pytest `docker` mark registered for scripts/tests.

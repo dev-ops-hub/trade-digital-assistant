@@ -229,9 +229,12 @@ def test_tc_9_44_init_db_failure_blocks_loop_and_tick_failure_is_survivable(fres
 
 def test_tc_9_45_shutdown_during_tick_leaves_no_partial_row(fresh, fast_interval, monkeypatch, caplog):
     in_txn = threading.Event()
+    committed = threading.Event()
     seen_before = []
+    workers = []
 
     def slow_tick(get_price):
+        workers.append(threading.current_thread())
         conn = get_connection()
         try:
             if not in_txn.is_set():
@@ -243,6 +246,7 @@ def test_tc_9_45_shutdown_during_tick_leaves_no_partial_row(fresh, fast_interval
                 cash, positions = read_state(conn)
                 insert_snapshot(conn, compute_total_value(cash, positions, get_price))
                 conn.commit()
+                committed.set()
             except Exception:
                 conn.rollback()
                 raise
@@ -255,9 +259,14 @@ def test_tc_9_45_shutdown_during_tick_leaves_no_partial_row(fresh, fast_interval
         assert in_txn.wait(5), "tick never started"
     # shutdown completed (no hang, no exception)
     assert snapshots._task is None
+    # the in-flight tick must finish its commit before we count; join so the worker cannot outlive the temp DB
+    assert committed.wait(5), "tick never committed"
+    for w in workers:
+        w.join(5)
+        assert not w.is_alive(), "tick worker thread still running"
     n = seen_before[0]
     rows = _rows("SELECT total_value FROM portfolio_snapshots")
-    assert n <= len(rows) <= n + 1
+    assert len(rows) == n + 1
     assert all(r["total_value"] is not None for r in rows)
     assert _rows("PRAGMA integrity_check")[0][0] == "ok"
     gc.collect()
