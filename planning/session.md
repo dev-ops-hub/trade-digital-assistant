@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 7 cycle 1 cycle 2 implementer dispatched (items 2/3/4 of the non-blockers)
-**Resume with:** `/sprintkit-loop track:default sprint:7`
+**Active skill:** sprintkit-loop  **Step:** Sprint 7 loop closed at cycle 2 (user: items 2 and 3 to backlog); PR #27 ready for user merge
+**Resume with:** after PR #27 is merged, `/sprintkit-sync track:default sprint:7` (Sprint 8 not started)
 
 ## Where things stand
 Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -23,7 +23,10 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - Jira: user approved; points pushed to TS-30..TS-34 (US-39..43 = 5/5/5/3/3) and all moved to In Progress. NOTE: my question wrongly said TS-39..43; the real keys are TS-30..34 (mapping), titles verified. Final Done push after merge.
 - Asked the user how to close the loop (cycle 2 for cheap items 2/3/4 vs ready-to-merge) and about confirming the test_health.py change. Confluence reports not yet published (ask).
 - User decided (2026-10-15): cycle 2 to fix non-blockers (2) missing-quote tests, (3) uniform error for pre-LLM failures, (4) snapshot-task parity/provider (implementer must stop and report if the spec does not support (3) or (4)); keep the test_health.py change. Cycle 2 implementer dispatched in worktree ../test-trade-station-s7. Next: re-review (`re-review pr:27 track:default`, tell it the worktree), then ask before Confluence reports.
-- Waiting on: cycle 2 implementer result.
+- Cycle 2 result (DONE_WITH_CONCERNS): item 1 done (test_context_missing_quotes, no prod change; 240 passed, 7 skipped). Items 2 and 3 STOPPED (Principle I): (2) spec FR-7.21 pins 502 only for LLMProviderError; nothing defines the status/body for context-build failures, and spec 3.5 says unexpected exceptions propagate. (3) spec 3.4 pins chat call as add_ticker("default", c.ticker) with no provider; neither spec nor PRD requires ensure_snapshot_task on the chat path; per-trade snapshot already happens inside execute_trade (Principle IV met); ensure_snapshot_task only starts the lazy periodic loop and is not called from app/main.py either (possible Sprint 3 plan gap: periodic snapshots only start after a manual trade).
+- User decided (2026-10-15): item 2 accept plain 500 and backlog it; item 3 backlog as a plan finding (periodic snapshot loop is only started by the manual trade route; consider starting it at app startup). No re-review run (only a test was added in cycle 2; cycle-1 review had 0 blockers). PR #27 ready for the user to merge; host shows no approval/marker.
+- To do at sprintkit-sync after merge: add backlog items (items 1-7 of the cycle-1 review: sync DB in async handler, pre-LLM 500, snapshot-loop parity [plan finding], live-LLM smoke test before Sprint 10, litellm bound + vuln scan, no message-length cap/LLM timeout, stale `backend.` refs in sprint-7 and sprint-2 specs); mark Sprint 7 DONE; story points US-39..43 = 5/5/5/3/3; Jira TS-30..34 to Done; Confluence reports (ask) and sprint plan page; remove worktree ../test-trade-station-s7.
+- Waiting on: user to merge PR #27.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -79,3 +82,5 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: Sprint 7 Jira points/status pushed (TS-30..34).
 - 2026-10-15 alex: Sprint 7 cycle 1 review: 0 blockers, 7 non-blockers, host not approved; asked user how to proceed.
 - 2026-10-15 alex: user chose cycle 2 for Sprint 7 non-blockers, keep test_health change; implementer dispatched.
+- 2026-10-15 alex: Sprint 7 cycle 2: item 1 fixed, items 2 and 3 need a spec decision; asked user.
+- 2026-10-15 alex: Sprint 7 loop closed at cycle 2; PR #27 ready for user merge.
