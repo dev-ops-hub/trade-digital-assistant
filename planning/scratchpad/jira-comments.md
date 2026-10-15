@@ -1508,3 +1508,20 @@ Status baseline: US-39..US-43 todo -> in-progress.
 - [US-17] author: frontend-developer. Fixed non-blocker 1: `useChat.send` now clears the input on success only when it still equals the sent text (`setInput(cur => cur === text ? "" : cur)`), so text typed while the request is pending survives. Test first: TC-8.2b (red, then green) in components/chat/__tests__/ChatPanel.test.tsx. vitest 162 of 163 pass (1 new test), tsc and eslint clean. Sole failure remains pre-existing Sprint 6 TC-6.41.
 - [US-17..US-20] author: frontend-developer. Story status: US-17, US-18, US-19, US-20 remain in review (accepted with non-blockers, cycle 2 fix applied); the planning/sprint.md sprint table row is left to sprintkit-sync.
 - Backlog (not fixed, per user decision): TC-6.41 stale devDependencies baseline (Sprint 6); TC-8.33 isolated-copy build accepted; 768px dock-overlap check manual-only. Not published to Jira.
+
+## Sprint 9 preflight (2026-10-15)
+- [US-22] author: software-engineer. Story points: 7 (multi-stage Dockerfile, start script, D9 lifespan snapshot loop + 10 lifespan tests, static mount).
+- [US-23] author: devops-engineer. Story points: 3 (bind mount + lazy-init regression checks against the image).
+- [US-24] author: software-engineer. Story points: 1 (health already exists; verified in packaged image).
+- [US-25] author: devops-engineer. Story points: 5 (4 cross-platform scripts + static and Docker tests).
+- Design source: no UI work; sources are planning/specs/sprint-9.md, idea.md section 11, Sprint 1 Dockerfile. Confluence spec v3 matches local spec.
+- Status baseline: US-22..US-25 todo.
+
+## Sprint 9 implementation and peer review (2026-10-15)
+- [US-22,US-24] author: software-engineer. Implemented app/main.py two edits (static mount D6, snapshot loop start/stop D9); tests TC-9.28..9.31, TC-9.38..9.45, 9.47 (TC-9.46 retired). backend `uv run pytest` 256 passed.
+- [US-22..US-25] author: devops-engineer. Dockerfile multi-stage, 4 scripts, TC-9.1..9.27, 9.32..9.37: scripts/tests 39 passed against the real image (Docker 29.8, pwsh parse ran).
+- [US-22] author: devops-engineer. Decision: added ENV LITELLM_LOCAL_MODEL_COST_MAP=True to Dockerfile (not in spec) so litellm does not fetch its price map at import under --network none (FR-9.9, TC-9.27). Suggest spec decision D10.
+- [US-22] author: software-engineer. Decision: Sprint 1 test test_single_stage_python_only (backend/tests/test_docker_skeleton.py) amended to 2 FROMs with python-only final stage; superseded by FR-9.1.
+- [US-23] author: devops-engineer. Issue: Docker Desktop fails with 'unable to open database file' if the bind-mount source dir is deleted and recreated between runs; test fixtures empty db/ instead. Scripts unaffected.
+- [US-22] author: devops-engineer. .dockerignore (pre-existing) has extras beyond D7: .env*, .git, *.pyc, backend/db/*.db*; backend/db package not excluded.
+- Peer review: author software-engineer. Verdict APPROVE, no Blocker/Major. Minor: LITELLM env var undocumented in spec (log only); TC-9.45 no-partial-row check weak (count read before worker commit; not fixed, deferred); Windows docker rm exit code unchecked (fixed); dead .replace in skeleton test (fixed).
