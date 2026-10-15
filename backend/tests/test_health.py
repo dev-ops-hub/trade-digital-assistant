@@ -35,8 +35,5 @@ class TestHealth:
         paths = _collect_paths(app.routes)
         # /api/health should be present
         assert any("/api/health" in p for p in paths), f"Routes found: {paths}"
-        # No feature routes should be registered (except /api/stream, this sprint)
-        forbidden_prefixes = ["/api/chat"]
-        for path in paths:
-            for prefix in forbidden_prefixes:
-                assert not path.startswith(prefix), f"Forbidden route found: {path}"
+        # Sprint 7 registers /api/chat (backend/chat/routes.py)
+        assert any("/api/chat" in p for p in paths), f"Routes found: {paths}"
