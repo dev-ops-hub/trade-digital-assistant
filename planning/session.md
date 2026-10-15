@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-sync  **Step:** Sprint 7 marked DONE in sprint.md; Jira TS-30..34 Done; worktree removed; Confluence publish running (subagent); then push + plan PR
+**Active skill:** sprintkit-sync  **Step:** Sprint 7 marked DONE in sprint.md; Jira TS-30..34 Done; worktree removed; Confluence published (4 reports + sprint plan v11); plan PR to open
 **Resume with:** `/sprintkit-loop track:default sprint:8` when the user says to start Sprint 8 (not started)
 
 ## Where things stand
@@ -11,10 +11,10 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 ## In progress
 - PR #27 merged (user). origin/main merged into sprintkit/default. sprint.md: Sprint 7 [DONE], ACs ticked, Story Points added (5/5/5/3/3), summary table Done, 1 plan finding + 6 Improvements added to the backlog (about 26 unchecked items total; cleanup sprint still deferred by the user, re-ask).
 - Plan finding: periodic snapshot loop only started by the manual trade route (affects Sprint 9, which owns app/main.py).
-- User answers (2026-10-15): publish all (status,docs,reports), worktree + push + plan PR yes, cleanup sprint deferred again. Done so far: TS-30..34 moved to Done; worktree ../test-trade-station-s7 removed. Running: Confluence subagent (4 Sprint 7 reports + sprint plan page via targeted edits). Then: commit mapping, push sprintkit/default, open plan PR to main (user merges).
+- Done 2026-10-15: TS-30..34 Done; worktree removed; Confluence: 4 Sprint 7 report pages (ids 3670169, 3604644, 3670185, 3997697) and sprint plan page 1966123 updated v10 -> v11 via targeted edits (page's Sprint 5->6 plan finding wording is older than local; not changed). Cleanup sprint deferred again. Mapping updated. Next: push sprintkit/default and open plan PR to main (user merges).
 - Sprint 8 (AI chat frontend) is unblocked but NOT started; wait for the user.
 - Open user items: cleanup sprint (about 26 unchecked, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; live-LLM smoke test before Sprint 10; spec-7/spec-2 stale `backend.` text.
-- Waiting on: Confluence subagent result.
+- Waiting on: user to merge the plan PR.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -74,3 +74,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Sprint 7 loop closed at cycle 2; PR #27 ready for user merge.
 - 2026-10-15 alex: PR #27 merged; sprintkit-sync sprint:7: Sprint 7 DONE in sprint.md, backlog updated, main merged into track branch.
 - 2026-10-15 alex: Jira TS-30..34 Done; worktree removed; Confluence publish dispatched.
+- 2026-10-15 alex: Confluence: Sprint 7 reports published, sprint plan page v11.
