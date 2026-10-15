@@ -1537,3 +1537,15 @@ Sprint 9 Touches (`app/main.py`, new `backend/tests/test_snapshot_lifespan.py`),
 
 Dependencies
 Sprint 3 `portfolio/snapshots.py`, Sprint 1 lifespan and `app.state.market_data_provider`, Sprint 4 provider `get_price`.
+
+---
+Sprint 9 review iteration 1 (PR #33) - not published (Jira skipped by instruction)
+
+[test-engineer] US-22..US-25 / D9: 256 backend and 39 script tests pass (verified in review). Non-blocker: TC-9.45 asserts the row count read before the worker commit, so it cannot detect a partial row; fix in cycle 2. Non-blocker: TC-9.31 baseline skips silently without origin/main.
+
+[security-auditor] US-22..US-25: no Critical/High/Medium findings. Low: API published on all interfaces without auth (spec-mandated, NFR-10); unpinned base images.
+
+[product-manager] US-22..US-25 and D9: all acceptance criteria met. Accept with conditions: record LITELLM_LOCAL_MODEL_COST_MAP as D10 in the spec.
+
+### Sprint 9 re-review (cycle 3) - author: sprintkit-review (test-engineer, product-manager)
+All cycle-2 blockers resolved at 07b83f1 (TC-9.45 strict, docker mark registered, D10 recorded). Verdict: approved.
