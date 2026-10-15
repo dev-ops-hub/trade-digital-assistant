@@ -1498,3 +1498,13 @@ Status baseline: US-39..US-43 todo -> in-progress.
 - [US-39] author: software-engineer. Fixed: added test_context_missing_quotes (backend/chat/test_context.py) covering spec 3.3 (position without quote omits current_price/unrealized_pnl and adds 0 to total_value; watchlist ticker without quote has price null). Code already conformed; test only. `uv run pytest` 240 passed, 7 skipped.
 - [US-39] author: software-engineer. Issue (not fixed, needs user decision): an exception while building context before the LLM call escapes as the framework plain 500. Spec FR-7.21 pins 502 only for LLMProviderError; no status/body is specified for a pre-LLM failure, so a uniform error body would be new unspecified behavior (Constitution Principle I).
 - [US-40] author: software-engineer. Issue (not fixed, needs user decision): chat executor does not call ensure_snapshot_task and calls add_ticker/remove_ticker without a provider. Spec 3.4 pins `add_ticker("default", c.ticker)` without a provider, and neither spec nor PRD mentions ensure_snapshot_task for chat; the per-trade snapshot write already happens inside execute_trade. Adding the periodic-task start is unspecified behavior.
+
+## Sprint 8 review (iteration 1) - sprintkit-review board (2026-10-15)
+- [US-17..US-20] author: test-engineer. 161/162 vitest passed; TC-8.1..8.33 present; sole failure is pre-existing Sprint 6 TC-6.41. Non-blockers: TC-8.34 literal suite not green, 768px manual check not done.
+- [US-17..US-20] author: security-auditor. No findings; all strings render as text, only GET/POST /api/chat.
+- [US-17..US-20] author: product-manager. Accept with conditions (non-blocking): input cleared after success discards text typed while pending; fixed dock overlays page content (A13), styling provisional.
+
+## Sprint 8 review fixes (cycle 2, 2026-10-15)
+- [US-17] author: frontend-developer. Fixed non-blocker 1: `useChat.send` now clears the input on success only when it still equals the sent text (`setInput(cur => cur === text ? "" : cur)`), so text typed while the request is pending survives. Test first: TC-8.2b (red, then green) in components/chat/__tests__/ChatPanel.test.tsx. vitest 162 of 163 pass (1 new test), tsc and eslint clean. Sole failure remains pre-existing Sprint 6 TC-6.41.
+- [US-17..US-20] author: frontend-developer. Story status: US-17, US-18, US-19, US-20 remain in review (accepted with non-blockers, cycle 2 fix applied); the planning/sprint.md sprint table row is left to sprintkit-sync.
+- Backlog (not fixed, per user decision): TC-6.41 stale devDependencies baseline (Sprint 6); TC-8.33 isolated-copy build accepted; 768px dock-overlap check manual-only. Not published to Jira.
