@@ -1472,3 +1472,29 @@ Decisions honoured: D12 Tailwind/daisyUI, D17 no avg_cost fallback, D18 Sprint 5
   - Finding (not fixed): at 1024 to about 1150px the Sprint 5 watchlist row (minimum 324px) is wider than the 4-column panel inner width (289px at 1024), so the remove control overhangs the panel border by about 22px (still clickable, `elementFromPoint` hits it). Fixing needs a Sprint 5 CSS change or a different column split, both excluded by D18 and FR-6.35. Raise as a follow-up scope question. An `overflow-x-auto` wrapper was tried and reverted: it hid the remove control.
 - Fixed: heatmap tiles no longer `tabIndex=0` (inert); TC-6.33 now also asserts no further fetches and no chart redraw after unmount; `strictlyAscending` exported and unit tested. Left as-is: no trade-flow Playwright E2E (spec scope), selected ticker not cleared on watchlist removal (plan finding, EC-6.12), keyboard row selection (spec section 8).
 - Tests: npm test 29 files / 120 tests pass; tsc clean; lint clean; build passes.
+
+## Sprint 7 preflight (2026-10-15)
+Author: software-engineer (implementation orchestrator)
+Story points (scale 1/3/5/7/13, estimated pre-code): US-39 5, US-40 5, US-41 5, US-42 3, US-43 3. NOT pushed to Jira (orchestrator asks the user first). "Story point estimate" is the Jira field name.
+Design sources: agent-docs/idea.md sections 5, 7, 8, 9, 12; planning/specs/sprint-7.md (approved); no UI in this sprint, so planning/ux/ not applicable.
+Status baseline: US-39..US-43 todo -> in-progress.
+- [spec] author: software-engineer. Issue: spec D17 left stale `backend.`-prefixed references for Sprint 7 review: `backend.db.connection.get_connection()` (sections 3.5 and D2) and `backend.chat.store._now_iso` (TC-7.37). Treated as `db.connection` / `chat.store` per user decision 2026-10-14 (a `backend.` alias would create a second module copy). planning/specs/ not edited (owned by technical-product-manager).
+- [deps] author: software-engineer. Decision: `litellm` added to backend/pyproject.toml and uv.lock (not listed in spec Touches, but required by FR-7.2).
+
+## Sprint 7 implementation and peer review (2026-10-15)
+- [US-39..US-43] author: software-engineer. Implemented per planning/specs/sprint-7.md; tests TC-7.1..TC-7.48 (84 test functions) in backend/llm and backend/chat. Test evidence: `uv run pytest` 239 passed, 7 skipped (docker), 0 failed.
+- [US-39] author: software-engineer. Decision: response_format = json_schema {name chat_response, strict true}; LLM_RESPONSE_SCHEMA has additionalProperties false at every level (Cerebras strict mode), required only `message`.
+- [US-39] author: software-engineer. Decision: context uses portfolio.snapshots.read_state + compute_total_value (Sprint 3 builder is private), spec D5 fallback.
+- [US-41] author: software-engineer. Issue: tests/test_health.py TC-1.3 forbade /api/chat; updated (same as Sprint 4 did for watchlist). tests/test_shared_validation.py scans non-tests .py; chat tests derive fragments from trading.validation rather than literals; file not edited.
+- Peer review: author software-engineer (independent reviewer). Verdict APPROVE, no Blockers/Majors. Minor: sync DB work on the event loop in async handler (spec D2, acceptable v1); non-sqlite errors after trades give 500 (as spec); no test for missing-quote context omission. Nits: stale test_health loop (fixed), hardcoded "remove" in executor, redundant import alias.
+- Follow-up (devops): OPENROUTER_API_KEY and LLM_MOCK env vars needed in container for live / E2E.
+
+## Sprint 7 review (iteration 1) - sprintkit-review board (2026-10-15)
+- [US-39..US-43] author: test-engineer. 239 passed, 7 skipped; TC-7.1..7.48 all present. Non-blocker gaps: missing-quote context omission untested, weak concurrency test, no live-provider run.
+- [US-40] author: security-auditor. No Critical/High/Medium findings; key never logged or returned; shared path verified. Low: unpinned litellm lock not scanned, no message-length cap (accepted, spec A10).
+- [US-39..US-43] author: product-manager. Accept with conditions (non-blocking only): sync DB work on event loop (spec D2), stale spec D17 references, live provider unverified.
+
+## Sprint 7 review fixes (cycle 2, 2026-10-15)
+- [US-39] author: software-engineer. Fixed: added test_context_missing_quotes (backend/chat/test_context.py) covering spec 3.3 (position without quote omits current_price/unrealized_pnl and adds 0 to total_value; watchlist ticker without quote has price null). Code already conformed; test only. `uv run pytest` 240 passed, 7 skipped.
+- [US-39] author: software-engineer. Issue (not fixed, needs user decision): an exception while building context before the LLM call escapes as the framework plain 500. Spec FR-7.21 pins 502 only for LLMProviderError; no status/body is specified for a pre-LLM failure, so a uniform error body would be new unspecified behavior (Constitution Principle I).
+- [US-40] author: software-engineer. Issue (not fixed, needs user decision): chat executor does not call ensure_snapshot_task and calls add_ticker/remove_ticker without a provider. Spec 3.4 pins `add_ticker("default", c.ticker)` without a provider, and neither spec nor PRD mentions ensure_snapshot_task for chat; the per-trade snapshot write already happens inside execute_trade. Adding the periodic-task start is unspecified behavior.

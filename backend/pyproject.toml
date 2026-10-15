@@ -5,6 +5,7 @@ description = "Add your description here"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.143.0",
+    "litellm>=1.105.1",
     "pydantic>=2.14.0",
     "uvicorn[standard]>=0.54.0",
 ]

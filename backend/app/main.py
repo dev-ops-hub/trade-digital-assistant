@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
+from chat.routes import chat_router as chat_router
 from db import init_db
 from market_data.cache import PriceCache
 from market_data.factory import get_market_data_provider
@@ -30,3 +31,4 @@ app.include_router(health_router)
 app.include_router(stream_router)
 app.include_router(portfolio_router)
 app.include_router(watchlist_router)
+app.include_router(chat_router)
