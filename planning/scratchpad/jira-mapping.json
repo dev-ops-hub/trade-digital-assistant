@@ -329,7 +329,7 @@
       "pageId": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
       "sourceHash": "5c05ae96b28c9833",
-      "version": 11
+      "version": 12
     },
     "specs/sprint-5": {
       "pageId": "1998941",
@@ -507,6 +507,26 @@
         "pageId": "3997697",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3997697/Sprint+7+Clarifications",
         "version": 1
+      },
+      "sprint-8-test-report": {
+        "pageId": "3997713",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3997713/Sprint+8+Test+Report",
+        "version": 1
+      },
+      "sprint-8-security-audit-report": {
+        "pageId": "4063241",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4063241/Sprint+8+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-8-acceptance-report": {
+        "pageId": "4030472",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4030472/Sprint+8+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-8-clarifications": {
+        "pageId": "4030488",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4030488/Sprint+8+Clarifications",
+        "version": 1
       }
     },
     "_folders": {
@@ -597,10 +617,22 @@
         },
         "sprint-7-clarifications": {
           "version": 1
+        },
+        "sprint-8-test-report": {
+          "version": 1
+        },
+        "sprint-8-security-audit-report": {
+          "version": 1
+        },
+        "sprint-8-acceptance-report": {
+          "version": 1
+        },
+        "sprint-8-clarifications": {
+          "version": 1
         }
       },
       "sprint": {
-        "version": 11
+        "version": 12
       },
       "specs/sprint-4": {
         "version": 5
@@ -642,7 +674,7 @@
         "version": 2
       },
       "sprint-plan": {
-        "version": 11
+        "version": 12
       }
     }
   }
