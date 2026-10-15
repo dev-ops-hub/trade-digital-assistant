@@ -2,31 +2,19 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 7 loop closed at cycle 2 (user: items 2 and 3 to backlog); PR #27 ready for user merge
-**Resume with:** after PR #27 is merged, `/sprintkit-sync track:default sprint:7` (Sprint 8 not started)
+**Active skill:** sprintkit-sync  **Step:** Sprint 7 marked DONE in sprint.md; awaiting user answers on Jira Done/Confluence, worktree, plan PR
+**Resume with:** `/sprintkit-loop track:default sprint:8` when the user says to start Sprint 8 (not started)
 
 ## Where things stand
-Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint 7 (AI chat backend) is unblocked; Sprint 6 needs a spec revision first. Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
+Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
-- Sprint 6 fully closed (PR #25, plan PR #26 merged; Jira Done; Confluence updated). Track branch is synced with main.
-- User explicitly wants Sprint 7 (AI chat backend) started in a NEW session. No implementer dispatched, no branch, no PR. Loop state: sprint_number=7, cycle_count=1, pr_number=none, base=main, jira/confluence configured, git host GitHub.
-- Preflight finding for the Sprint 7 brief: `planning/specs/sprint-7.md` still has `backend.`-prefixed references that its D17 leaves for Sprint 7 review: `backend.db.connection.get_connection()` (lines ~194, 381) and `backend.chat.store._now_iso` (TC-7.37, line ~316). The repo imports from the `backend/` root (user decision 2026-10-14), so the implementer should use `db.connection` / `chat.store` and treat these as spec typos (flag, do not create a second module copy). Backlog Improvement (Sprint 4) also lists the stale imports in sprint-2/7 specs.
-- Lessons from Sprint 6 for the briefs: the Jira story-point field name is "Story point estimate" ("Story Points" fails); implementers must NOT publish to Jira/Confluence (orchestrator asks the user first); give implementers/reviewers a separate git worktree for the PR branch so the track checkout (with the orchestrator's uncommitted session.md) stays on sprintkit/default; the Chrome extension is not connected here.
-- Sprint 7 Touches: `backend/chat/**`, `backend/llm/**`, `app/main.py`. Deps: Sprint 3, 4 (done). Spec: `planning/specs/sprint-7.md`.
-- Open user items: cleanup sprint (about 20 unchecked Improvements, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence.
-- Sprint 7 cycle_count=1. Implementer DONE_WITH_CONCERNS: PR #27 (branch sprint-7-ai-chat-backend, worktree ../test-trade-station-s7, base main, not merged). Pytest 239 passed, 7 skipped (docker), no linter. Points: US-39 5, US-40 5, US-41 5, US-42 3, US-43 3 (jira-comments.md, not pushed). Peer review passed.
-- Implementer flags: stale `backend.` spec refs treated as `db.connection`/`chat.store` (spec not edited); `litellm` added to pyproject/uv.lock (outside Touches, needed by FR-7.2); Sprint 1 `backend/tests/test_health.py` changed to assert /api/chat is registered (needs user confirmation); sync DB work in async handler (D2); missing-quote omission untested; nothing run against a live LLM; deployment needs OPENROUTER_API_KEY / LLM_MOCK=true (devops follow-up).
-- Reviewer (cycle 1): COMMENTED on PR #27, reviewDecision empty, no self-approval marker (non-blockers present). 0 blockers, no constitution violations, Principles II and IV confirmed, 239 pass / 7 skipped, all TC-7.1..48 present. Reports committed to the PR branch (59a5c3a).
-- Non-blockers: (1) sync DB/provider work on the event loop (spec D2); (2) no test for missing-quote cases in chat/context.py; (3) context-build exceptions before the LLM call escape as a plain 500, not uniform {"error":...}; (4) executor calls add_ticker/remove_ticker without a provider (resolves via app.main) and the chat trade path skips the ensure_snapshot_task call the manual trade route makes; (5) nothing run against a live LLM (strict json_schema via Cerebras/OpenRouter, spec A8, unverified; recommend one smoke test before Sprint 10); (6) litellm>=1.105.1 open bound, no vuln scanner installed; (7) no message-length cap/LLM timeout (accepted A10/A14).
-- Plan finding for sprintkit-sync: stale `backend.` refs in sprint-7 spec (and sprint-2).
-- Jira: user approved; points pushed to TS-30..TS-34 (US-39..43 = 5/5/5/3/3) and all moved to In Progress. NOTE: my question wrongly said TS-39..43; the real keys are TS-30..34 (mapping), titles verified. Final Done push after merge.
-- Asked the user how to close the loop (cycle 2 for cheap items 2/3/4 vs ready-to-merge) and about confirming the test_health.py change. Confluence reports not yet published (ask).
-- User decided (2026-10-15): cycle 2 to fix non-blockers (2) missing-quote tests, (3) uniform error for pre-LLM failures, (4) snapshot-task parity/provider (implementer must stop and report if the spec does not support (3) or (4)); keep the test_health.py change. Cycle 2 implementer dispatched in worktree ../test-trade-station-s7. Next: re-review (`re-review pr:27 track:default`, tell it the worktree), then ask before Confluence reports.
-- Cycle 2 result (DONE_WITH_CONCERNS): item 1 done (test_context_missing_quotes, no prod change; 240 passed, 7 skipped). Items 2 and 3 STOPPED (Principle I): (2) spec FR-7.21 pins 502 only for LLMProviderError; nothing defines the status/body for context-build failures, and spec 3.5 says unexpected exceptions propagate. (3) spec 3.4 pins chat call as add_ticker("default", c.ticker) with no provider; neither spec nor PRD requires ensure_snapshot_task on the chat path; per-trade snapshot already happens inside execute_trade (Principle IV met); ensure_snapshot_task only starts the lazy periodic loop and is not called from app/main.py either (possible Sprint 3 plan gap: periodic snapshots only start after a manual trade).
-- User decided (2026-10-15): item 2 accept plain 500 and backlog it; item 3 backlog as a plan finding (periodic snapshot loop is only started by the manual trade route; consider starting it at app startup). No re-review run (only a test was added in cycle 2; cycle-1 review had 0 blockers). PR #27 ready for the user to merge; host shows no approval/marker.
-- To do at sprintkit-sync after merge: add backlog items (items 1-7 of the cycle-1 review: sync DB in async handler, pre-LLM 500, snapshot-loop parity [plan finding], live-LLM smoke test before Sprint 10, litellm bound + vuln scan, no message-length cap/LLM timeout, stale `backend.` refs in sprint-7 and sprint-2 specs); mark Sprint 7 DONE; story points US-39..43 = 5/5/5/3/3; Jira TS-30..34 to Done; Confluence reports (ask) and sprint plan page; remove worktree ../test-trade-station-s7.
-- Waiting on: user to merge PR #27.
+- PR #27 merged (user). origin/main merged into sprintkit/default. sprint.md: Sprint 7 [DONE], ACs ticked, Story Points added (5/5/5/3/3), summary table Done, 1 plan finding + 6 Improvements added to the backlog (about 26 unchecked items total; cleanup sprint still deferred by the user, re-ask).
+- Plan finding: periodic snapshot loop only started by the manual trade route (affects Sprint 9, which owns app/main.py).
+- Pending (needs user OK): Jira TS-30..34 -> Done; Confluence docs/reports (Sprint 7 reports + sprint plan page 1966123, v10 now); remove worktree /Users/admin/Developer/github/test-trade-station-s7; push sprintkit/default and open a plan PR to main.
+- Sprint 8 (AI chat frontend) is unblocked but NOT started; wait for the user.
+- Open user items: cleanup sprint (about 26 unchecked, deferred); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; live-LLM smoke test before Sprint 10; spec-7/spec-2 stale `backend.` text.
+- Waiting on: user answers.
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -84,3 +72,4 @@ Sprints 1-6 DONE (PRs #9/#10, #12, #17, #19, #21, #25 merged as 1fba60f). Sprint
 - 2026-10-15 alex: user chose cycle 2 for Sprint 7 non-blockers, keep test_health change; implementer dispatched.
 - 2026-10-15 alex: Sprint 7 cycle 2: item 1 fixed, items 2 and 3 need a spec decision; asked user.
 - 2026-10-15 alex: Sprint 7 loop closed at cycle 2; PR #27 ready for user merge.
+- 2026-10-15 alex: PR #27 merged; sprintkit-sync sprint:7: Sprint 7 DONE in sprint.md, backlog updated, main merged into track branch.
