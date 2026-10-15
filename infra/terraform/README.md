@@ -163,6 +163,7 @@ and no AWS credentials exist in the environment that generated it.
   group to exist before task-definition registration; `observability`
   needed ECS's cluster/service names for alarms). `observability` only
   owns the ALB-access-log group and CloudTrail's own log group.
+- **ALB access logs ship to a dedicated S3 bucket** (`modules/compute/ecs/alb_access_logs.tf`), not CloudWatch Logs. An earlier draft of this module set mistakenly provisioned a CloudWatch Log Group for ALB access logs under `observability`; ALB access-log delivery is an S3-only AWS mechanism, so that log group was dead (nothing could write to it). Fixed by moving the bucket into `compute/ecs` (co-located with the ALB it is lifecycle-bound to, avoiding a would-be circular dependency with `observability`, which itself depends on `compute/ecs`'s cluster/service/ALB outputs for alarms).
 - **No AWS WAF Web ACL / CloudFront in front of the ALB's listener** is
   enforced by omission, not by a feature flag — there is no "turn on
   WAF later" toggle in this code; adding it later means adding a new

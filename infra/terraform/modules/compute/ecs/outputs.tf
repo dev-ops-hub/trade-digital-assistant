@@ -14,6 +14,10 @@ output "app_log_group_name" {
   value = aws_cloudwatch_log_group.app.name
 }
 
+output "alb_access_logs_bucket" {
+  value = aws_s3_bucket.alb_access_logs.id
+}
+
 output "cluster_arn" {
   value = aws_ecs_cluster.this.arn
 }

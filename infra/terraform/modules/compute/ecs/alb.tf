@@ -12,6 +12,13 @@ resource "aws_lb" "this" {
 
   idle_timeout = 90 # headroom for SSE-ish long-lived connections, per doc note
 
+  access_logs {
+    bucket  = aws_s3_bucket.alb_access_logs.id
+    enabled = true
+  }
+
+  depends_on = [aws_s3_bucket_policy.alb_access_logs]
+
   tags = merge(var.tags, { Name = "${var.name_prefix}-alb" })
 }
 

@@ -31,13 +31,6 @@ resource "aws_sns_topic_subscription" "alarm_emails" {
 # CloudWatch Log Groups
 ########################################
 
-resource "aws_cloudwatch_log_group" "alb_access_logs" {
-  name              = "/${var.name_prefix}/alb-access-logs"
-  retention_in_days = 30
-  kms_key_id        = var.kms_logs_key_arn
-  tags              = var.tags
-}
-
 resource "aws_cloudwatch_log_group" "cloudtrail" {
   name              = "/${var.name_prefix}/cloudtrail"
   retention_in_days = 90
