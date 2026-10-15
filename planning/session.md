@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 8 closed out; plan PR #30 awaiting user merge
+**Active skill:** none (Sprint 8 complete)  **Step:** TC-6.41 fix in PR #31 (fix/tc-6-41-baseline), awaiting user merge
 **Resume with:** `/sprintkit-loop track:default sprint:9` after PR #30 merges and the app/main.py snapshot-loop plan finding is decided
 
 ## Where things stand
@@ -84,3 +84,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: PR #29 merged (fab5ed7); sprintkit-sync sprint:8: Sprint 8 DONE, 4 backlog items added, main merged into track branch.
 - 2026-10-15 alex: Jira TS-35..38 Done; pushed sprintkit/default, opened plan PR #30; Confluence publish dispatched.
 - 2026-10-15 alex: Confluence: Sprint 8 reports published, sprint plan page v12; Sprint 8 closed out (PR #30 awaits merge).
+- 2026-10-15 alex: TC-6.41 diagnosed (stale local main as baseline); fix PR #31 opened; backlog item ticked.
