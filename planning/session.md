@@ -2,8 +2,8 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 9 loop closed at cycle 2: PR #33 APPROVED via self-approval marker; awaiting user merge, then sprintkit-sync sprint:9
-**Resume with:** `/sprintkit-loop track:default sprint:9`
+**Active skill:** sprintkit-sync  **Step:** Sprint 9 DONE in sprint.md (committed locally); waiting on user approval for outward steps
+**Resume with:** `/sprintkit-sync track:default sprint:9` (or approve the pending steps)
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
@@ -12,7 +12,7 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - Sprint 7 fully closed: PR #27 and plan PR #28 merged; Jira TS-30..34 Done; Confluence updated (sprint plan v11 + 4 report pages). Track branch is synced with main.
 - User started Sprint 8 (AI chat frontend) via /sprintkit-loop sprint:8; cycle 1 implementer dispatched.
 - Open user items: plan finding to decide before Sprint 9 (periodic snapshot loop only started by the manual trade route; app/main.py); live-LLM smoke test before Sprint 10; cleanup sprint (about 26 unchecked, deferred twice); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; Confluence sprint plan page's old Sprint 5->6 finding wording.
-- User started Sprint 9 (Docker packaging, D9 snapshot loop at startup) via /sprintkit-loop sprint:9; cycle 1 implementer dispatched. Waiting on: user to merge PR #33; then sprintkit-sync sprint:9 (backlog TC-9.31 origin/main skip; Jira TS-39..42 Done; publish Sprint 9 reports/comments to Jira/Confluence needs approval).
+- User started Sprint 9 (Docker packaging, D9 snapshot loop at startup) via /sprintkit-loop sprint:9; cycle 1 implementer dispatched. Waiting on: user approval to (1) move Jira TS-39..42 to Done, (2) publish Sprint 9 reports, comments (incl. D10) and sprint plan to Jira/Confluence, (3) push sprintkit/default and open plan PR. Sprint 10 now unblocked.
 - (done) Sprint 8 PR #29: reviewer COMMENTED, 0 blockers, 4 non-blockers (useChat clears input typed during pending send; TC-6.41 Sprint 6 pre-existing failure breaks TC-8.34; TC-8.33 isolated-copy build deviation; 768px check manual only). Host not approved, no self-approval marker. Jira TS-35..38 In Progress. Jira comments/Confluence reports not yet published. User chose cycle 2: fix input-loss only; others to backlog. Cycle 2 fix done (bfce554, TC-8.2b). Waiting on: user to merge PR #29; then sprintkit-sync sprint:8. Unpublished: Jira comments and Confluence reports for Sprint 8 (need approval). Backlog items: TC-6.41 (Sprint 6, pre-existing), TC-8.33 isolated-copy build, 768px manual check.
 
 ## Decisions made (not obvious from the files)
@@ -103,3 +103,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: user chose to fix item 3 (docker mark); cycle 2 implementer dispatched for items 1, 3, 4; item 2 to backlog.
 - 2026-10-15 alex: Sprint 9 cycle 2 fixes pushed (07b83f1; TC-9.45 strict, docker mark, D10); re-review dispatched.
 - 2026-10-15 alex: Sprint 9 loop closed at cycle 2: APPROVED via self-approval marker; PR #33 ready for user merge.
+- 2026-10-15 alex: PR #33 merged (6d361a7); sprintkit-sync sprint:9: Sprint 9 DONE, points added, 3 backlog items added, main merged into track branch; outward steps await approval.
