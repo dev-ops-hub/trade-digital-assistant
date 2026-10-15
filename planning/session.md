@@ -11,9 +11,9 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 ## In progress
 - Sprints 1-9 DONE; plan PR #34 (Sprint 9 close-out) awaits user merge. Sprint 10 unblocked.
 - Confluence infra publish done (2026-10-16): "AWS Infrastructure (Terraform)" page 4849733 (v8) in folder "Phase 2 - AWS Cloud Architecture" (4784137), single page with README + 38 .tf files from planning/architecture/Phase 2 - AWS Cloud Architecture/infra/terraform. Config gained `infra` kind + folder; mapping updated. sprintkit-jira has no handler for `infra`, so it was published by hand; re-publish needs a manual redo.
-- Source bug found, not fixed: modules/observability/outputs.tf references removed aws_cloudwatch_log_group.alb_access_logs (terraform validate will fail).
+- Source bug fixed 2026-10-16: removed dangling alb_access_log_group_name output from modules/observability/outputs.tf (not committed; terraform not installed, so validate not run). The Confluence page 4849733 still shows the old outputs.tf block.
 - Open user items: .drawio to attach manually to the AWS Hosted Architecture page; Confluence has misspelled folder "Archtecture Design" (1835132) next to the Phase 2 folder; plan finding before Sprint 10; live-LLM smoke test before Sprint 10; cleanup sprint (deferred); `planning/ux/` not on Confluence.
-- Waiting on: nothing (user to commit the planning/architecture changes and agent-config/jira_confluence.json).
+- Waiting on: user answer: "Update the observability/outputs.tf block on Confluence page 4849733 too?" (also: user to commit planning/architecture changes and agent-config/jira_confluence.json).
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -113,3 +113,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-16 alex: user chose existing folder 'Archtecture Design' (1835132). Published 'AWS Bill of Materials' (4751362) and 'AWS Hosted Architecture' (4751382); mapping updated. .drawio page NOT published: 60 KB XML would have to be re-typed by hand (transcription risk); asked user to choose code block vs attach manually. Hosted Architecture page references a sibling 'diagram source' page that does not exist yet.
 - 2026-10-16 alex: user chose to attach the .drawio manually; removed the dangling 'diagram source' note from page 4751382 (now v2). Sprintkit-jira docs step complete.
 - 2026-10-16 alex: sprintkit-jira docs: published "AWS Infrastructure (Terraform)" (4849733, v8) into folder 4784137; added `infra` to jira_confluence.json and mapping; observability/outputs.tf dangling reference flagged.
+- 2026-10-16 alex: fixed observability/outputs.tf dangling output; asked whether to update the Confluence page.
