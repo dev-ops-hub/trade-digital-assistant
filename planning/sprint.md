@@ -908,7 +908,7 @@
 
 ---
 
-## Sprint 9 — Docker Packaging & Deploy Scripts (Days 15–17.5) [NOT STARTED]
+## Sprint 9 — Docker Packaging & Deploy Scripts (Days 15–17.5) [DONE]
 
 **Goal:** Upgrade Sprint 1's minimal skeleton to the full multi-stage Docker build with the complete frontend/backend baked in, plus cross-platform start/stop scripts.
 
@@ -921,11 +921,13 @@
 
 *Epic: EP-5. As a trader, I want to run one start script so I don't need Docker expertise.*
 
+**Story Points:** 7
+
 **Acceptance criteria**
-- [ ] Multi-stage build (Node 20 slim → Python 3.12 slim) replaces Sprint 1's single-stage skeleton entirely
-- [ ] Fresh machine, first run: script builds the image, starts the container with port+bind-mount, prints the access URL
-- [ ] Idempotent re-run: no error, no unnecessary rebuild
-- [ ] `--build` flag forces rebuild on demand
+- [x] Multi-stage build (Node 20 slim → Python 3.12 slim) replaces Sprint 1's single-stage skeleton entirely
+- [x] Fresh machine, first run: script builds the image, starts the container with port+bind-mount, prints the access URL
+- [x] Idempotent re-run: no error, no unnecessary rebuild
+- [x] `--build` flag forces rebuild on demand
 
 **Functional requirements**
 
@@ -946,11 +948,13 @@
 
 *Epic: EP-5. As a trader, I want my database file in a visible local folder so I can inspect, back up, or delete it myself.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Bind mount `./db:/app/db`, not a named volume
-- [ ] Lazy init (built Sprint 1) still works correctly against the full packaged image — regression check, not new logic
-- [ ] Data durable across stop/restart (via scripts, not `docker rm -v`)
-- [ ] File is directly inspectable/openable on the host outside Docker
+- [x] Bind mount `./db:/app/db`, not a named volume
+- [x] Lazy init (built Sprint 1) still works correctly against the full packaged image — regression check, not new logic
+- [x] Data durable across stop/restart (via scripts, not `docker rm -v`)
+- [x] File is directly inspectable/openable on the host outside Docker
 
 **Functional requirements**
 
@@ -971,9 +975,11 @@
 
 *Epic: EP-5. As a deployment platform, I need a health-check endpoint to confirm the app is alive.*
 
+**Story Points:** 1
+
 **Acceptance criteria**
-- [ ] `GET /api/health` returns success while serving traffic normally, confirmed working in the real packaged image (single process, shared with static assets and all `/api/*` routes)
-- [ ] No auth required, consistent with v1's no-auth design
+- [x] `GET /api/health` returns success while serving traffic normally, confirmed working in the real packaged image (single process, shared with static assets and all `/api/*` routes)
+- [x] No auth required, consistent with v1's no-auth design
 
 **Functional requirements**
 
@@ -987,10 +993,12 @@
 
 *Epic: EP-5. As a trader, I want working start/stop scripts on macOS/Linux and Windows.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Stop script removes the container but leaves `db/` and its contents untouched
-- [ ] Windows (`start_windows.ps1`/`stop_windows.ps1`) parity with macOS/Linux scripts: build-if-needed, bind mount, port mapping, prints URL
-- [ ] Both start and stop are idempotent on repeated invocation
+- [x] Stop script removes the container but leaves `db/` and its contents untouched
+- [x] Windows (`start_windows.ps1`/`stop_windows.ps1`) parity with macOS/Linux scripts: build-if-needed, bind mount, port mapping, prints URL
+- [x] Both start and stop are idempotent on repeated invocation
 
 **Functional requirements**
 
@@ -1131,7 +1139,7 @@
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Done |
 | 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Done |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Done |
-| 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
+| 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts, snapshot loop at startup | Done |
 | 10 | 17.5–20 | Sprint 8, 9 | E2E & polish | Full test suite, KR1.1-1.3/KR3.1-3.3 closed | Not Started |
 
 **Critical path:** 1 → 2 → 3 → 5 → 6 → 8 → 9 → 10 (8 sprints, ~20 days). **Serial total:** 10 sprints (~25 days). **Widest parallel step:** 2 concurrent sprints ({5, 7} after Sprints 3 and 4; Sprints 3 and 4 run one after the other because both edit `app/main.py`).
@@ -1210,3 +1218,6 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 8)** TC-8.33 (static-export test) builds in an isolated copy of `frontend/` instead of deleting `frontend/out` and building in place, because an in-place build raced the Sprint 5 TC-5.21 test. The reviewer accepted it as equivalent proof; revisit if the two tests are ever serialised.
 - [ ] **(Sprint 8)** The 768px tablet-width check (FR-8.21) of the chat panel was not done; only jsdom and build checks ran, nothing in a real browser. The fixed 24rem dock overlays page content by design (A13). Do it with the Sprint 5 TC-5.23 and Sprint 6 TC-6.36 manual glance. Chat styling is provisional (hand-written `chat.module.css`, no `planning/ux` chat spec, contrast unverified): add a chat panel to `planning/ux/` or accept as is.
 - [ ] **(Sprint 8)** Sprint 8 test ids use an `ai-` prefix because Sprint 6's shell test asserts no test id matches /chat/i; Sprint 10 Playwright selectors for the chat panel must use the `ai-` ids. After an AI action the other panels are not refreshed until reload (user decision 2026-10-10), which Sprint 10 E2E should expect.
+- [ ] **(Sprint 9)** TC-9.31 uses `origin/main:backend/app/main.py` as its baseline and silently skips when that ref is unreadable (for example a shallow CI clone), so the "only two permitted `app/main.py` edits" guard does nothing there. Make it fail loudly or use a fixed baseline. User decision 2026-10-15: backlog.
+- [ ] **(Sprint 9)** Windows scripts (`start_windows.ps1`/`stop_windows.ps1`) were verified statically only (pwsh parse, assumption A6) and native-Linux `--user` through a shim (A5); run both once on a real Windows host and a native Linux Docker host. Docker tests skip if an image or container named `trade-digital-assistant` already exists on the host; deleting and recreating the `db/` bind-mount source between runs breaks the next start on Docker Desktop (tests empty it instead).
+- [ ] **(Sprint 9)** Security Low notes, spec-mandated and accepted for v1: `-p 8000:8000` publishes the unauthenticated API on all host interfaces (NFR-10); base images and `uv` are unpinned and the Node 20 tag is past end of life. Pin tags and move off Node 20 when the spec is next revisited. The Sprint 7 litellm vulnerability scan was not part of this review; run pip-audit/trivy before any hosted deployment.

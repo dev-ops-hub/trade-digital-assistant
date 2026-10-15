@@ -1509,6 +1509,47 @@ Status baseline: US-39..US-43 todo -> in-progress.
 - [US-17..US-20] author: frontend-developer. Story status: US-17, US-18, US-19, US-20 remain in review (accepted with non-blockers, cycle 2 fix applied); the planning/sprint.md sprint table row is left to sprintkit-sync.
 - Backlog (not fixed, per user decision): TC-6.41 stale devDependencies baseline (Sprint 6); TC-8.33 isolated-copy build accepted; 768px dock-overlap check manual-only. Not published to Jira.
 
+---
+
+## S9-C2-D9 | US-22 | technical-product-manager | 2026-10-15
+Title: Sprint 9 starts and stops the snapshot loop in the app lifespan
+Decided by: user decision 2026-10-15 (option 1, answers the Sprint 7 plan finding)
+Supersedes: none
+Posted: 10130 on TS-39 (2026-10-15)
+
+Context
+The 30-second portfolio snapshot loop (PRD FR-13) was only started lazily by `ensure_snapshot_task` in the manual portfolio routes, so a session that only chats or only watches never got periodic snapshots, and `stop_snapshot_task` was never wired to shutdown.
+
+Decision
+Sprint 9 makes a second edit to `app/main.py`: the existing `lifespan` calls `ensure_snapshot_task(provider.get_price)` after `init_db()` and `provider.start()`, and `stop_snapshot_task()` before `await provider.stop()`. Traces to PRD FR-13. Combined with D6, `app/main.py` has exactly two Sprint 9 edits.
+
+Example
+Start the app and send only `POST /api/chat` "hello" for 70 s: `portfolio_snapshots` holds 2 rows (about t=30 s and t=60 s) with `total_value=10000.0`, where before it held 0.
+
+Why
+FR-13 requires a snapshot every 30 s; the once-guard makes the startup call safe next to the lazy route calls, and Constitution IV wants an honest equity curve with a clean shutdown.
+
+Rejected
+Starting the loop only in the first-request path (chat-only sessions stay without snapshots); a new snapshot module or route (scope creep, Principle I); changing the interval or the once-guard (outside Touches).
+
+Impact
+Sprint 9 Touches (`app/main.py`, new `backend/tests/test_snapshot_lifespan.py`), FR-9.18 to FR-9.22, NFR-9.3, AC-9.19 to AC-9.23, EC-9.13 to EC-9.17, TC-9.31 diff guard, TC-9.38 to TC-9.47.
+
+Dependencies
+Sprint 3 `portfolio/snapshots.py`, Sprint 1 lifespan and `app.state.market_data_provider`, Sprint 4 provider `get_price`.
+
+---
+Sprint 9 review iteration 1 (PR #33) - not published (Jira skipped by instruction)
+
+[test-engineer] US-22..US-25 / D9: 256 backend and 39 script tests pass (verified in review). Non-blocker: TC-9.45 asserts the row count read before the worker commit, so it cannot detect a partial row; fix in cycle 2. Non-blocker: TC-9.31 baseline skips silently without origin/main.
+
+[security-auditor] US-22..US-25: no Critical/High/Medium findings. Low: API published on all interfaces without auth (spec-mandated, NFR-10); unpinned base images.
+
+[product-manager] US-22..US-25 and D9: all acceptance criteria met. Accept with conditions: record LITELLM_LOCAL_MODEL_COST_MAP as D10 in the spec.
+
+### Sprint 9 re-review (cycle 3) - author: sprintkit-review (test-engineer, product-manager)
+All cycle-2 blockers resolved at 07b83f1 (TC-9.45 strict, docker mark registered, D10 recorded). Verdict: approved.
+
 ## Sprint 9 preflight (2026-10-15)
 - [US-22] author: software-engineer. Story points: 7 (multi-stage Dockerfile, start script, D9 lifespan snapshot loop + 10 lifespan tests, static mount).
 - [US-23] author: devops-engineer. Story points: 3 (bind mount + lazy-init regression checks against the image).
@@ -1529,3 +1570,32 @@ Status baseline: US-39..US-43 todo -> in-progress.
 ## Sprint 9 review cycle 2 (2026-10-15)
 - [US-22] author: software-engineer. Decision D10 recorded in planning/specs/sprint-9.md section 9: Dockerfile sets ENV LITELLM_LOCAL_MODEL_COST_MAP=True (litellm would otherwise fetch its price map at import and TC-9.27 --network none would fail). User accepted 2026-10-15.
 - [US-22] author: software-engineer. TC-9.45 made strict (second Event after commit, exactly n+1 rows, worker joined); pytest `docker` mark registered for scripts/tests.
+
+---
+
+## S9-D10 | US-22 | software-engineer | 2026-10-15
+Title: Dockerfile sets LITELLM_LOCAL_MODEL_COST_MAP=True
+Decided by: user-accepted 2026-10-15 (raised by devops-engineer, recorded as D10 by software-engineer)
+Supersedes: none
+Posted: 10131 on TS-39 (2026-10-15)
+
+Context
+Without network access litellm fetches its model price map at import time, so the packaged container cannot start under `--network none` and TC-9.27 fails.
+
+Decision
+The `Dockerfile` sets `ENV LITELLM_LOCAL_MODEL_COST_MAP=True` so litellm uses its bundled price map.
+
+Example
+`docker run --network none` starts the app and `GET /api/health` answers; without the variable the import blocks on the price-map fetch.
+
+Why
+The app does not otherwise depend on the remote price map; the bundled one removes a startup network dependency (FR-9.9).
+
+Rejected
+Leaving the fetch in place (TC-9.27 fails offline).
+
+Impact
+Sprint 9 spec section 9 D10, FR-9.9, TC-9.27. No new requirement number, no scope added (Constitution Principle I).
+
+Dependencies
+Sprint 7 litellm integration.

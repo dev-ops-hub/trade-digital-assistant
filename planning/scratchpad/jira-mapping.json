@@ -1,7 +1,7 @@
 {
   "site": "techie-journey.atlassian.net",
   "project-prefix": "TS",
-  "exportedAt": "2026-10-10",
+  "exportedAt": "2026-10-15",
   "epics": {
     "EP-1": "TS-1",
     "EP-2": "TS-2",
@@ -110,7 +110,9 @@
     "S4-HTTP": "10126",
     "S6-D12": "10127",
     "S6-D21": "10128",
-    "S6-D17": "10129"
+    "S6-D17": "10129",
+    "S9-C2-D9": "10130",
+    "S9-D10": "10131"
   },
   "speclinks": {
     "TS-6": {
@@ -328,8 +330,8 @@
     "sprint": {
       "pageId": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
-      "sourceHash": "5c05ae96b28c9833",
-      "version": 12
+      "sourceHash": "e37b8e3593df962f",
+      "version": 14
     },
     "specs/sprint-5": {
       "pageId": "1998941",
@@ -358,8 +360,8 @@
     "specs/sprint-9": {
       "pageId": "1966199",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966199/Spec+Sprint+9+Docker+Packaging+Deploy+Scripts",
-      "sourceHash": "4af869e705eee3e0",
-      "version": 2
+      "sourceHash": "9f179d12a395b540",
+      "version": 4
     },
     "specs/sprint-10": {
       "pageId": "1868090",
@@ -527,6 +529,26 @@
         "pageId": "4030488",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4030488/Sprint+8+Clarifications",
         "version": 1
+      },
+      "sprint-9-test-report": {
+        "pageId": "4325377",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4325377/Sprint+9+Test+Report",
+        "version": 1
+      },
+      "sprint-9-security-audit-report": {
+        "pageId": "4227090",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4227090/Sprint+9+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-9-acceptance-report": {
+        "pageId": "4325393",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4325393/Sprint+9+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-9-clarifications": {
+        "pageId": "4325409",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/4325409/Sprint+9+Clarifications",
+        "version": 1
       }
     },
     "_folders": {
@@ -577,6 +599,18 @@
       },
       "US-5": {
         "storyPoints": 3,
+        "status": "Done"
+      },
+      "US-22": {
+        "status": "Done"
+      },
+      "US-23": {
+        "status": "Done"
+      },
+      "US-24": {
+        "status": "Done"
+      },
+      "US-25": {
         "status": "Done"
       }
     },
@@ -629,10 +663,22 @@
         },
         "sprint-8-clarifications": {
           "version": 1
+        },
+        "sprint-9-test-report": {
+          "version": 1
+        },
+        "sprint-9-security-audit-report": {
+          "version": 1
+        },
+        "sprint-9-acceptance-report": {
+          "version": 1
+        },
+        "sprint-9-clarifications": {
+          "version": 1
         }
       },
       "sprint": {
-        "version": 12
+        "version": 14
       },
       "specs/sprint-4": {
         "version": 5
@@ -647,7 +693,7 @@
         "version": 3
       },
       "specs/sprint-9": {
-        "version": 2
+        "version": 4
       },
       "specs/sprint-6": {
         "version": 2
@@ -674,7 +720,7 @@
         "version": 2
       },
       "sprint-plan": {
-        "version": 12
+        "version": 14
       }
     }
   }
