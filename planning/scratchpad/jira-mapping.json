@@ -328,8 +328,8 @@
     "sprint": {
       "pageId": "1966123",
       "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
-      "sourceHash": "c97d490eed30f6d6",
-      "version": 9
+      "sourceHash": "5c05ae96b28c9833",
+      "version": 11
     },
     "specs/sprint-5": {
       "pageId": "1998941",
@@ -487,10 +487,36 @@
         "pageId": "3670153",
         "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670153/Sprint+6+Clarifications",
         "version": 1
+      },
+      "sprint-7-test-report": {
+        "pageId": "3670169",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670169/Sprint+7+Test+Report",
+        "version": 1
+      },
+      "sprint-7-security-audit-report": {
+        "pageId": "3604644",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3604644/Sprint+7+Security+Audit+Report",
+        "version": 1
+      },
+      "sprint-7-acceptance-report": {
+        "pageId": "3670185",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3670185/Sprint+7+Acceptance+Report",
+        "version": 1
+      },
+      "sprint-7-clarifications": {
+        "pageId": "3997697",
+        "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/3997697/Sprint+7+Clarifications",
+        "version": 1
       }
     },
     "_folders": {
       "reports": "3276814"
+    },
+    "sprint-plan": {
+      "id": "1966123",
+      "url": "https://techie-journey.atlassian.net/wiki/spaces/TS/pages/1966123/Trade+Digital+Assistant+Sprint+Plan",
+      "sourceHash": "95ba77fab302623c4f3e59af71b5e49475375e571e413fe02e4b32c66bdfc234",
+      "version": 10
     }
   },
   "issuelinks": "19 Blocks links between stories (story-dependency lines of planning/sprint.md)",
@@ -559,10 +585,22 @@
         },
         "sprint-2-clarifications": {
           "version": 1
+        },
+        "sprint-7-test-report": {
+          "version": 1
+        },
+        "sprint-7-security-audit-report": {
+          "version": 1
+        },
+        "sprint-7-acceptance-report": {
+          "version": 1
+        },
+        "sprint-7-clarifications": {
+          "version": 1
         }
       },
       "sprint": {
-        "version": 9
+        "version": 11
       },
       "specs/sprint-4": {
         "version": 5
@@ -602,6 +640,9 @@
       },
       "constitution": {
         "version": 2
+      },
+      "sprint-plan": {
+        "version": 11
       }
     }
   }

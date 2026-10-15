@@ -657,7 +657,7 @@
 
 ---
 
-## Sprint 7 — AI Chat Backend (Days 7.5–10, parallel to Sprint 5) [NOT STARTED]
+## Sprint 7 — AI Chat Backend (Days 7.5–10, parallel to Sprint 5) [DONE]
 
 **Goal:** Implement the LLM integration and chat endpoint, reusing Sprint 3's trade-validation and Sprint 4's watchlist-validation paths rather than reimplementing either (Constitution Principle II).
 
@@ -672,10 +672,12 @@
 
 *Epic: EP-4. As a trader, I want the backend to call the LLM with my portfolio context and get back a structured response, so I can trust the AI's reply is machine-checkable.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Loads cash, positions with P&L, watchlist with live prices, total value, and last 10 `chat_messages` before the LLM call
-- [ ] Calls LiteLLM → OpenRouter → `openrouter/openai/gpt-oss-120b` (Cerebras inference), structured output `{message, trades?, watchlist_changes?}`
-- [ ] No token-level streaming — full JSON response only
+- [x] Loads cash, positions with P&L, watchlist with live prices, total value, and last 10 `chat_messages` before the LLM call
+- [x] Calls LiteLLM → OpenRouter → `openrouter/openai/gpt-oss-120b` (Cerebras inference), structured output `{message, trades?, watchlist_changes?}`
+- [x] No token-level streaming — full JSON response only
 
 **Functional requirements**
 
@@ -697,10 +699,12 @@
 
 *Epic: EP-4. As a trader, I want every AI-proposed trade or watchlist change checked by the exact same rules as a manual submission, so I can trust the AI never bypasses validation. **This is Constitution Principle II in direct effect — reuse Sprint 3's trade validation AND Sprint 4's watchlist validation, never a parallel copy.***
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Each proposed action attempted in order, independent success/failure, no blocking of subsequent actions
-- [ ] Trade actions call Sprint 3's identical validation function — same invalid trade via manual endpoint and chat produces byte-identical error text (FR-35)
-- [ ] Watchlist actions call Sprint 4's identical validation function (duplicate-add idempotency, 404-on-not-found)
+- [x] Each proposed action attempted in order, independent success/failure, no blocking of subsequent actions
+- [x] Trade actions call Sprint 3's identical validation function — same invalid trade via manual endpoint and chat produces byte-identical error text (FR-35)
+- [x] Watchlist actions call Sprint 4's identical validation function (duplicate-add idempotency, 404-on-not-found)
 
 **Functional requirements**
 
@@ -723,11 +727,13 @@
 
 *Epic: EP-4. As a trader, I want the chat response to clearly separate what the AI said from what actually happened, with history surviving a refresh.*
 
+**Story Points:** 5
+
 **Acceptance criteria**
-- [ ] Envelope `{message, trades_executed[], watchlist_changes_applied[], errors[]}`; `errors` backend-authored, `message` is the LLM's text unmodified by failures
-- [ ] Each turn persisted to `chat_messages`, `actions` as inline JSON, null for user messages
-- [ ] `GET /api/chat` returns history ordered chronologically
-- [ ] Turn is durably persisted before the response is returned (persist-before-respond). Exception (user decision 2026-10-10): if the `chat_messages` write itself fails after actions already executed, the response is still HTTP 200 with the normal envelope plus one `errors[]` entry `{"type":"persistence","error":"Could not save the conversation"}`; nothing of the turn is stored and the executed trades stay
+- [x] Envelope `{message, trades_executed[], watchlist_changes_applied[], errors[]}`; `errors` backend-authored, `message` is the LLM's text unmodified by failures
+- [x] Each turn persisted to `chat_messages`, `actions` as inline JSON, null for user messages
+- [x] `GET /api/chat` returns history ordered chronologically
+- [x] Turn is durably persisted before the response is returned (persist-before-respond). Exception (user decision 2026-10-10): if the `chat_messages` write itself fails after actions already executed, the response is still HTTP 200 with the normal envelope plus one `errors[]` entry `{"type":"persistence","error":"Could not save the conversation"}`; nothing of the turn is stored and the executed trades stay
 
 **Functional requirements**
 
@@ -749,11 +755,13 @@
 
 *Epic: EP-4. As a developer/tester, I want a deterministic mock LLM mode so CI/E2E tests run fast, free, and reproducibly.*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] `LLM_MOCK=true` substitutes only the LLM provider call — US-40/US-41 logic runs unchanged, unaware of the mock
-- [ ] Mocked overdraw-cash trade still passes through real validation, lands in `errors[]` (EC-15)
-- [ ] Mock response set covers every schema branch (message-only, trades, watchlist_changes, combination, malformed)
-- [ ] Works with no live API key configured
+- [x] `LLM_MOCK=true` substitutes only the LLM provider call — US-40/US-41 logic runs unchanged, unaware of the mock
+- [x] Mocked overdraw-cash trade still passes through real validation, lands in `errors[]` (EC-15)
+- [x] Mock response set covers every schema branch (message-only, trades, watchlist_changes, combination, malformed)
+- [x] Works with no live API key configured
 
 **Functional requirements**
 
@@ -774,11 +782,13 @@
 
 *Epic: EP-4. As a trader, I want the system to fail safely when the AI's response doesn't parse, so a broken output never silently executes an action. (Resolved during the PRD interview — FR-29b is not in the original idea doc.)*
 
+**Story Points:** 3
+
 **Acceptance criteria**
-- [ ] Parse/schema failure caught before any action execution — zero actions attempted
-- [ ] Generic assistant-style error returned (e.g., "Sorry, I couldn't process that — try rephrasing"); no raw parser output leaked
-- [ ] No automatic retry within the same turn
-- [ ] Turn (user message + generic error) still persisted, not silently dropped
+- [x] Parse/schema failure caught before any action execution — zero actions attempted
+- [x] Generic assistant-style error returned (e.g., "Sorry, I couldn't process that — try rephrasing"); no raw parser output leaked
+- [x] No automatic retry within the same turn
+- [x] Turn (user message + generic error) still persisted, not silently dropped
 
 **Functional requirements**
 
@@ -1111,7 +1121,7 @@
 | 4 | 5–7.5 (serialised with 3) | Sprint 2 | Real market data + watchlist | Massive client, watchlist add/remove | Done |
 | 5 | 7.5–10 | Sprint 2, 3, 4 | Watchlist/header UI | Watchlist panel, header, connection dot | Done |
 | 6 | 10–12.5 | Sprint 3, 5 | Trading UI | Chart, heatmap, positions table, trade bar, P&L chart, disclaimer | Done |
-| 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Not Started |
+| 7 | 7.5–10 (parallel to 5) | Sprint 3, 4 | AI chat backend | LLM integration, shared-validation reuse, envelope, mock mode | Done |
 | 8 | 12.5–15 | Sprint 6, 7 | AI chat frontend | Chat panel, inline confirmations/failures | Not Started |
 | 9 | 15–17.5 | Sprint 6, 7, 8 | Packaging | Full multi-stage Docker build, start/stop scripts | Not Started |
 | 10 | 17.5–20 | Sprint 8, 9 | E2E & polish | Full test suite, KR1.1-1.3/KR3.1-3.3 closed | Not Started |
@@ -1152,6 +1162,8 @@ Defects in the plan, not the code. Each names the sprint it will break and must 
 - [x] **(raised in Sprint 5 → affects Sprint 6)** Design conformance gap: `planning/ux/` is written in Tailwind/daisyUI vocabulary (dark theme via `data-theme`, 12-column shell, contrast targets), but Sprint 5 shipped hand-written CSS modules because the spec mandates CSS modules and Tailwind/daisyUI are outside its `Touches:`. The dark theme is not applied, the 12-column shell is not built, contrast is unverified, and in light mode the dark panels sit on a white page (`globals.css`). Sprint 6 (chart, heatmap, positions, trade bar, disclaimer) builds on this shell: decide before it starts whether it adopts Tailwind/daisyUI (widen its `Touches:` to `frontend/package.json`, `frontend/app/globals.css`, `frontend/app/layout.js`) or restyles to the CSS-module approach. — _User decision 2026-10-15: Sprint 6 adopts Tailwind/daisyUI; Touches widened above. Spec revised and approved 2026-10-15 (audit round 3 PASS)._
 - [x] **(raised in Sprint 5 → affects Sprint 6)** `Touches:` amendments for what Sprint 5 had to change: `frontend/tsconfig.json` added; `frontend/jsconfig.json`, `frontend/app/page.js`, `frontend/app/page.module.css` removed in the TypeScript move. `frontend/app/layout.js` still has the "Create Next App" title/metadata (outside Sprint 5's Touches): assign it to Sprint 6. — _Sprint 6 Touches now include `frontend/app/layout.js`; the removed files are recorded here (no further action)._
 
+- [ ] **(raised in Sprint 7 → affects Sprint 9)** The periodic portfolio snapshot loop is only started lazily by `ensure_snapshot_task` in the manual trade route (`backend/portfolio`); nothing in `app/main.py` starts it, and the chat trade path (Sprint 7, spec 3.4) does not call it. A session that only trades through chat never starts periodic snapshots (the per-trade snapshot inside `execute_trade` still happens, so Constitution IV holds). Decide before Sprint 9 (which owns `app/main.py`) whether to start the loop at app startup; needs a spec/PRD line, not a Sprint 7 code change. User decision 2026-10-15: backlog as a plan finding.
+
 ### Questions
 Items needing human judgment. Answer inline by replacing the `_awaiting answer_` text, then check the box.
 
@@ -1180,3 +1192,9 @@ Concrete items with clear implementation direction. Will be triaged into a clean
 - [ ] **(Sprint 6)** Heights other than 900px and real-device rendering were not covered by the TC-6.36 check, which was run as an automated headless Chromium substitute (user-approved 2026-10-15), not by a human. A person has not judged that Sprint 5 components "look unchanged"; do a quick manual glance (also covers the open TC-5.23 768px check).
 - [ ] **(Sprint 6)** The TC-6.33 test cannot detect removal of the `alive.current` guard in `PortfolioDataProvider.refresh` (React 19 makes setState after unmount a no-op, so the mutant is behaviourally equivalent); consider dropping the guard or accepting it as defensive.
 - [ ] **(Sprint 6)** No Playwright E2E for the manual trade flow (spec scoped Sprint 6 to component tests); cover it in the Sprint 10 suite. Accepted: a selected ticker is not cleared when removed from the watchlist (EC-6.12), and watchlist rows are not keyboard-selectable (out of scope per spec section 8; needs a scope decision if wanted).
+- [ ] **(Sprint 7)** `chat/service.py` runs synchronous DB and provider work inside the `async def` handler (spec D2 sanctions it; sibling routes use a threadpool), which blocks the event loop during a chat turn and weakens the TC-7.42 concurrency test. Move the blocking work to a threadpool when convenient.
+- [ ] **(Sprint 7)** An exception while building the portfolio context before the LLM call (provider or DB error) escapes as the framework's plain 500, not the uniform `{"error": ...}` body; the spec only pins a 502 for `LLMProviderError` and says unexpected exceptions propagate. User decision 2026-10-15: accept the plain 500 for v1; a uniform body would need a spec line (status and message text).
+- [ ] **(Sprint 7)** No live-provider check: the strict `json_schema` response format via OpenRouter to Cerebras (spec A8) was only tested with patched `litellm.acompletion`. Run one manual smoke test with a real `OPENROUTER_API_KEY` before the Sprint 10 E2E suite relies on live mode.
+- [ ] **(Sprint 7)** `backend/pyproject.toml` pins `litellm>=1.105.1` with an open upper bound and a large transitive lock (`uv.lock` +1715 lines); no vulnerability scanner (pip-audit, trivy, semgrep) ran in review. Scan and consider pinning before deployment (Sprint 9).
+- [ ] **(Sprint 7)** No chat message-length cap and no LLM call timeout (spec A10/A14 accept both for v1); revisit if long inputs or a hung provider become a problem. Deployment needs `OPENROUTER_API_KEY` for live mode and `LLM_MOCK=true` for E2E (note for Sprint 9 packaging).
+- [ ] **(Sprint 7)** `planning/specs/sprint-7.md` (D2, section 3.5, TC-7.37) still says `backend.db.connection` / `backend.chat.store._now_iso`; the code correctly uses `db.connection` / `chat.store`. Correct the spec text (same fix as the open Sprint 4 item for sprint-2/7 specs) so a future reader does not recreate a `backend.` alias.
