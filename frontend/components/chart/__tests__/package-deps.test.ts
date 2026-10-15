@@ -1,4 +1,3 @@
-import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,7 +5,6 @@ import { describe, expect, it } from "vitest";
 type Pkg = {
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
-  scripts: Record<string, string>;
 };
 
 const frontend = join(__dirname, "..", "..", "..");
@@ -15,41 +13,20 @@ const lock = JSON.parse(readFileSync(join(frontend, "package-lock.json"), "utf8"
   packages: Record<string, unknown>;
 };
 
-/** The pre-Sprint-6 package.json: the first ref that does not yet carry lightweight-charts. */
-function baseline(): Pkg | null {
-  for (const ref of ["origin/main", "main", "HEAD"]) {
-    try {
-      const text = execSync(`git show ${ref}:frontend/package.json`, {
-        cwd: frontend,
-        stdio: ["ignore", "pipe", "ignore"],
-      }).toString();
-      if (!text.includes("lightweight-charts")) return JSON.parse(text) as Pkg;
-    } catch {
-      // ref missing: try the next
-    }
-  }
-  return null;
-}
-
 const NEW_DEPS = ["lightweight-charts"];
 const NEW_DEV = ["tailwindcss", "@tailwindcss/postcss", "postcss", "daisyui"];
 
+// The original check diffed package.json against the pre-Sprint-6 version found in git
+// (origin/main, main, HEAD). That depended on which refs a clone had: a stale local `main`
+// made it fail. Sprint 6 is merged, so the diff is retired; the checks below do not read git.
 describe("package.json", () => {
-  it("TC-6.41 adds only lightweight-charts and the styling toolchain", () => {
-    expect(current.dependencies["lightweight-charts"]).toBeDefined();
+  it("TC-6.41 carries lightweight-charts and the styling toolchain, and not recharts", () => {
+    for (const name of NEW_DEPS) expect(current.dependencies[name], name).toBeDefined();
+    for (const name of NEW_DEV) expect(current.devDependencies[name], name).toBeDefined();
     expect(current.dependencies.recharts).toBeUndefined();
+    expect(current.devDependencies.recharts).toBeUndefined();
     for (const name of [...NEW_DEPS, ...NEW_DEV]) {
       expect(lock.packages[`node_modules/${name}`], name).toBeDefined();
     }
-    const base = baseline();
-    if (base === null) return; // Sprint 6 already merged into every ref: nothing to diff against
-    const added = (now: Record<string, string>, was: Record<string, string>) =>
-      Object.keys(now).filter((k) => !(k in was));
-    expect(added(current.dependencies, base.dependencies).sort()).toEqual(NEW_DEPS);
-    expect(added(current.devDependencies, base.devDependencies).sort()).toEqual([...NEW_DEV].sort());
-    expect(added(current.scripts, base.scripts)).toEqual([]);
-    expect(current.scripts).toEqual(base.scripts);
-    for (const [k, v] of Object.entries(base.dependencies)) expect(current.dependencies[k]).toBe(v);
-    for (const [k, v] of Object.entries(base.devDependencies)) expect(current.devDependencies[k]).toBe(v);
   });
 });
