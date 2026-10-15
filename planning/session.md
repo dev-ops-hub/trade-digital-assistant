@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** sprintkit-loop  **Step:** Sprint 9 cycle 1, implementer dispatched (plan PR #32 merged; track branch merged with origin/main)
+**Active skill:** sprintkit-loop  **Step:** Sprint 9 cycle 1, PR #33 open; user approved Jira status push, Sprint 1 test edit, LiteLLM env (D10), TC-9.45 fix in cycle 2; Jira push + reviewer dispatched
 **Resume with:** `/sprintkit-loop track:default sprint:9`
 
 ## Where things stand
@@ -12,7 +12,7 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - Sprint 7 fully closed: PR #27 and plan PR #28 merged; Jira TS-30..34 Done; Confluence updated (sprint plan v11 + 4 report pages). Track branch is synced with main.
 - User started Sprint 8 (AI chat frontend) via /sprintkit-loop sprint:8; cycle 1 implementer dispatched.
 - Open user items: plan finding to decide before Sprint 9 (periodic snapshot loop only started by the manual trade route; app/main.py); live-LLM smoke test before Sprint 10; cleanup sprint (about 26 unchecked, deferred twice); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; Confluence sprint plan page's old Sprint 5->6 finding wording.
-- User started Sprint 9 (Docker packaging, D9 snapshot loop at startup) via /sprintkit-loop sprint:9; cycle 1 implementer dispatched. Waiting on: implementer result (PR number).
+- User started Sprint 9 (Docker packaging, D9 snapshot loop at startup) via /sprintkit-loop sprint:9; cycle 1 implementer dispatched. Waiting on: reviewer verdict on PR #33; then cycle 2 (fix TC-9.45, log D10).
 - (done) Sprint 8 PR #29: reviewer COMMENTED, 0 blockers, 4 non-blockers (useChat clears input typed during pending send; TC-6.41 Sprint 6 pre-existing failure breaks TC-8.34; TC-8.33 isolated-copy build deviation; 768px check manual only). Host not approved, no self-approval marker. Jira TS-35..38 In Progress. Jira comments/Confluence reports not yet published. User chose cycle 2: fix input-loss only; others to backlog. Cycle 2 fix done (bfce554, TC-8.2b). Waiting on: user to merge PR #29; then sprintkit-sync sprint:8. Unpublished: Jira comments and Confluence reports for Sprint 8 (need approval). Backlog items: TC-6.41 (Sprint 6, pre-existing), TC-8.33 isolated-copy build, 768px manual check.
 
 ## Decisions made (not obvious from the files)
@@ -97,3 +97,5 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: user approved Jira/Confluence push of the Sprint 9 spec change; publish agent dispatched (docs + D9 comment only).
 - 2026-10-15 alex: Confluence sprint-9 spec v3 and sprint plan v13 published; D9 comment posted on TS-39 (10130).
 - 2026-10-15 alex: sprintkit-loop sprint:9 started; PR #32 merged, track branch merged with main; cycle 1 implementer dispatched.
+- 2026-10-15 alex: Sprint 9 cycle 1: PR #33 opened (DONE_WITH_CONCERNS); points already in Jira (TS-39..42); asked user to approve status push before reviewer.
+- 2026-10-15 alex: user approved Jira status push, accepted Sprint 1 test edit and LITELLM env (D10), TC-9.45 to be fixed in cycle 2; Jira push and reviewer dispatched.
