@@ -1570,3 +1570,32 @@ All cycle-2 blockers resolved at 07b83f1 (TC-9.45 strict, docker mark registered
 ## Sprint 9 review cycle 2 (2026-10-15)
 - [US-22] author: software-engineer. Decision D10 recorded in planning/specs/sprint-9.md section 9: Dockerfile sets ENV LITELLM_LOCAL_MODEL_COST_MAP=True (litellm would otherwise fetch its price map at import and TC-9.27 --network none would fail). User accepted 2026-10-15.
 - [US-22] author: software-engineer. TC-9.45 made strict (second Event after commit, exactly n+1 rows, worker joined); pytest `docker` mark registered for scripts/tests.
+
+---
+
+## S9-D10 | US-22 | software-engineer | 2026-10-15
+Title: Dockerfile sets LITELLM_LOCAL_MODEL_COST_MAP=True
+Decided by: user-accepted 2026-10-15 (raised by devops-engineer, recorded as D10 by software-engineer)
+Supersedes: none
+Posted: 10131 on TS-39 (2026-10-15)
+
+Context
+Without network access litellm fetches its model price map at import time, so the packaged container cannot start under `--network none` and TC-9.27 fails.
+
+Decision
+The `Dockerfile` sets `ENV LITELLM_LOCAL_MODEL_COST_MAP=True` so litellm uses its bundled price map.
+
+Example
+`docker run --network none` starts the app and `GET /api/health` answers; without the variable the import blocks on the price-map fetch.
+
+Why
+The app does not otherwise depend on the remote price map; the bundled one removes a startup network dependency (FR-9.9).
+
+Rejected
+Leaving the fetch in place (TC-9.27 fails offline).
+
+Impact
+Sprint 9 spec section 9 D10, FR-9.9, TC-9.27. No new requirement number, no scope added (Constitution Principle I).
+
+Dependencies
+Sprint 7 litellm integration.
