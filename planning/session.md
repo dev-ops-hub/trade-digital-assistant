@@ -2,17 +2,17 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 7 complete)  **Step:** Sprint 7 merged (PR #27), plan PR #28 merged; idle
-**Resume with:** `/sprintkit-loop track:default sprint:8` when the user says to start Sprint 8 (on hold per user)
+**Active skill:** sprintkit-loop  **Step:** Sprint 8 cycle 1, implementer dispatched
+**Resume with:** `/sprintkit-loop track:default sprint:8`
 
 ## Where things stand
 Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). Sprint 8 (AI chat frontend) is unblocked (needs 6 and 7). Jira and Confluence both enabled in agent-config/jira_confluence.json (mapping in planning/scratchpad/jira-mapping.json). Git host: GitHub (auto). Base branch: main. Sprints 3 and 4 both touch app/main.py, so they run serially.
 
 ## In progress
 - Sprint 7 fully closed: PR #27 and plan PR #28 merged; Jira TS-30..34 Done; Confluence updated (sprint plan v11 + 4 report pages). Track branch is synced with main.
-- User said do NOT start Sprint 8 yet. Sprint 8 (AI chat frontend) is unblocked.
+- User started Sprint 8 (AI chat frontend) via /sprintkit-loop sprint:8; cycle 1 implementer dispatched.
 - Open user items: plan finding to decide before Sprint 9 (periodic snapshot loop only started by the manual trade route; app/main.py); live-LLM smoke test before Sprint 10; cleanup sprint (about 26 unchecked, deferred twice); manual glance at Sprint 5 look + TC-5.23; watchlist overhang at 1024-1150px; `planning/ux/` not on Confluence; Confluence sprint plan page's old Sprint 5->6 finding wording.
-- Waiting on: user to say when to start Sprint 8.
+- Waiting on: implementer result (PR number).
 
 ## Decisions made (not obvious from the files)
 - 2026-10-14 user: Sprint 3/7/10 specs use `trading.validation` (not `backend.trading.validation`).
@@ -75,3 +75,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: Confluence: Sprint 7 reports published, sprint plan page v11.
 - 2026-10-15 alex: pushed sprintkit/default, opened plan PR #28; Sprint 7 closed out.
 - 2026-10-15 alex: PR #28 merged; track branch synced with main; Sprint 7 closed out.
+- 2026-10-15 alex: new session: sprintkit-loop sprint:8 started; cycle 1 implementer dispatched.
