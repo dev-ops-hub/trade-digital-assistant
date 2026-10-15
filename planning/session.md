@@ -93,3 +93,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: sprint-9 spec revised (round 1 closed by author, checker OK); audit round 2 dispatched.
 - 2026-10-15 alex: sprint-9 spec audit round 2 PASS (checker OK); polish pass for F8-F10 dispatched.
 - 2026-10-15 alex: sprint-9 spec polish done (F8-F10), checker OK; spec approved; committing plan PR.
+- 2026-10-15 alex: user approved Jira/Confluence push of the Sprint 9 spec change; publish agent dispatched (docs + D9 comment only).
