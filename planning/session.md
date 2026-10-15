@@ -2,7 +2,7 @@
 
 **Status:** active
 **Updated:** 2026-10-15  **By:** alex  **Branch:** sprintkit/default
-**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 9 spec revised round 2 (checker OK), audit round 2 dispatched. Sprint 9 NOT started (on hold)
+**Active skill:** none (Sprint 8 complete)  **Step:** Sprint 9 spec audit round 2 PASS (P2 F8/F9, P3 F10 open, author); polish dispatched. Sprint 9 NOT started (on hold)
 **Resume with:** `/sprintkit-loop track:default sprint:9` when the user says to start Sprint 9 (on hold per user)
 
 ## Where things stand
@@ -91,3 +91,4 @@ Sprints 1-7 DONE (PRs #9/#10, #12, #17, #19, #21, #25, #27 merged as 3a04ff2). S
 - 2026-10-15 alex: sprint-9 spec revised (D9, TC-9.38..47); user widened Touches with backend/tests/test_snapshot_lifespan.py; audit round 1 dispatched.
 - 2026-10-15 alex: sprint-9 spec audit round 1 REVISE (no P0; test-mechanics + citation fixes); TPM revision dispatched.
 - 2026-10-15 alex: sprint-9 spec revised (round 1 closed by author, checker OK); audit round 2 dispatched.
+- 2026-10-15 alex: sprint-9 spec audit round 2 PASS (checker OK); polish pass for F8-F10 dispatched.
